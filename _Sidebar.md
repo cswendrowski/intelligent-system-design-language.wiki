@@ -4,6 +4,6 @@
 
 # Syntax
 
-## [https://github.com/cswendrowski/intelligent-system-design-language/wiki/Config](Config)
+## [Config](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Config)
 
-## [https://github.com/cswendrowski/intelligent-system-design-language/wiki/Document](Document)
+## [Document](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Document)
