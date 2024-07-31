@@ -6,9 +6,9 @@ Available Types: `actor`, `item`
 
 **Syntax:** `item <ID> { <CHILDREN> }`
 
-## Children
+# Children
 
-#### Section
+## Section
 **Syntax:** `section <ID> { <DOCUMENT_CHILDREN> }`
 
  Allows you to nest related properties and actions together.
@@ -25,7 +25,7 @@ section Resources {
 }
 ```
 
-#### Document Children
+## Document Children
 
 There's a variety of property types and other children you can define on Documents.
 
@@ -83,7 +83,7 @@ action LevelUp {
 }
 ```
 
-### Example
+# Example
 ```js
 actor Hero {
     section Level {
