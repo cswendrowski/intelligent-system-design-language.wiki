@@ -4,16 +4,21 @@
 
 Defines basic required info about the System to properly generate.
 
-### Children
+# Children
+
+## Id
 `id = "<STRING>"`: A machine-friendly id such as "my-system"
 
+## Label
 `label = "<STRING>"`: A human-friendly id such as "My System"
 
+## Description
 `description = "<STRING>"`: A human-friendly description of the system
 
+## Author
 `author = "<STRING>"`: A human-friendly string of who wrote the system FSDL
 
-### Example
+# Example
 ```js
 config FabulaUltima {
     label = "Fabula Ultima"
