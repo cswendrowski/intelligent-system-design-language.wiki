@@ -11,19 +11,22 @@ Available Types: `actor`, `item`
 ## Section
 **Syntax:** `section <ID> { <DOCUMENT_CHILDREN> }`
 
- Allows you to nest related properties and actions together. Nests visually on a sheet, but not in the datamodel.
+ Allows you to nest related properties and actions together. Nests visually on a sheet, but not in the datamodel. The section name is rendered on the sheet.
 
 Example:
 ```js
-section Resources {
-    resource HP
-    resource MP
+section Level {
+    number Experience
+    number Level
 
-    action Heal {
-        self.HP += 10
+    action LevelUp(disabled: self.Experience < 10) {
+        self.Experience -= 10
+        self.Level++
     }
 }
 ```
+![image](https://github.com/user-attachments/assets/da0dccbc-0111-45a2-9c56-1e05ff183c25)
+
 
 ## Properties
 
@@ -42,27 +45,60 @@ action Heal(hidden: !self.HasHealing) { . . . }
 ### Boolean
 `boolean <ID>` - A basic boolean field, renders as a checkbox. Default of `false`
 
+Example:
+```js
+boolean Dazed
+boolean Weakened
+````
+![image](https://github.com/user-attachments/assets/1768c6b9-e2ef-47a7-94c8-d564d647ef22)
+
+
 ### Number
 `number <ID>` - A basic number field, default of `0`.
 
+Example:
+```js
+number Experience
+```
+![image](https://github.com/user-attachments/assets/ad100fb8-c119-4acd-bf6e-f36763973b1d)
+
+
 ### String
 `string <ID>` - A basic string field, default of `""`. Rendered as a text input by default.
+
+Example:
+```js
+string Identity
+```
+![image](https://github.com/user-attachments/assets/5653de4d-38f2-4573-86f8-39e5a9c94788)
 
 A string can also be restricted to a list of choices, which instead renders as a dropdown.
 
 Example:
 ```js
-string Type(choices: ["Armor", "Weapon"])
+string Type(choices: ["A", "B", "C"])
 ```
+![image](https://github.com/user-attachments/assets/1ce8b16d-6045-4631-9123-e9bbc6802859)
+
 
 ### HTML
-`html <ID>` - A richtext formatting field capable of having content links, inline rolls, and text formatting. Default of `""`
-
-### Resource
-`resource <ID>(max: <NUMBER or METHOD>)` - A fancier version of `number`, this generates both a `current` and `max` field and enforces `current` being <= `max`.
+`html <ID>` - A richtext formatting field capable of having content links, inline rolls, and text formatting. Renders twice as wide on a sheet as other Properties. Default of `""`
 
 Example:
-`resource Recharges(max: 6)`
+```js
+html Background
+```
+![image](https://github.com/user-attachments/assets/fc8c95c8-b62f-479e-bf04-85efed553d5a)
+
+
+### Resource
+`resource <ID>(max: <NUMBER or METHOD>)` - A fancier version of `number`, this generates both a `current` and `max` field and enforces `current` being <= `max`. Renders with an animated bar based on how full the resource is.
+
+Example:
+`resource InventoryPoints(max: 6)`
+
+![image](https://github.com/user-attachments/assets/8189b9ce-776f-438a-a9cb-f63d1d987faa)
+
 
 A method can also be provided to calculate the max based on other attributes:
 ```js
@@ -71,6 +107,8 @@ resource Fate(max: {
     return self.Warrior + 6
 })
 ```
+![image](https://github.com/user-attachments/assets/e66c55b8-7ba6-4096-8808-fb182ca60f61)
+
 
 **Known Issue:** You can currently only reference properties in the same `section` / base level of the document.
 
@@ -93,6 +131,8 @@ attribute Strength(min: 1, max: 30, mod: {
     return (self.Strength - 10) / 2
 }
 ```
+![image](https://github.com/user-attachments/assets/9bf4975b-8458-4f3b-9b76-20b3de239d22)
+
 
 ### Pips
 `pips <ID>(max: <NUMBER or METHOD>)` - Like a resource, this represents a number that can go up to a max. Unlike a Resource, this min is always 0, and visually this is presented as empty or filled in pips.
@@ -105,6 +145,8 @@ pips UsesLeft(max: {
     return self.LimitationAmount
 }, style: circles)
 ```
+![image](https://github.com/user-attachments/assets/a44ddddb-eaa9-4df9-ac96-c02cbc3d93b5)
+
 
 ### Item List
 `<ITEM NAME>[] <ID>` - A list of 0 or more Items of this Document Type that this Actor owns. Only available on Actor documents. This renders as a table with sort, search, and drag functionality on the sheet.
@@ -119,6 +161,9 @@ item Equipment {
     string Type(choices: ["Armor", "Weapon"])
 }
 ```
+
+![image](https://github.com/user-attachments/assets/2e9a71c4-2a2c-45e6-b9e9-621e30423ff3)
+
 
 ## Logic
 
@@ -238,6 +283,8 @@ Example:
             tag self.Limitation
         }
 ```
+![image](https://github.com/user-attachments/assets/f6dd7cbc-5db9-40ec-a77b-2a3bdd4cdfe8)
+
 
 # Full Example
 ```js
