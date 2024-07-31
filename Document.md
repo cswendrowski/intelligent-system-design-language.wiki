@@ -1,5 +1,3 @@
-## Document
-
 Defines a Document type, which will generate out datamodels, a sheet, and other wiring.
 
 Available Types: `actor`, `item`
@@ -8,7 +6,7 @@ Available Types: `actor`, `item`
 
 **Syntax:** `item <ID> { <CHILDREN> }`
 
-### Children
+## Children
 
 #### Section
 **Syntax:** `section <ID> { <DOCUMENT_CHILDREN> }`
