@@ -1,9 +1,9 @@
-# What is this?
+# [What is this?](https://github.com/cswendrowski/intelligent-system-design-language/wiki)
 
-# Getting Started
+# [Getting Started](https://github.com/cswendrowski/intelligent-system-design-language/wiki#setup)
 
 # Syntax
 
-## Config
+## [https://github.com/cswendrowski/intelligent-system-design-language/wiki/Config](Config)
 
-## Document
+## [https://github.com/cswendrowski/intelligent-system-design-language/wiki/Document](Document)
