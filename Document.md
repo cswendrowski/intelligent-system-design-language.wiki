@@ -11,7 +11,7 @@ Available Types: `actor`, `item`
 ## Section
 **Syntax:** `section <ID> { <DOCUMENT_CHILDREN> }`
 
- Allows you to nest related properties and actions together.
+ Allows you to nest related properties and actions together. Nests visually on a sheet, but not in the datamodel.
 
 Example:
 ```js
@@ -29,18 +29,34 @@ section Resources {
 
 There's a variety of property types and other children you can define on Documents.
 
-Most properties support the following modifiers:
+Most properties support the following shorthand modifiers:
 * `hidden` - Generates data models and preparation, but does not render on the sheet. Example: `hidden number TotalDeaths`
 * `readonly` - Prevents the user from modifying this value. Example: `readonly number PassivePerception`
+
+They also support longform calculated results for these fields, useful when you want to conditionally hide things:
+
+```js
+action Heal(hidden: !self.HasHealing) { . . . }
+```
+
+### Boolean
+`boolean <ID>` - A basic boolean field, renders as a checkbox. Default of `false`
 
 ### Number
 `number <ID>` - A basic number field, default of `0`.
 
 ### String
-`string <ID>` - A basic string field, default of `""`
+`string <ID>` - A basic string field, default of `""`. Rendered as a text input by default.
 
-### Boolean
-`boolean <ID>` - A basic boolean field, renders as a checkbox. Default of `false`
+A string can also be restricted to a list of choices, which instead renders as a dropdown.
+
+Example:
+```js
+string Type(choices: ["Armor", "Weapon"])
+```
+
+### HTML
+`html <ID>` - A richtext formatting field capable of having content links, inline rolls, and text formatting. Default of `""`
 
 ### Resource
 `resource <ID>(max: <NUMBER or METHOD>)` - A fancier version of `number`, this generates both a `current` and `max` field and enforces `current` being <= `max`.
@@ -49,7 +65,7 @@ Example:
 `resource Recharges(max: 6)`
 
 A method can also be provided to calculate the max based on other attributes:
-```
+```js
 number Warrior
 resource Fate(max: {
     return self.Warrior + 6
@@ -59,7 +75,7 @@ resource Fate(max: {
 **Known Issue:** You can currently only reference properties in the same `section` / base level of the document.
 
 This will fail:
-```
+```js
 section Attributes {
     number Warrior
 }
@@ -69,30 +85,161 @@ resource Fate(max: {
 ```
 
 ### Attribute
-`attribute <ID>(min: <INT>, max: <INT>, mod: <METHOD>)` - An input number is used to derive a more useful `mod` number that becomes the default value referenced. It can reference iself.
+`attribute <ID>(min: <NUMBER or METHOD>, max: <NUMBER or METHOD>, mod: <METHOD>)` - An input number is used to derive a more useful `mod` number that becomes the default value referenced. It can reference it's own base input number.
 
 Example:
-```
+```js
 attribute Strength(min: 1, max: 30, mod: {
     return (self.Strength - 10) / 2
 }
 ```
 
+### Pips
+`pips <ID>(max: <NUMBER or METHOD>)` - Like a resource, this represents a number that can go up to a max. Unlike a Resource, this min is always 0, and visually this is presented as empty or filled in pips.
+
+Pips have an option between two styles - circles and squares, with squares being the default.
+
+Example:
+```js
+pips UsesLeft(max: {
+    return self.LimitationAmount
+}, style: circles)
+```
+
+### Item List
+`<ITEM NAME>[] <ID>` - A list of 0 or more Items of this Document Type that this Actor owns. Only available on Actor documents. This renders as a table with sort, search, and drag functionality on the sheet.
+
+Example:
+```js
+actor PC {
+    Equipment[] OwnedEquipment
+}
+
+item Equipment {
+    string Type(choices: ["Armor", "Weapon"])
+}
+```
 
 ## Logic
+
+### Variables
+
+#### Fleeting
+
+Fleeting variables can change
+
+Example:
+```js
+fleeting amount = 0
+amount += self.STR
+```
+
+#### Eternal
+
+Eternal variables never change
+
+Example:
+```js
+eternal targetNumber = 5
+if (self.STR < targetNumber) { . . . }
+```
+
+### Math
+
+The following math operations are supported:
+
+* `+` - Addition, such as `5 + 5`
+* `-` - Subtraction, such as `5 - 5`
+* `*` - Multiplication, such as `5 * 5`
+* `/` - Division, such as `5 / 5`
+* `+=` - Shorthand for adding a value to the current variable, such as `amount += 5`
+* `-=` - Shorthand for subtracting a value to the current variable, such as `amount -= 5`
+* `++` - Shorthand for adding 1 to the current variable, such as `amount++`
+* `--` - Shorthand for subtracting 1 to the current variable, such as `amount++`
+
+### Comparisons
+
+The following logical comparisons are supported:
+* `<` - Less than
+* `>` - Greater than
+* `<=` - Less than or equal to
+* `>=` - Greater than or equal to
+* `==` - Equal to
+* `equals` - Alternate form of Equal to
+* `( <Expression> )` - Group an expression
+* `-( <Expression> )` - Negate a grouped expression
+* `if ( <Expression> ) { <BODY> }` - Boolean evaluation
 
 ### Action
 `action <ID> { <METHOD> }` - Renders a button that executes the given action when clicked.
 
 Example:
-```
+```js
 action LevelUp {
     self.Experience -= 10
     self.Level++
 }
 ```
 
-# Example
+Actions support being conditionally disabled, helping to gate the logic:
+```js
+action LevelUp(disabled: self.Experience < 10) {
+    self.Experience -= 10
+    self.Level++
+}
+```
+
+Actions additionally support having an Icon set:
+```js
+action Use(icon: "fa-solid fa-fire") { . . . }
+```
+
+### Roll
+`<fleeting or eternal> <id> = roll(<formula>)` - Evaluates a roll and populates the variable with the result. Supports the full Foundry dice syntax.
+
+Known Issue: If using Dice so Nice, this will cause the 3D die to roll when constructed.
+
+Example:
+```js
+fleeting attack = roll(6d6 + 5)
+```
+
+Example:
+```js
+fleeting attack = roll(d20 + self.STR)
+```
+
+Example:
+```js
+fleeting attack = roll(d20 + parent[self.CheckAttribute].mod)
+```
+
+### Chat Card
+`chat <ID> { <BODY> }` - Renders a Chat Card with the given parts. Rolls and HTML properties have special collapsible rendering.
+
+The Body options are as follows:
+* A fleeting or eternal variable
+* A reference to a Property
+
+Properties support the optional `tag` modifier, which renders them as a small box at the bottom of the chat card instead of the usual rendering.
+
+Example:
+```js
+        fleeting attack = roll(d20 + parent[self.CheckAttribute].mod)
+
+        chat AbilityRoll {
+            attack
+            tag self.Target
+            tag self.Invoked
+            tag self.Range
+            tag self.CR
+            self.BaseEffect
+            self.DirectHit
+            tag self.Limitation
+        }
+```
+
+# Full Example
 ```js
 actor Hero {
     section Level {
