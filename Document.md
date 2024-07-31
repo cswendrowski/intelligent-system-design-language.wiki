@@ -25,7 +25,7 @@ section Resources {
 }
 ```
 
-## Document Children
+## Properties
 
 There's a variety of property types and other children you can define on Documents.
 
@@ -33,12 +33,16 @@ Most properties support the following modifiers:
 * `hidden` - Generates data models and preparation, but does not render on the sheet. Example: `hidden number TotalDeaths`
 * `readonly` - Prevents the user from modifying this value. Example: `readonly number PassivePerception`
 
+### Number
 `number <ID>` - A basic number field, default of `0`.
 
+### String
 `string <ID>` - A basic string field, default of `""`
 
+### Boolean
 `boolean <ID>` - A basic boolean field, renders as a checkbox. Default of `false`
 
+### Resource
 `resource <ID>(max: <NUMBER or METHOD>)` - A fancier version of `number`, this generates both a `current` and `max` field and enforces `current` being <= `max`.
 
 Example:
@@ -64,6 +68,7 @@ resource Fate(max: {
 })
 ```
 
+### Attribute
 `attribute <ID>(min: <INT>, max: <INT>, mod: <METHOD>)` - An input number is used to derive a more useful `mod` number that becomes the default value referenced. It can reference iself.
 
 Example:
@@ -73,6 +78,10 @@ attribute Strength(min: 1, max: 30, mod: {
 }
 ```
 
+
+## Logic
+
+### Action
 `action <ID> { <METHOD> }` - Renders a button that executes the given action when clicked.
 
 Example:
