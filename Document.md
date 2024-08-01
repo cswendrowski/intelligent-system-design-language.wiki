@@ -239,6 +239,15 @@ Actions additionally support having an Icon set:
 action Use(icon: "fa-solid fa-fire") { . . . }
 ```
 
+Within method blocks such as `action`, you can use the escape hatch `@js{ <JS HERE> }` to generate raw JS.
+
+Example:
+```js
+action Use {
+  @js{ const value = 5; }
+  return self.STR + @js{ value }
+}
+
 ### Roll
 `<fleeting or eternal> <id> = roll(<formula>)` - Evaluates a roll and populates the variable with the result. Supports the full Foundry dice syntax.
 
