@@ -8,6 +8,76 @@ Available Types: `actor`, `item`
 
 # Children
 
+## Page
+**Syntax:** `page <ID> { <DOCUMENT_CHILDREN> }`
+
+Allows you to nest related sections, properties, and actions together on their own page. Nests visually on a sheet, but not in the datamodel. The pagename is rendered on the sheet as a tab. A default page of the name of the document type will always be created and house `description` and `effects`. Any top-level sections & properties will end up on this page as well.
+
+Example:
+```js
+
+    page Alias {
+        string SuperheroName
+    }
+
+    page Info(background: hideout) {
+        string Type(choices: ["A", "B", "C"])
+        string Summary
+        
+        html Background
+        
+        section Level {
+            number Experience
+            number Level(min: 1, max: 10)
+            
+            action LevelUp(disabled: self.Experience < 10) {
+                self.Experience -= 10
+                self.Level++
+            }
+        }
+    }
+    
+    page Stats(icon: "fa-solid fa-chart-line", background: bricks) {
+        section Attributes {
+            attribute Fight(min: 1, max: 30, mod: {
+                return (self.Fight - 10) / 2
+            })
+            attribute Flight(min: 1, max: 30, mod: {
+                return (self.Flight - 10) / 2
+            })
+        }
+        
+        section StatusEffects {
+            boolean Slowed
+            boolean Dazed
+        }
+    }
+    
+    // Will show up on the base page
+    section Health {
+        resource HP(max: {
+            return self.Endure + 6
+        })
+    }
+}
+
+As shown in the examples above, pages support both `icon` and `background` as options. The following backgrounds are available:
+
+* topography (default)
+* hideout
+* graphpaper
+* texture
+* squares
+* dominoes
+* temple
+* food
+* anchors
+* bubbles
+* diamonds
+* circuitboard
+* bricks
+* signal
+
 ## Section
 **Syntax:** `section <ID> { <DOCUMENT_CHILDREN> }`
 
