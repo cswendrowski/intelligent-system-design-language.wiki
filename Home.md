@@ -14,9 +14,13 @@ The extension will provide syntax highlighting, autocomplete, and the `generate`
 
 ### Generate
 
-While editing a `.fsdl` file, hit `Control + Shift + P` to bring up the Command window, then execute the `Foundry System Design Language - Generate` command.
+While editing a `.isdl` file, hit `Control + Shift + P` to bring up the Command window, then execute the `Intelligent System Design Language - Generate` command.
 
-It will prompt you to select a `.fsdl` from your workspace to generate from, and a Folder location to put the generated files. This destination should be your Foundry VTT `/data/systems/` Folder.
+It will prompt you to select a `.isdl` from your workspace to generate from, and a Folder location to put the generated files. This destination should be your Foundry VTT `/data/systems/` Folder.
+
+### Regenerate
+
+Once you've generated once, you'll probably want to make a change. `Regenerate` will use your last chosen file + folder for quick iteration. Access it via `Control + Shift + P` as with Generate.
 
 ### Examples
 
