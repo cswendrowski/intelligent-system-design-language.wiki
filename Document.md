@@ -61,6 +61,11 @@ Example:
     }
 }
 
+![image](https://github.com/user-attachments/assets/657af041-3e75-49f6-a7f7-f501fa8d5044)
+
+![image](https://github.com/user-attachments/assets/0c3d0988-4e4f-4d00-a194-3130a662a492)
+
+
 As shown in the examples above, pages support both `icon` and `background` as options. The following backgrounds are available:
 
 * topography (default)
@@ -132,6 +137,23 @@ number Experience
 ```
 ![image](https://github.com/user-attachments/assets/ad100fb8-c119-4acd-bf6e-f36763973b1d)
 
+Number also supports several optional parameters. Use as many or as few as you would like!
+
+* `icon` - Associates an icon with this property
+* `color` - When paired with `icon`, draws the icon in that color.
+* `min` - Sets the min value this number can be. Computable.
+* `initial` - Sets the initial value this number will have on creation. Static values only, can't be computed.
+* `value` - Can be set to either a static or computed value. This will result in the base value of this field always being this output, although Active Effects can still modify the base value. Setting `value` will make the property `readonly` for users. Useful for calculated amounts, such as Defense.
+* `max` - Sets the max value this number can be. Computable.
+
+Examples:
+```js
+number Level(min: 1, max: 10, initial: 5, icon: "fa-solid fa-chart-line", color: #FF7F50)
+number Defense(value: {
+  return self.Fight + self.Flight
+})
+```
+
 
 ### String
 `string <ID>` - A basic string field, default of `""`. Rendered as a text input by default.
@@ -162,7 +184,7 @@ html Background
 
 
 ### Resource
-`resource <ID>(max: <NUMBER or METHOD>)` - A fancier version of `number`, this generates both a `current` and `max` field and enforces `current` being <= `max`. Renders with an animated bar based on how full the resource is.
+`resource <ID>(max: <NUMBER or METHOD>)` - A fancier version of `number`, this generates a `current`, `temp`, and `max` field and enforces `current` being <= `max`. There is no `min` - negatives are allowed. Renders with an animated bar based on how full the resource is.
 
 Example:
 `resource InventoryPoints(max: 6)`
@@ -177,19 +199,14 @@ resource Fate(max: {
     return self.Warrior + 6
 })
 ```
-![image](https://github.com/user-attachments/assets/e66c55b8-7ba6-4096-8808-fb182ca60f61)
+![image](https://github.com/user-attachments/assets/4e02c68f-80b0-4398-b0da-c777d7deac8d)
 
+When subtracting from the Resource, temp amounts are automatically removed first.
+![isdl-temp](https://github.com/user-attachments/assets/eb98ed0a-6b85-4087-aece-0c5cff637560)
 
-**Known Issue:** You can currently only reference properties in the same `section` / base level of the document.
-
-This will fail:
+`color` Can be set to customize the coloring of the box:
 ```js
-section Attributes {
-    number Warrior
-}
-resource Fate(max: {
-    return self.Warrior + 6
-})
+resource Fate(color: #FFF)
 ```
 
 ### Attribute
@@ -217,6 +234,27 @@ pips UsesLeft(max: {
 ```
 ![image](https://github.com/user-attachments/assets/a44ddddb-eaa9-4df9-ac96-c02cbc3d93b5)
 
+Pips also support `initial`:
+```js
+pips UsesLeft(max: {
+    return self.LimitationAmount
+}, 
+initial: {
+    return self.LimitationAmount
+}, 
+style: circles)
+```
+
+### Single Item
+`<ITEM NAME> <ID>` - Allows linking to an Item, be it on the same Actor or on another sheet / in the World / in a Compendium. This UX allows dragging an Item to the box to link it.
+
+Example:
+```js
+Equipment Armor
+```
+
+![isdl-single-doc](https://github.com/user-attachments/assets/faa12244-9667-4b41-bc4d-631dcd65544f)
+
 
 ### Item List
 `<ITEM NAME>[] <ID>` - A list of 0 or more Items of this Document Type that this Actor owns. Only available on Actor documents. This renders as a table with sort, search, and drag functionality on the sheet.
@@ -233,6 +271,14 @@ item Equipment {
 ```
 
 ![image](https://github.com/user-attachments/assets/2e9a71c4-2a2c-45e6-b9e9-621e30423ff3)
+
+The list of Items can be filtered on properties using the `where` parameter
+
+Examples:
+```js
+        Equipment[] Armors(where: item.Type equals "Armor")
+        Equipment[] Weapons(where: item.Type equals "Weapon")
+```
 
 
 ## Logic
@@ -296,17 +342,23 @@ action LevelUp {
 }
 ```
 
-Actions support being conditionally disabled, helping to gate the logic:
+Actions support being conditionally disabled or hidden, helping to gate the logic:
 ```js
 action LevelUp(disabled: self.Experience < 10) {
     self.Experience -= 10
     self.Level++
 }
 ```
-
-Actions additionally support having an Icon set:
 ```js
-action Use(icon: "fa-solid fa-fire") { . . . }
+action LevelUp(hidden: self.Experience < 10) {
+    self.Experience -= 10
+    self.Level++
+}
+```
+
+Actions additionally support having an `icon` and `color` set:
+```js
+action Use(icon: "fa-solid fa-fire", color: #B22222) { . . . }
 ```
 
 Within method blocks such as `action`, you can use the escape hatch `@js{ <JS HERE> }` to generate raw JS.
@@ -344,6 +396,7 @@ fleeting attack = roll(d20 + parent[self.CheckAttribute].mod)
 The Body options are as follows:
 * A fleeting or eternal variable
 * A reference to a Property
+* A literal number or string
 
 Properties support the optional `tag` modifier, which renders them as a small box at the bottom of the chat card instead of the usual rendering.
 
@@ -352,6 +405,7 @@ Example:
         fleeting attack = roll(d20 + parent[self.CheckAttribute].mod)
 
         chat AbilityRoll {
+            "A wild attack is incoming!"
             attack
             tag self.Target
             tag self.Invoked
