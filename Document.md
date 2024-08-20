@@ -339,6 +339,15 @@ The following logical comparisons are supported:
 * `-( <Expression> )` - Negate a grouped expression
 * `if ( <Expression> ) { <BODY> }` - Boolean evaluation
 
+Full if / else if / else syntax is supported
+
+```js
+if (self.Thing equals 5) { . . . }
+else if (self.OtherThing <= 4) { . . . }
+else if (self.IsThirdThing) { . . . }
+else { . . . }
+```
+
 ### Action
 `action <ID> { <METHOD> }` - Renders a button that executes the given action when clicked.
 
