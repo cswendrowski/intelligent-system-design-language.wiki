@@ -2,6 +2,8 @@
 
 # [Getting Started](https://github.com/cswendrowski/intelligent-system-design-language/wiki#setup)
 
+## [Recipes](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Recipes)
+
 # Syntax
 
 ## [Config](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Config)
