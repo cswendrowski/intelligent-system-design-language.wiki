@@ -305,6 +305,13 @@ eternal targetNumber = 5
 if (self.STR < targetNumber) { . . . }
 ```
 
+### Arrays
+
+Variables support arrays:
+```js
+fleeting levelToBonus = [ 1, 2, 4, 6, 8 ]
+```
+
 ### Math
 
 The following math operations are supported:
@@ -454,4 +461,23 @@ actor Hero {
 
     hidden number AvailableSkillLevels
 }
+```
+
+### Each
+`each <ID> in <COLLECTION ID> { <BODY> }` - Iterates over all the elements in the list / array
+
+Example:
+```js
+        action Roll {
+            fleeting levelToBonus = [ 1, 2, 4, 6, 8 ]
+            fleeting itemBonus = 0
+            
+            each skill in self.Skills {
+                itemBonus += skill.SkillMod
+            }
+            fleeting levelBonusRoll = roll(d6 + levelToBonus[1] + itemBonus)
+            chat LevelBonus {
+                levelBonusRoll
+            }
+        }
 ```
