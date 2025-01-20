@@ -67,7 +67,7 @@ Example:
 ![image](https://github.com/user-attachments/assets/0c3d0988-4e4f-4d00-a194-3130a662a492)
 
 
-As shown in the examples above, pages support both `icon` and `background` as options. The following backgrounds are available from (https://heropatterns.com)[https://heropatterns.com/]:
+As shown in the examples above, pages support both `icon` and `background` as options. The following backgrounds are available from https://heropatterns.com:
 
 * topography (default)
 * hideout
