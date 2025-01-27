@@ -173,6 +173,13 @@ string Type(choices: ["A", "B", "C"])
 ```
 ![image](https://github.com/user-attachments/assets/1ce8b16d-6045-4631-9123-e9bbc6802859)
 
+A string can additionally have a calculated value, which makes it readonly
+```js
+        string TestReadout(value: "Test")
+        string ManaReadout(value: {
+            return self.Mana + " Mana left"
+        })
+```
 
 ### HTML
 `html <ID>` - A richtext formatting field capable of having content links, inline rolls, and text formatting. Renders twice as wide on a sheet as other Properties. Default of `""`
@@ -208,6 +215,18 @@ When subtracting from the Resource, temp amounts are automatically removed first
 `color` Can be set to customize the coloring of the box:
 ```js
 resource Fate(color: #FFF)
+```
+
+`health` or `wounds` marks this resource as the primary one for keeping track of health. This is restricted to one instance per document. Both will do the following:
+1. The resource will use a custom red (low) to green (high) resource bar render
+1. The resource will become the automatic bar1 resource on Tokens, unless token defaults are setup otherwise
+1. Changes to this resource will cause dynamic token rings to flash
+1. The resource is what will be modified by the Damage Applicator
+
+```js
+        health resource Health(max: {
+            return self.Warrior + 6 + self.HealthMod
+        })
 ```
 
 ### Attribute
