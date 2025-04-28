@@ -103,8 +103,8 @@ section Level {
 ```
 ![image](https://github.com/user-attachments/assets/da0dccbc-0111-45a2-9c56-1e05ff183c25)
 
-
-
+Documents, pages, and sections can all contain Fields:
+[Fields](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Fields)
 
 ## Logic
 
