@@ -1,16 +1,44 @@
 There's a variety of Field types and other children you can define on Documents.
 
-Most fields support the following shorthand modifiers:
-* `hidden` - Generates data models and preparation, but does not render on the sheet. Example: `hidden number TotalDeaths`
-* `readonly` - Prevents the user from modifying this value. Example: `readonly number PassivePerception`
+## Standardized Fields
 
-They also support longform calculated results for these fields, useful when you want to conditionally hide things:
+The docs below will reference "standardized" fields. A goal of ISDL is that you should't have to remember what fields do what for standard features. Not all fields currently meet that goal, but when they do, they do the following:
+
+### Visibility Tags
+
+Standardized fields support the following shorthand modifiers:
+* `hidden` - Generates data models and preparation, but does not render on the sheet. Example: `hidden number TotalDeaths`
+* `readonly` - Prevents the user from modifying this value, even in Edit Mode. Active Effects can still effect this value. Example: `readonly number PassivePerception`
+* `unlocked` - Allows the field to be editted even outside of Edit Mode. Example: `unlocked number Bonus`
+* `locked` - Locked fields are readonly, nor can Active Effects edit them. Example: `locked number TotalManaCost`
+
+Here's a handy chart about visibility & permissions. Tags marked with 🤔 are planned and not yet implemented.
+
+| **Syntax**               	| **GM**                           	| **Owner**                        	| **Viewer**              	| **Active Effects**         	|
+|--------------------------	|----------------------------------	|----------------------------------	|-------------------------	|----------------------------	|
+| unlocked                 	| ✅Always Read / Write             	| ✅Always Read / Write             	| 👁️Read                   	| ✅Can edit                  	|
+| *default* (no tag)                  	| 📝Read / Write based on edit mode 	| 📝Read / Write based on edit mode 	| 👁️Read                   	| ✅Can edit                  	|
+| secret 🤔                   	| 📝Read / Write based on edit mode 	| 📝Read / Write based on edit mode 	| ❌Can’t see              	| ✅Can edit                  	|
+| edit                     	| 📝Read / Write only in edit mode  	| 📝Read / Write only in edit mode  	| 👁️Read only in edit mode 	| ✅Can edit                  	|
+| gmEdit 🤔                   	| 📝Read / Write based on edit mode 	| 👁️Read                            	| 👁️Read                   	| 🧙GM’s making AE’s can edit 	|
+| gmOnly 🤔                   	| 📝Read / Write based on edit mode 	| ❌Can’t see                       	| ❌Can’t see              	| 🧙GM’s making AE’s can edit 	|
+| locked (also calculated) 	| 👁️Read                            	| 👁️Read                            	| 👁️Read                   	| ❌Can not edit              	|
+| hidden                   	| ❌Can’t see                       	| ❌Can’t see                       	| ❌Can’t see              	| ✅Can edit                  	|
+
+
+### Parameters
+
+The shorthands are always true, but sometimes you want to conditionally make them true, such as hiding certain fields unless criteria are met:
 
 ```js
 action Heal(hidden: !self.HasHealing) { . . . }
 ```
 
-## Summary
+Standardized fields also allow the current `value` of the field to be calculated, making it implicitly `locked`
+
+## Simple Fields
+
+These fields map to standard Foundry schema fields, and with enough effort you could build a system using mostly these.
 
 | **Field**     	| **Datatype** 	| **Summary**                                                                                                                                                                      	| **Standardized**                                  	|
 |---------------	|--------------	|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	|---------------------------------------------------	|
@@ -18,12 +46,45 @@ action Heal(hidden: !self.HasHealing) { . . . }
 | number        	| Number       	| A basic number field that can be optionally bounded with a min / max, or calculated. Use for currency, amounts, total weight, experience, bonuses, etc.                          	| Yes                                               	|
 | string        	| string       	| A basic unformatted single-line textfield. Supports a list of choices. Use for summaries, triggers, simple info, or lists of choices like "Physical" vs "Magic".                 	| Supports tags and some parameters, but not hidden 	|
 | html          	| HTML         	| A multi-line formatted text block. Use for Effects, biographies, etc.                                                                                                            	| Supports tags, but not parameters                 	|
+| date          	| string         	| Use to store a realworld date, such as "advancement granted" etc.                                                                                                            	| Supports tags, but not parameters                 	|
+| time          	| string         	| Use to store a realworld time, such as "last used"  etc.                                                                                                            	| Supports tags, but not parameters                 	|
+| datetime          	| string         	| Use to store a realworld date & time, such as "advancement granted" etc.                                                                                                            	| Supports tags, but not parameters                 	|
+
+
+
+## Common building blocks
+
+To speed up building and enable certain Foundry features such as Resource bars, these fields wrap common TTRPG concepts and pairs them with ISDL built-in and native Foundry functionality.
+
+| **Field**     	| **Datatype** 	| **Summary**                                                                                                                                                                      	| **Standardized**                                  	|
+|---------------	|--------------	|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	|---------------------------------------------------	|
 | resource      	| Complex      	| A special number that wires up resource bars for Tokens and supports "Temporary" values that get removed first. Works with damage application. Use for Health, Mana, Armor, etc. 	| Supports tags and some parameters, but not hidden 	|
 | attribute     	| Complex      	| A special number that calculates a mod value. Use for attribute scores.                                                                                                          	| Supports tags and some parameters, but not hidden 	|
+
+
+
+## Document Links / Embeds
+
+It's common to want an Document to own or link to other Documents - usually Items, but sometimes other Actors as well. These fields set that up and allow you to "include" that other document's data in this one.
+
+| **Field**     	| **Datatype** 	| **Summary**                                                                                                                                                                      	| **Standardized**                                  	|
+|---------------	|--------------	|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	|---------------------------------------------------	|
+| Item Array    	| Array of Item  	| Stores a list of Items on this Actor. Use for owned Equipment, Spells, Features, etc.                                                                                            	| Supports tags and some parameters, but not hidden 	|
+| Document Link 	| UUID         	| Links to a single Document via drag & drop. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| Yes                                               	|
+| Parent Field 	| string         	| Allows a user to pick a field, such as a Resource or Attribute, on the Parent document. Use for Attack Mod setup, resource spent on use, etc.                                                                                                      	| Supports tags, but no standard parameters                                               	|
+| Document Choice 	| UUID         	| Links to a single Document via a searchable dropdown. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| Yes                                               	|
+| Document Choices 	| Array of UUID         	| Links to multiple Documents via a searchable dropdown. Use for "chosen features", "equipped armor", etc.                                                                                                      	| WIP - Not currently done.                                               	|
+| Paperdoll 	| Object of UUID         	| Links to multiple Documents via a set of boxes over an image. Use for "equipped armor" and "equipped weapons", etc.                                                                                                      	| Supports tags, but no standard parameters                                               	|
+
+
+## Fancy customizations
+
+These make numbers look fancy and have slightly different UX / UI than normal. Really just here for style.
+
+| **Field**     	| **Datatype** 	| **Summary**                                                                                                                                                                      	| **Standardized**                                  	|
+|---------------	|--------------	|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	|---------------------------------------------------	|
 | pips          	| Number       	| A special number that renders as pips. Use for small amounts < 10, such as "uses left".                                                                                          	| Supports tags and most parameters, but not hidden 	|
-| Document Link 	| UUID         	| Links to a single Document. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| Yes                                               	|
-| Item Array    	| Array<Item>  	| Stores a list of Items on this Actor. Use for owned Equipment, Spells, Features, etc.                                                                                            	| Supports tags and some parameters, but not hidden 	|
-|               	|              	|                                                                                                                                                                                  	|                                                   	|
+| damagetrack          	| Complex       	| Helps keep track of damage done outside of health, including different types of damage, such as "bludgeoning".                                                                                          	| WIP - Not currently done. 	|
 
 ### Boolean
 `boolean <ID>` - A basic boolean field, renders as a checkbox. Default of `false`
