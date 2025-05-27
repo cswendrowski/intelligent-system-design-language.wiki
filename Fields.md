@@ -22,6 +22,7 @@ Here's a handy chart about visibility & permissions. Tags marked with 🤔 are p
 | edit                     	| 📝Read / Write only in edit mode  	| 📝Read / Write only in edit mode  	| 👁️Read only in edit mode 	| ✅Can edit                  	|
 | gmEdit 🤔                   	| 📝Read / Write based on edit mode 	| 👁️Read                            	| 👁️Read                   	| 🧙GM’s making AE’s can edit 	|
 | gmOnly 🤔                   	| 📝Read / Write based on edit mode 	| ❌Can’t see                       	| ❌Can’t see              	| 🧙GM’s making AE’s can edit 	|
+| readonly 	| 👁️Read                            	| 👁️Read                            	| 👁️Read                   	| ✅Can edit               	|
 | locked (also calculated) 	| 👁️Read                            	| 👁️Read                            	| 👁️Read                   	| ❌Can not edit              	|
 | hidden                   	| ❌Can’t see                       	| ❌Can’t see                       	| ❌Can’t see              	| ✅Can edit                  	|
 
