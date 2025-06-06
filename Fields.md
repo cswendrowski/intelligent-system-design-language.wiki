@@ -2,27 +2,63 @@ There's a variety of Field types and other children you can define on Documents.
 
 ## Standardized Fields
 
-The docs below will reference "standardized" fields. A goal of ISDL is that you should't have to remember what fields do what for standard features. Not all fields currently meet that goal, but when they do, they do the following:
+The docs below will reference "standardized" fields. A goal of ISDL is that you should't have to remember what fields do what for standard features. All non-deprecated fields now meet this goal.
+
+### Standard Parameters
+
+Standardized fields support the following parameters:
+
+* The `icon` parameter, to set an Font Awesome icon
+* The `color` parameter, which is used in replacement of the user's primary color choice
+* The `label` parameter, which overrides the English localization for the label
+* Visibility, via either a modifier on the field such as `gmOnly string Thing` or via the `visibility` param, which can return either a visibility or a method that calculates a visibility.
+* Additionally, all number-based fields such as Number, Attribute, Resource, and Tracker support the following:
+    * `min` - The minimum value
+    * `initial` - The initial value at create time
+    * `value` - If set, this will made the field "calculated", always resulting in this value. The user and AE's will be unable to edit it.
+    * `max` - The maxium value
+* String and Boolean also accept a `value` parameter
+
+Visibility, when set via the parameter, can be calculated to allow for complex Visibility rules. For instance, you may want to only display a field if the user is a certain class.
+```js
+string HeroType(choices: ["Tank", "Mage", "Rogue"])
+tracker Mana(visibility: {
+    if (self.HeroType equals "Mage") return Visibility.default
+    return Visibility.hidden
+})
+```
+`Visiblity.default` will use the standard visibility rules - displayed for all, only editable in EditMode.
+If nothing is returned, `Visibility.default` is the assumed value:
+```js
+string HeroType(choices: ["Tank", "Mage", "Rogue"])
+tracker Mana(visibility: {
+    if (self.HeroType !equals "Mage") return Visibility.hidden
+    // Will assume Default visibility
+})
+```
+
+Another common pattern is disabling an Action when it's not valid to be run:
+```js
+action Refill(icon: "fa-duotone fa-solid fa-sparkles", visibility: { 
+    if (self.Mana == self.Mana.Max) return Visibility.locked 
+    }) 
+{
+    self.Mana = self.Mana.Max
+}
+```
 
 ### Visibility Tags
 
-Standardized fields support the following shorthand modifiers:
-* `hidden` - Generates data models and preparation, but does not render on the sheet. Example: `hidden number TotalDeaths`
-* `readonly` - Prevents the user from modifying this value, even in Edit Mode. Active Effects can still effect this value. Example: `readonly number PassivePerception`
-* `unlocked` - Allows the field to be editted even outside of Edit Mode. Example: `unlocked number Bonus`
-* `locked` - Locked fields are readonly, nor can Active Effects edit them. Example: `locked number TotalManaCost`
-
-Here's a handy chart about visibility & permissions. Tags marked with 🤔 are planned and not yet implemented.
+Here's a handy chart about visibility & permissions.
 
 | **Syntax**               	| **GM**                           	| **Owner**                        	| **Viewer**              	| **Active Effects**         	|
 |--------------------------	|----------------------------------	|----------------------------------	|-------------------------	|----------------------------	|
 | unlocked                 	| ✅Always Read / Write             	| ✅Always Read / Write             	| 👁️Read                   	| ✅Can edit                  	|
 | *default* (no tag)                  	| 📝Read / Write based on edit mode 	| 📝Read / Write based on edit mode 	| 👁️Read                   	| ✅Can edit                  	|
-| secret 🤔                   	| 📝Read / Write based on edit mode 	| 📝Read / Write based on edit mode 	| ❌Can’t see              	| ✅Can edit                  	|
+| secret                    	| 📝Read / Write based on edit mode 	| 📝Read / Write based on edit mode 	| ❌Can’t see              	| ✅Can edit                  	|
 | edit                     	| 📝Read / Write only in edit mode  	| 📝Read / Write only in edit mode  	| 👁️Read only in edit mode 	| ✅Can edit                  	|
-| gmEdit 🤔                   	| 📝Read / Write based on edit mode 	| 👁️Read                            	| 👁️Read                   	| 🧙GM’s making AE’s can edit 	|
-| gmOnly 🤔                   	| 📝Read / Write based on edit mode 	| ❌Can’t see                       	| ❌Can’t see              	| 🧙GM’s making AE’s can edit 	|
-| readonly 	| 👁️Read                            	| 👁️Read                            	| 👁️Read                   	| ✅Can edit               	|
+| gmEdit                    	| 📝Read / Write based on edit mode 	| 👁️Read                            	| 👁️Read                   	| 🧙GM’s making AE’s can edit 	|
+| gmOnly                    	| 📝Read / Write based on edit mode 	| ❌Can’t see                       	| ❌Can’t see              	| 🧙GM’s making AE’s can edit 	|
 | locked (also calculated) 	| 👁️Read                            	| 👁️Read                            	| 👁️Read                   	| ❌Can not edit              	|
 | hidden                   	| ❌Can’t see                       	| ❌Can’t see                       	| ❌Can’t see              	| ✅Can edit                  	|
 
