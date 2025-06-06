@@ -77,15 +77,15 @@ Standardized fields also allow the current `value` of the field to be calculated
 
 These fields map to standard Foundry schema fields, and with enough effort you could build a system using mostly these.
 
-| **Field**     	| **Datatype** 	| **Summary**                                                                                                                                                                      	| **Standardized**                                  	|
-|---------------	|--------------	|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	|---------------------------------------------------	|
-| boolean       	| Boolean      	| Use to store simple yes / no values, such as "Equipped" or "Has Magic". Useful for showing / hiding other fields.                                                                	| Supports tags, but not parameters                 	|
-| number        	| Number       	| A basic number field that can be optionally bounded with a min / max, or calculated. Use for currency, amounts, total weight, experience, bonuses, etc.                          	| Yes                                               	|
-| string        	| string       	| A basic unformatted single-line textfield. Supports a list of choices. Use for summaries, triggers, simple info, or lists of choices like "Physical" vs "Magic".                 	| Supports tags and some parameters, but not hidden 	|
-| html          	| HTML         	| A multi-line formatted text block. Use for Effects, biographies, etc.                                                                                                            	| Supports tags, but not parameters                 	|
-| date          	| string         	| Use to store a realworld date, such as "advancement granted" etc.                                                                                                            	| Supports tags, but not parameters                 	|
-| time          	| string         	| Use to store a realworld time, such as "last used"  etc.                                                                                                            	| Supports tags, but not parameters                 	|
-| datetime          	| string         	| Use to store a realworld date & time, such as "advancement granted" etc.                                                                                                            	| Supports tags, but not parameters                 	|
+| **Field**     	| **Datatype** 	|**Summary**                   	| 
+|---------------	|--------------	| --------------------------	|
+| boolean       	| Boolean      	| Use to store simple yes / no values, such as "Equipped" or "Has Magic". Useful for showing / hiding other fields.                                                                	| 
+| number        	| Number       	| A basic number field that can be optionally bounded with a min / max, or calculated. Use for currency, amounts, total weight, experience, bonuses, etc.                          	|
+| string        	| string       	| A basic unformatted single-line textfield. Supports a list of choices. Use for summaries, triggers, simple info, or lists of choices like "Physical" vs "Magic".                 	| 
+| html          	| HTML         	| A multi-line formatted text block. Use for Effects, biographies, etc.                                                                                                            	| 
+| date          	| string         	| Use to store a realworld date, such as "advancement granted" etc.                                                                                                            	| 
+| time          	| string         	| Use to store a realworld time, such as "last used"  etc.                                                                                                            	| 
+| datetime          	| string         	| Use to store a realworld date & time, such as "advancement granted" etc.                                                                                                            	|
 
 
 
@@ -93,10 +93,11 @@ These fields map to standard Foundry schema fields, and with enough effort you c
 
 To speed up building and enable certain Foundry features such as Resource bars, these fields wrap common TTRPG concepts and pairs them with ISDL built-in and native Foundry functionality.
 
-| **Field**     	| **Datatype** 	| **Summary**                                                                                                                                                                      	| **Standardized**                                  	|
-|---------------	|--------------	|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	|---------------------------------------------------	|
-| resource      	| Complex      	| A special number that wires up resource bars for Tokens and supports "Temporary" values that get removed first. Works with damage application. Use for Health, Mana, Armor, etc. 	| Supports tags and some parameters, but not hidden 	|
-| attribute     	| Complex      	| A special number that calculates a mod value. Use for attribute scores.                                                                                                          	| Supports tags and some parameters, but not hidden 	|
+| **Field**     	| **Datatype** 	| **Summary**              	| 
+|---------------	|--------------	|----------------------------------------------------------------	|
+| resource      	| Complex      	| A special number that wires up resource bars for Tokens and supports "Temporary" values that get removed first. Works with damage application. Use for Health, Mana, Armor, etc. 	| 
+| attribute     	| Complex      	| A special number that calculates a mod value. Use for attribute scores.            	| 
+| tracker | Complex | A slimmer verison of Resources that support Temporary values and a variety of fun styles. Use for Mana, Shields, Guages, etc.
 
 
 
@@ -104,23 +105,21 @@ To speed up building and enable certain Foundry features such as Resource bars, 
 
 It's common to want an Document to own or link to other Documents - usually Items, but sometimes other Actors as well. These fields set that up and allow you to "include" that other document's data in this one.
 
-| **Field**     	| **Datatype** 	| **Summary**                                                                                                                                                                      	| **Standardized**                                  	|
-|---------------	|--------------	|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	|---------------------------------------------------	|
-| Item Array    	| Array of Item  	| Stores a list of Items on this Actor. Use for owned Equipment, Spells, Features, etc.                                                                                            	| Supports tags and some parameters, but not hidden 	|
-| Document Link 	| UUID         	| Links to a single Document via drag & drop. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| Yes                                               	|
-| Parent Field 	| string         	| Allows a user to pick a field, such as a Resource or Attribute, on the Parent document. Use for Attack Mod setup, resource spent on use, etc.                                                                                                      	| Supports tags, but no standard parameters                                               	|
-| Document Choice 	| UUID         	| Links to a single Document via a searchable dropdown. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| Yes                                               	|
-| Document Choices 	| Array of UUID         	| Links to multiple Documents via a searchable dropdown. Use for "chosen features", "equipped armor", etc.                                                                                                      	| WIP - Not currently done.                                               	|
-| Paperdoll 	| Object of UUID         	| Links to multiple Documents via a set of boxes over an image. Use for "equipped armor" and "equipped weapons", etc.                                                                                                      	| Supports tags, but no standard parameters                                               	|
-
+| **Field**     	| **Datatype** 	| **Summary**                                            	| 
+|---------------	|--------------	|---------------------------------------------------------	|
+| Item Array    	| Array of Item  	| Stores a list of Items on this Actor. Use for owned Equipment, Spells, Features, etc.                                                                                            	| 
+| Document Link 	| UUID         	| Links to a single Document via drag & drop. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| 
+| Parent Field 	| string         	| Allows a user to pick a field, such as a Resource or Attribute, on the Parent document. Use for Attack Mod setup, resource spent on use, etc.                                                                                                      	| 
+| Document Choice 	| UUID         	| Links to a single Document via a searchable dropdown. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| 
+| Document Choices 	| Array of UUID         	| Links to multiple Documents via a searchable dropdown. Use for "chosen features", "equipped armor", etc.                                                                                                      	|
+| Paperdoll 	| Object of UUID         	| Links to multiple Documents via a set of boxes over an image. Use for "equipped armor" and "equipped weapons", etc.                                                                                                      	| 
 
 ## Fancy customizations
 
 These make numbers look fancy and have slightly different UX / UI than normal. Really just here for style.
 
-| **Field**     	| **Datatype** 	| **Summary**                                                                                                                                                                      	| **Standardized**                                  	|
+| **Field**     	| **Datatype** 	| **Summary**                                                                                                                                                                      	| **Notes**                                  	|
 |---------------	|--------------	|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	|---------------------------------------------------	|
-| pips          	| Number       	| A special number that renders as pips. Use for small amounts < 10, such as "uses left".                                                                                          	| Supports tags and most parameters, but not hidden 	|
 | damagetrack          	| Complex       	| Helps keep track of damage done outside of health, including different types of damage, such as "bludgeoning".                                                                                          	| WIP - Not currently done. 	|
 
 ### Boolean
