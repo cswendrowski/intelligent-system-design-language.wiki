@@ -2,7 +2,7 @@ A collection of helpful snippets
 
 # Rolling a standard D20 attack roll
 
-Many D20 systems follow the form of d20 + Attribute mod for their attack. We can calculate the roll by storing per-equipment what Attribute it uses, then looking up the property on the parent (the Actor) and getting the mod.
+Many D20 systems follow the form of d20 + Attribute mod for their attack. We can calculate the roll by storing per-equipment what Attribute it uses. Referencing this value will automatically get the parent's value and grab the mod by default for Attributes.
 
 This example takes advantage of the powerful HTML editor to display rolls and other effects that occur on a hit, but more data modeling could be done to replace that with properties instead.
 
@@ -18,10 +18,10 @@ actor PC {
 }
 
 item Equipment {
-  string Attribute(choices: [ "Strength", "Dexterity" ])
+  parent<Attribute> Attribute
   html OnHit
   action Roll(icon: "fa-solid fa-dice-d20") {
-        fleeting attack = roll(d20 + parent[self.CheckAttribute].mod)
+        fleeting attack = roll(d20 + self.Attribute)
         chat AttackRoll {
           attack
           self.OnHit
@@ -32,22 +32,23 @@ item Equipment {
 
 ## Rolling with Advantage / Bonuses
 
-Often players get granted boons / banes which modify the roll. We have future plans to allow asking for player or GM input (https://github.com/cswendrowski/intelligent-system-design-language/issues/52), but for now you can use one of these two options. These both rely on adding additional properties on the sheet to essentially build a "roller".
-
-1) Have a default roll and swap it out as needed
-
-This is a bit cleaner, but results in two sets of dice rolling.
+Often players get granted boons / banes which modify the roll. We can prompt either the current User (no `target`) 
 
 ```js
 item Equipment {
-  string Attribute(choices: [ "Strength", "Dexterity" ])
+  parent<Attribute> Attribute
   html OnHit
-  boolean HasAdvantage
-  number AttackBonus(min: 0)
   action Roll(icon: "fa-solid fa-dice-d20") {
-        fleeting attack = roll(d20 + parent[self.CheckAttribute].mod + self.AttackBonus)
-        if (self.HasAdvantage) {
-          attack = roll(d20kh + parent[self.CheckAttribute].mod + self.AttackBonus)
+        fleeting attack = roll(d20 + self.Attribute)
+        fleeting userAnswer = prompt {
+          boolean HasAdvantage
+          number Bonus
+        }
+        if (userAnswer.HasAdvantage) {
+          attack = roll(2d20kh + self.Attribute + userAnswer.Bonus)
+        }
+        else {
+          attack = roll(d20 + self.Attribute + userAnswer.Bonus)
         }
         chat AttackRoll {
           attack
@@ -57,30 +58,27 @@ item Equipment {
 }
 ```
 
-2) Swap out the entire chat
-
-This will only result in one dice roll, but can quickly lead to a lot of duplicated code if you have complex requirements
+or the GM (`target: GM`)
 
 ```js
 item Equipment {
-  string Attribute(choices: [ "Strength", "Dexterity" ])
+  parent<Attribute> Attribute
   html OnHit
-  boolean HasAdvantage
-  number AttackBonus(min: 0)
   action Roll(icon: "fa-solid fa-dice-d20") {
-        if (self.HasAdvantage) {
-          fleeting attack = roll(d20kh + parent[self.CheckAttribute].mod + self.AttackBonus)
-          chat AttackRoll {
-            attack
-            self.OnHit
-          }
+        fleeting attack = roll(d20 + self.Attribute)
+        fleeting gmAnswer = prompt(target: gm) {
+          boolean HasAdvantage
+          number Bonus
+        }
+        if (userAnswer.HasAdvantage) {
+          attack = roll(2d20kh + self.Attribute + gmAnswer.Bonus)
         }
         else {
-          fleeting attack = roll(d20 + parent[self.CheckAttribute].mod + self.AttackBonus)
-          chat AttackRoll {
-            attack
-            self.OnHit
-          }
+          attack = roll(d20 + self.Attribute + gmAnswer.Bonus)
+        }
+        chat AttackRoll {
+          attack
+          self.OnHit
         }
   }
 }
