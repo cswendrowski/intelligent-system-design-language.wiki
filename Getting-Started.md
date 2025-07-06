@@ -22,6 +22,20 @@ It will prompt you to select a `.isdl` from your workspace to generate from, and
 
 Once you've generated once, you'll probably want to make a change. `Regenerate` will use your last chosen file + folder for quick iteration. Access it via `Control + Shift + P` as with Generate.
 
-### Examples
+# Usage
+
+## Making your first system
+
+We recommend reading through this [guide](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Guide)
+
+## Examples
 
 You can find some sample files [here](https://github.com/cswendrowski/intelligent-system-design-language/tree/main/isdl/examples)
+
+We also have some handy snippets in the [Recipes](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Recipes) page
+
+## Documentation
+
+* [Config](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Config)
+* [Document](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Document)
+* [Fields](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Fields)
