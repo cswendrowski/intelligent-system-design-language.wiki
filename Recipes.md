@@ -249,3 +249,26 @@ actor PC {
     }
 }
 ```
+
+### Item Weight
+
+If your system cares about things like "how much can I carry", you can use a calculated value to help show that.
+
+```js
+actor PC {
+
+  tracker WeightLimit(style: bar, min: 0, max: 100, value: {
+    fleeting total = 0
+    each loot in self.Loot {
+        total += loot.Weight
+    }
+    return total
+  })
+
+  Loot[] Loot
+}
+
+item Loot {
+  number Weight(min: 0)
+}
+```
