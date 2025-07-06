@@ -26,7 +26,7 @@ Once you've generated once, you'll probably want to make a change. `Regenerate` 
 
 ## Making your first system
 
-We recommend reading through this [guide](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Guide)
+We recommend reading through this [guide](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Your-first-System)
 
 ## Examples
 
