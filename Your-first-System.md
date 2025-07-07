@@ -122,6 +122,15 @@ actor PC {
 }
 ```
 
+> [!TIP]
+> As of a recent update, you can also embed the roll directly into the Attribute
+
+```js
+    attribute Brain(min: 1, max: 10, roll: roll(d20 + self.Brain))
+```
+
+
+
 Let's break down what we just did:
 
 1) Variables are how we store values temporarily. `fleeting` variables can have their values change, but `eternal` ones won't accept new values:
