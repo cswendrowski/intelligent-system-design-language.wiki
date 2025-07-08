@@ -261,9 +261,6 @@ actor PC {
 
 You might also choose this path if your system would benefit from a single generic roller, although this increases the amount of UI changes you have to make per-roll. `choice` supports having nothing selected, so you can roll just Brain or Brawn with no Skill and `self.Skill.Bonus` will resolve to 0. This neatly replaces our previous double action.
 
-> [!WARNING]  
-> `choice<attribute>` is not currently implemented but will be by v1.0.0
-
 ```diff
 actor PC {
 
