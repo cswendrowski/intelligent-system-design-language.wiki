@@ -1,20 +1,59 @@
 # Welcome to Intelligent System Design Language!
 
-Intelligent System Design Language (ISDL) is a custom programming language that enables you to make Virtual Tabletop Systems in hours, not months. It currently generates Foundry systems compatible with Foundry V12.
+Intelligent System Design Language (ISDL) is a custom programming language that enables you to create professional Virtual Tabletop Systems in hours, not months. It generates modern Foundry VTT systems compatible with Foundry V12 and V13 using cutting-edge web technologies.
 
-ISDL provides a fully featured VS Code extension for development, complete with syntax highlighting, validation, and suggestions.
+ISDL provides both a **VS Code extension** and **CLI tool** for development, featuring syntax highlighting, intelligent validation, autocomplete, and seamless GitHub integration for publishing and sharing your systems.
 
-## Features
+## ✨ Key Features
 
-* Vue Powered Application V2 sheets for immediate and smooth reactive sheets
-* An enhanced Active Effects system where you don't need to learn system paths
-* Feature rich Datatables for displaying lists of embedded Items and Effects, with search, filter, and controls built-in. They also pop-out for ease of use!
-* A slimmed Chatlog experience where previous messages collapse automatically to save space
-* A powerful Visibility system for fields, allowing fields to be conditionally made `readonly`, `locked`, `hidden`, etc. Only show a Ki tracker for Monks and more!
-* An enhanced Roll system that shows the breakdown of a Roll's parts with labels on where it came from
-* "Edit" versus "Play" mode for clarity on what your character's base stats are
+### 🎨 Modern User Interface
+* **Vue 3 + Vuetify** powered reactive character sheets for smooth, responsive gameplay
+* **Advanced DataTables** with search, filter, sort, and drag-drop functionality - perfect for managing inventories and spell lists
+* **Edit vs Play Mode** toggle for clear distinction between character building and gameplay
+* **Responsive Design** optimized for desktop and tablet use
 
-## Goals
+### ⚡ Enhanced Active Effects
+* **Visual Editor** integration for creating effects through the familiar Foundry interface  
+* **Smart Targeting** with automatic field detection and validation
+* **Condition Management** with built-in status effect handling
+
+### 🎲 Intelligent Game Mechanics  
+* **Smart Dice Operations** - multiply a d4 by 2 and get a d8, because that makes sense for tabletop games
+* **Enhanced Roll System** showing detailed breakdowns with labeled components
+* **Conditional Visibility** - show Ki trackers only for Monks, spell slots only for casters, etc.
+* **Resource Management** with automatic token bar integration and damage application
+
+### 🔗 Seamless Publishing & Sharing
+* **GitHub Integration** - authenticate, publish systems, and manage releases directly from VS Code
+* **Automated Versioning** with semantic version detection based on your ISDL changes
+* **Gist Sharing** for quick collaboration and system prototypes
+* **Quality Releases** with auto-generated installation instructions and changelogs
+
+### 🛠️ Developer Experience
+* **VS Code Extension** with full language support, syntax highlighting, and intelligent autocomplete
+* **CLI Tool** for build automation and CI/CD integration
+* **Real-time Validation** catching errors as you type
+* **Minimal Setup Needed** so you can get started easily
+
+## 🚀 Quick Start
+
+Ready to create your first system? Choose your preferred development environment:
+
+### 📝 **VS Code Extension** (Recommended)
+1. Install the [ISDL extension](https://marketplace.visualstudio.com/items?itemName=IronMooseDevelopment.fsdl) from the VS Code marketplace
+2. Create a new `.isdl` file and start coding with full intellisense support
+3. Use `Ctrl+Shift+P` → `ISDL - Generate` to create your Foundry system
+4. Connect to GitHub for easy publishing and sharing
+
+### 📚 **Learn More**
+* **[Getting Started Guide](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Getting-Started)** - Complete setup and first system tutorial
+* **[Your First System](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Your-first-System)** - Step-by-step walkthrough
+* **[GitHub Integration](https://github.com/cswendrowski/intelligent-system-design-language/wiki/GitHub-Integration)** - Publishing and sharing guide
+* **[Examples](https://github.com/cswendrowski/intelligent-system-design-language/tree/main/isdl/examples)** - Real system examples to learn from
+
+---
+
+## 🎯 Design Philosophy
 
 ### 1: Programming made easy, but still light programming
 
@@ -38,4 +77,6 @@ ISDL provides just enough typing to protect yourself from things like typos and 
 
 ## Let's go!
 
-Check out the [Getting Started](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Getting-Started) guide
+**Ready to start your system development?** 
+
+👉 **[Start with the Getting Started Guide](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Getting-Started)**

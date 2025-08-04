@@ -51,16 +51,17 @@ action Refill(icon: "fa-duotone fa-solid fa-sparkles", visibility: {
 
 Here's a handy chart about visibility & permissions.
 
-| **Syntax**               	| **GM**                           	| **Owner**                        	| **Viewer**              	| **Active Effects**         	|
-|--------------------------	|----------------------------------	|----------------------------------	|-------------------------	|----------------------------	|
-| unlocked                 	| ✅Always Read / Write             	| ✅Always Read / Write             	| 👁️Read                   	| ✅Can edit                  	|
-| *default* (no tag)                  	| 📝Read / Write based on edit mode 	| 📝Read / Write based on edit mode 	| 👁️Read                   	| ✅Can edit                  	|
-| secret                    	| 📝Read / Write based on edit mode 	| 📝Read / Write based on edit mode 	| ❌Can’t see              	| ✅Can edit                  	|
-| edit                     	| 📝Read / Write only in edit mode  	| 📝Read / Write only in edit mode  	| 👁️Read only in edit mode 	| ✅Can edit                  	|
-| gmEdit                    	| 📝Read / Write based on edit mode 	| 👁️Read                            	| 👁️Read                   	| 🧙GM’s making AE’s can edit 	|
-| gmOnly                    	| 📝Read / Write based on edit mode 	| ❌Can’t see                       	| ❌Can’t see              	| 🧙GM’s making AE’s can edit 	|
-| locked (also calculated) 	| 👁️Read                            	| 👁️Read                            	| 👁️Read                   	| ❌Can not edit              	|
-| hidden                   	| ❌Can’t see                       	| ❌Can’t see                       	| ❌Can’t see              	| ✅Can edit                  	|
+| **Syntax**               	| **GM**                           	   | **Owner**                        	   | **Viewer**              	   | **Active Effects**         	|
+|--------------------------	|--------------------------------------|--------------------------------------|-----------------------------|----------------------------	|
+| unlocked                 	| ✅Always Read / Write             	   | ✅Always Read / Write             	   | 👁️Read                   	 | ✅Can edit                  	|
+| *default* (no tag)                  	| 📝Read / Write based on edit mode 	  | 📝Read / Write based on edit mode 	  | 👁️Read                   	 | ✅Can edit                  	|
+| secret                    	| 📝Read / Write based on edit mode 	  | 📝Read / Write based on edit mode 	  | ❌Can’t see              	   | ✅Can edit                  	|
+| edit                     	| 📝Read / Write only in edit mode  	  | 📝Read / Write only in edit mode  	  | 👁️Read only in edit mode 	 | ✅Can edit                  	|
+| play | 📝Read / Write only in play mode  	  | 📝Read / Write only in play mode  	  | 👁️Read only in play mode 	 | ✅Can edit                  	|
+| gmEdit                    	| 📝Read / Write based on edit mode 	  | 👁️Read                            	 | 👁️Read                   	 | 🧙GM’s making AE’s can edit 	|
+| gmOnly                    	| 📝Read / Write based on edit mode 	  | ❌Can’t see                       	   | ❌Can’t see              	   | 🧙GM’s making AE’s can edit 	|
+| locked (also calculated) 	| 👁️Read                            	 | 👁️Read                            	 | 👁️Read                   	 | ❌Can not edit              	|
+| hidden                   	| ❌Can’t see                       	   | ❌Can’t see                       	   | ❌Can’t see              	   | ✅Can edit                  	|
 
 
 ### Parameters
@@ -77,15 +78,17 @@ Standardized fields also allow the current `value` of the field to be calculated
 
 These fields map to standard Foundry schema fields, and with enough effort you could build a system using mostly these.
 
-| **Field**     	| **Datatype** 	|**Summary**                   	| 
-|---------------	|--------------	| --------------------------	|
-| boolean       	| Boolean      	| Use to store simple yes / no values, such as "Equipped" or "Has Magic". Useful for showing / hiding other fields.                                                                	| 
-| number        	| Number       	| A basic number field that can be optionally bounded with a min / max, or calculated. Use for currency, amounts, total weight, experience, bonuses, etc.                          	|
-| string        	| string       	| A basic unformatted single-line textfield. Supports a list of choices. Use for summaries, triggers, simple info, or lists of choices like "Physical" vs "Magic".                 	| 
-| html          	| HTML         	| A multi-line formatted text block. Use for Effects, biographies, etc.                                                                                                            	| 
-| date          	| string         	| Use to store a realworld date, such as "advancement granted" etc.                                                                                                            	| 
-| time          	| string         	| Use to store a realworld time, such as "last used"  etc.                                                                                                            	| 
-| datetime          	| string         	| Use to store a realworld date & time, such as "advancement granted" etc.                                                                                                            	|
+| **Field**     	| **Datatype** 	| **Summary**                   	                                                                                                                                                                                           | 
+|---------------	|--------------	|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| boolean       	| Boolean      	| Use to store simple yes / no values, such as "Equipped" or "Has Magic". Useful for showing / hiding other fields.                                                                	                                        | 
+| number        	| Number       	| A basic number field that can be optionally bounded with a min / max, or calculated. Use for currency, amounts, total weight, experience, bonuses, etc.                          	                                        |
+| string        	| String       	| A basic unformatted single-line textfield. Supports a list of choices. Use for summaries, triggers, simple info, or lists of choices like "Physical" vs "Magic".                 	                                        | 
+| html          	| HTML         	| A multi-line formatted text block. Use for Effects, biographies, etc.                                                                                                            	                                        | 
+| date          	| String         	| Use to store a realworld date, such as "advancement granted" etc.                                                                                                            	                                            | 
+| time          	| String         	| Use to store a realworld time, such as "last used"  etc.                                                                                                            	                                                     | 
+| datetime          	| String         	| Use to store a realworld date & time, such as "advancement granted" etc.                                                                                                            	                                     |
+| die          	| String         	| Stores a single die value (d4, d6, d8, etc.) with die step operations. Use for damage dice, skill dice, etc.                                                                                                            	 |
+| dice          	| String         	| Stores a number of dice and a size such as "2d6". Use for attack rolls, damage formulas, etc.                                                                                                            	                |
 
 
 
@@ -97,7 +100,9 @@ To speed up building and enable certain Foundry features such as Resource bars, 
 |---------------	|--------------	|----------------------------------------------------------------	|
 | resource      	| Complex      	| A special number that wires up resource bars for Tokens and supports "Temporary" values that get removed first. Works with damage application. Use for Health, Mana, Armor, etc. 	| 
 | attribute     	| Complex      	| A special number that calculates a mod value. Use for attribute scores.            	| 
-| tracker | Complex | A slimmer verison of Resources that support Temporary values and a variety of fun styles. Use for Mana, Shields, Guages, etc.
+| tracker | Complex | A slimmer version of Resources that support Temporary values and a variety of visual styles. Use for Mana, Shields, Gauges, etc.
+| measuredTemplate | Complex | Stores Foundry VTT measured template data for spells and abilities that create areas of effect.
+| damageTrack | Complex | Specialized field for tracking different types of damage separately from health (WIP).
 
 
 
@@ -105,14 +110,16 @@ To speed up building and enable certain Foundry features such as Resource bars, 
 
 It's common to want an Document to own or link to other Documents - usually Items, but sometimes other Actors as well. These fields set that up and allow you to "include" that other document's data in this one.
 
-| **Field**     	| **Datatype** 	| **Summary**                                            	| 
-|---------------	|--------------	|---------------------------------------------------------	|
-| Item Array    	| Array of Item  	| Stores a list of Items on this Actor. Use for owned Equipment, Spells, Features, etc.                                                                                            	| 
-| Document Link 	| UUID         	| Links to a single Document via drag & drop. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| 
-| Parent Field 	| string         	| Allows a user to pick a field, such as a Resource or Attribute, on the Parent document. Use for Attack Mod setup, resource spent on use, etc.                                                                                                      	| 
-| Document Choice 	| UUID         	| Links to a single Document via a searchable dropdown. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| 
-| Document Choices 	| Array of UUID         	| Links to multiple Documents via a searchable dropdown. Use for "chosen features", "equipped armor", etc.                                                                                                      	|
-| Paperdoll 	| Object of UUID         	| Links to multiple Documents via a set of boxes over an image. Use for "equipped armor" and "equipped weapons", etc.                                                                                                      	| 
+| **Field**     	| **Datatype** 	                   | **Summary**                                            	| 
+|---------------	|----------------------------------|---------------------------------------------------------	|
+| Item Array    	| Embedded array of Item  	        | Stores a list of Items on this Actor. Use for owned Equipment, Spells, Features, etc.                                                                                            	| 
+| Document Link 	| UUID         	                   | Links to a single Document via drag & drop. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| 
+| Parent Field 	| String         	                 | Allows a user to pick a field, such as a Resource or Attribute, on the Parent document. Use for Attack Mod setup, resource spent on use, etc.                                                                                                      	| 
+| Document Choice 	| UUID         	                   | Links to a single Document via a searchable dropdown. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| 
+| Document Choices 	| Array of UUID         	          | Links to multiple Documents via a searchable dropdown. Use for "chosen features", "equipped armor", etc.                                                                                                      	|
+| Paperdoll 	| Object of UUID         	         | Links to multiple Documents via a set of boxes over an image. Use for "equipped armor" and "equipped weapons", etc.                                                                                                      	| 
+| Table Field 	| Embedded array of Item         	 | Creates a customizable data table for displaying structured information. More flexible than document arrays.                                                                                                      	|
+| Macro Field 	| Complex         	                | Stores a Foundry macro that can be executed. Useful for complex actions or frequently used rolls.                                                                                                      	| 
 
 ## Fancy customizations
 
@@ -120,7 +127,7 @@ These make numbers look fancy and have slightly different UX / UI than normal. R
 
 | **Field**     	| **Datatype** 	| **Summary**                                                                                                                                                                      	| **Notes**                                  	|
 |---------------	|--------------	|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	|---------------------------------------------------	|
-| damagetrack          	| Complex       	| Helps keep track of damage done outside of health, including different types of damage, such as "bludgeoning".                                                                                          	| WIP - Not currently done. 	|
+| pips (deprecated)    	| Complex       	| Like a resource but displays as filled/empty circles or squares. Use `tracker` with `style: segments` instead.                                                                                          	| Deprecated - use tracker instead. 	|
 
 ### Boolean
 `boolean <ID>` - A basic boolean field, renders as a checkbox. Default of `false`
@@ -303,3 +310,127 @@ Examples:
         Equipment[] Armors(where: item.Type equals "Armor")
         Equipment[] Weapons(where: item.Type equals "Weapon")
 ```
+
+### Tracker
+`tracker <ID>(max: <NUMBER or METHOD>)` - A slimmed-down version of `resource` that supports temporary values and multiple visual styles. Perfect for secondary resources like mana, shields, or special abilities.
+
+Example:
+```js
+number MagicSkill  
+tracker Mana(max: {
+    return self.MagicSkill * 2
+}, style: segments, segments: 10)
+```
+
+**Supported styles:**
+- `bar` (default) - Shows as a progress bar like resources
+- `segments` - Shows as individual segments/boxes
+- `circles` - Shows as filled/empty circles
+
+**Parameters:**
+- `max` - Maximum value (required)
+- `style` - Visual style (bar, segments, circles)
+- `segments` - Number of segments when using segments/circles style
+- `initial` - Starting value on creation
+- `color` - Custom color for the tracker
+
+### Die Field
+`die <ID>` - Stores a single die value (d4, d6, d8, d10, d12, d20, d100). Supports die step operations and renders with a die icon.
+
+Example:
+```js
+die DamageDie(initial: "d6", choices: ["d4", "d6", "d8", "d10", "d12"])
+```
+
+**Parameters:**
+- `initial` - Starting die size
+- `choices` - List of allowed die sizes
+- `value` - Calculated die value (makes field readonly)
+
+### Dice Field  
+`dice <ID>` - Stores a number of dice and a die size such as "2d6+3".
+
+Example:
+```js
+dice AttackRoll(choices: ["d4", "d6", "d8", "d10", "d12"])
+```
+
+**Parameters:**
+- `choices` - List of allowed die sizes
+
+### Measured Template
+`measuredTemplate <ID>` - Creates a field for storing Foundry VTT measured template data. Used for spells and abilities that create areas of effect.
+
+Example:
+```js
+measuredTemplate BlastArea(icon: "fa-solid fa-explosion")
+```
+
+This field integrates with Foundry's template system and can store template type, distance, angle, and other properties.
+
+### Macro Field
+`macro <ID>` - Stores a Foundry macro that can be executed. Useful for complex actions or frequently used rolls.
+
+Example:
+```js
+macro QuickHeal(label: "Quick Heal Spell")
+```
+
+Use with `self.MacroName.execute()` in actions to run the stored macro.
+
+### Table Field
+`table <ID>` - Creates a customizable data table for displaying structured information. More flexible than document arrays.
+
+Example:
+```js
+table<Loot> CustomTable(fields: [Name, Value, Description])
+```
+
+**Parameters:**
+- `fields` - If set, rather than showing all fields as columns, only shows the defined fields by default
+- `where` - An expression that allows you to filter what items are available as part of the list
+
+### Document Choice
+`<DOCUMENT_TYPE> <ID>` - Allows selecting a single document from a searchable dropdown instead of drag-and-drop. Better UX for large collections.
+
+Example:
+```js
+choice<Spell> ChosenSpell(global: true)  // Can select from world/compendiums
+choice<Equipment> CurrentWeapon         // Limited to owned items
+```
+
+**Parameters:**
+- `global` - If true, any Item in the World can be selected. If false, only items on the Document can be selected.
+
+### Paper Doll
+`paperdoll <ID>` - Creates an equipment interface overlaid on a character image. Perfect for visual equipment management.
+
+Example:
+```js
+paperdoll Equipment(image: "path/to/character-outline.png", size: "medium")
+```
+
+**Parameters:**
+- `image` - Path to the background character image
+- `size` - Size of the paperdoll (small, medium, large)
+
+### Parent Property Reference
+`parentPropertyRef <ID>` - Allows referencing a field from the parent document (Actor). Useful in Items that need to reference the character's attributes.
+
+Example:
+```js
+// In an Item document
+parent<attribute> AttackAttribute(choices: ["Strength", "Dexterity", "Intelligence"])
+```
+
+This creates a dropdown of the parent Actor's attributes that can be selected and referenced in calculations.
+
+### Damage Track (WIP)
+`damageTrack <ID>` - Specialized field for tracking different types of damage separately from health. Supports multiple damage types and wound penalties.
+
+Example:
+```js
+damageTrack Wounds(types: ["Bashing", "Lethal", "Aggravated"])
+```
+
+**Note:** This field is currently in development and may have limited functionality.

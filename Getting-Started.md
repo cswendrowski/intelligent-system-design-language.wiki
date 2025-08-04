@@ -39,3 +39,4 @@ We also have some handy snippets in the [Recipes](https://github.com/cswendrowsk
 * [Config](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Config)
 * [Document](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Document)
 * [Fields](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Fields)
+* [GitHub Integration](https://github.com/cswendrowski/intelligent-system-design-language/wiki/GitHub-Integration)
