@@ -15,7 +15,7 @@ Allows you to nest related sections, properties, and actions together on their o
 
 Example:
 ```js
-
+actor Hero {
     page Alias {
         string SuperheroName
     }
