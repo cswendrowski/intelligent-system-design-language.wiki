@@ -101,7 +101,7 @@ section Level {
     }
 }
 ```
-![image](https://github.com/user-attachments/assets/da0dccbc-0111-45a2-9c56-1e05ff183c25)
+<img width="370" height="266" alt="image" src="https://github.com/user-attachments/assets/2eaed45e-b5a1-47ed-878c-29a1895cedf3" />
 
 Documents, pages, and sections can all contain Fields:
 [Fields](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Fields)
