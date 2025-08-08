@@ -62,9 +62,9 @@ actor Hero {
 }
 ```
 
-![image](https://github.com/user-attachments/assets/657af041-3e75-49f6-a7f7-f501fa8d5044)
+<img width="1306" height="1031" alt="image" src="https://github.com/user-attachments/assets/54e97c5c-e836-447f-b9ed-75e7e0ab78b2" />
 
-![image](https://github.com/user-attachments/assets/0c3d0988-4e4f-4d00-a194-3130a662a492)
+<img width="1306" height="1036" alt="image" src="https://github.com/user-attachments/assets/a3361cfb-3623-46b7-a2a9-a5007ba64d35" />
 
 
 As shown in the examples above, pages support both `icon` and `background` as options. The following backgrounds are available from https://heropatterns.com:
