@@ -160,6 +160,36 @@ action Attack {
 }
 ```
 
+### Roll Properties
+
+When you roll dice, the result has special properties you can access:
+
+```js
+action DetailedAttack {
+    fleeting attackRoll = roll(d20 + 5)
+    
+    // Use .total to get the final numeric result
+    if (attackRoll.total >= self.Target.AC) {
+        self.Target.HP -= roll(1d8).total
+        
+        chat Attack {
+            "Attack roll: " + attackRoll.total
+            "Hit for damage!"
+        }
+    }
+}
+```
+
+**Roll Object Properties:**
+- `.total` - The final calculated result as a number
+- `._total` - Alternative syntax for accessing the total (both work the same)
+- Direct usage - Rolls can be used directly in comparisons and math
+
+**Important Note:** When accessing roll totals in calculations or conditions, you can either:
+- Use `.total` property: `attackRoll.total >= 15`
+- Use the roll directly: `attackRoll >= 15` (automatically uses total)
+- Use `._total` property: `amount._total` (alternative syntax)
+
 ### Common Dice Patterns
 - `roll(d20)` - Twenty-sided die
 - `roll(2d6)` - Two six-sided dice

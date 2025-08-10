@@ -176,6 +176,20 @@ string Type(choices: ["A", "B", "C"])
 ```
 ![image](https://github.com/user-attachments/assets/1ce8b16d-6045-4631-9123-e9bbc6802859)
 
+#### Enhanced Choice Fields with Metadata
+
+Choice fields support rich metadata including icons, colors, and labels for each option:
+
+```js
+string WeaponType(choices: [
+    { value: "Sword", label: "Sword", icon: "fa-solid fa-sword", color: "#C0C0C0" },
+    { value: "Bow", label: "Bow", icon: "fa-solid fa-bow-arrow", color: "#8B4513" },
+    { value: "Staff", label: "Magic Staff", icon: "fa-solid fa-magic", color: "#9370DB" }
+])
+```
+
+This creates a visually rich dropdown where each option displays with its custom icon and color, and can have a different display label than its stored value.
+
 A string can additionally have a calculated value, which makes it readonly
 ```js
         string TestReadout(value: "Test")
@@ -334,6 +348,23 @@ Example:
 die DamageDie(initial: "d6", choices: ["d4", "d6", "d8", "d10", "d12"])
 ```
 
+**Smart Die Operations:**
+Die fields support intelligent mathematical operations:
+- `self.DamageDie += 1` - Steps up to the next die size (d6 → d8)
+- `self.DamageDie -= 1` - Steps down to the previous die size (d8 → d6)  
+- `self.DamageDie * 2` - Doubles the die size (d4 → d8, d6 → d12)
+- `self.DamageDie / 2` - Halves the die size (d12 → d6, d8 → d4)
+
+```js
+action PowerUp {
+    self.DamageDie += 1  // Upgrade from d6 to d8
+    
+    chat DieUpgrade {
+        "Damage die increased to " + self.DamageDie + "!"
+    }
+}
+```
+
 **Parameters:**
 - `initial` - Starting die size
 - `choices` - List of allowed die sizes
@@ -371,16 +402,26 @@ macro QuickHeal(label: "Quick Heal Spell")
 Use with `self.MacroName.execute()` in actions to run the stored macro.
 
 ### Table Field
-`table <ID>` - Creates a customizable data table for displaying structured information. More flexible than document arrays.
+`table<DOCUMENT_TYPE> <ID>` - Creates a customizable data table for displaying structured information. Uses Vuetify DataTables with advanced features like sorting, filtering, and column management.
 
 Example:
 ```js
-table<Loot> CustomTable(fields: [Name, Value, Description])
+table<Equipment> EquipmentTable(fields: ["Name", "Type", "Weight", "Value"])
+table<Spell> SpellBook(where: self.Level >= spell.RequiredLevel)
 ```
 
+**Features:**
+- **Column Management** - Users can show/hide columns and reorder them
+- **Advanced Filtering** - Built-in search and filter capabilities
+- **Sorting** - Click column headers to sort data
+- **Drag & Drop** - Items can be dragged to/from the table
+- **Responsive Design** - Automatically adjusts to screen size
+
 **Parameters:**
-- `fields` - If set, rather than showing all fields as columns, only shows the defined fields by default
-- `where` - An expression that allows you to filter what items are available as part of the list
+- `fields` - Array of field names to display as columns. If not specified, shows all fields
+- `where` - Filter expression to limit which items appear in the table
+- `icon` - Icon for the table section
+- `label` - Custom label for the table
 
 ### Document Choice
 `<DOCUMENT_TYPE> <ID>` - Allows selecting a single document from a searchable dropdown instead of drag-and-drop. Better UX for large collections.

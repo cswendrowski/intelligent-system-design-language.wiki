@@ -117,7 +117,23 @@ The extension automatically determines version bumps based on ISDL changes. This
 3. Determines appropriate semantic version bump
 4. Generates detailed changelog from detected changes
 
-### Release Notes Generation
+### Automated Release Notes and Changelogs
+
+The extension provides intelligent changelog generation by analyzing changes to your ISDL files between versions. This feature tracks the evolution of your system over time and helps users understand what changed in each release.
+
+**Changelog Features:**
+- **Semantic Analysis** - Understands field additions, removals, and modifications
+- **Breaking Change Detection** - Identifies changes that might affect existing characters
+- **Foundry Compatibility Tracking** - Notes when Foundry VTT version support changes
+- **System Metadata Changes** - Tracks updates to system name, description, author, etc.
+
+**Release Note Categories:**
+- 🚨 **Breaking Changes** - Removed or renamed fields that might break existing data
+- ✨ **New Features** - Added fields, actions, documents, or capabilities  
+- 🔧 **Improvements** - Modified existing features or enhanced functionality
+- 🐛 **Bug Fixes** - Implementation fixes and corrections
+- 📝 **Documentation** - Updated descriptions, labels, or help text
+- 🎨 **Style Updates** - Visual improvements, icons, colors, layouts
 
 Each release includes comprehensive, auto-generated release notes:
 
@@ -150,6 +166,28 @@ https://github.com/username/my-fantasy-system/releases/download/v1.2.0/system.js
 ### ⚡ Quick Start
 [Step-by-step installation instructions]
 ```
+
+### Version History and Tracking
+
+The extension maintains detailed version history to enable intelligent change detection and rollback capabilities.
+
+**Version Tracking Features:**
+- **ISDL File Versioning** - Snapshots of your ISDL file for each release
+- **Generated Content Tracking** - Monitors changes to generated system files
+- **Dependency Analysis** - Tracks field relationships and computed dependencies
+- **Migration Assistance** - Helps identify potential data migration needs
+
+**Accessing Version History:**
+1. **Via GitHub Releases** - Each release contains the ISDL file used to generate it
+2. **Through VS Code** - Extension tracks local ISDL file changes
+3. **Commit History** - Git commits show progression of your system development
+4. **Changelog Files** - Automatically generated `CHANGELOG.md` for each repository
+
+**Rollback and Recovery:**
+- Download previous ISDL versions from GitHub releases
+- Compare current vs previous versions to understand changes  
+- Use Git history to revert to previous states
+- Extension provides warnings about potentially breaking changes
 
 ### Gist Integration
 
