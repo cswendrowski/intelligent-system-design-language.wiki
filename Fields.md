@@ -343,19 +343,22 @@ tracker Mana(max: {
 
 
 **Parameters:**
-- `max` - Maximum value (required)
-- `style` - Visual style (bar, segments, circles)
+- `max` - Maximum value
+- `style` - Visual style
 - `segments` - Number of segments when using segments/circles style
 - `initial` - Starting value on creation
 - `color` - Custom color for the tracker
 
 ### Die Field
-`die <ID>` - Stores a single die value (d4, d6, d8, d10, d12, d20, d100). Supports die step operations and renders with a die icon.
+`die <ID>` - Stores a single die value (d4, d6, d8, d10, d12, d20). Supports die step operations and renders with a die icon.
 
 Example:
 ```js
 die DamageDie(initial: "d6", choices: ["d4", "d6", "d8", "d10", "d12"])
 ```
+
+<img width="270" height="78" alt="image" src="https://github.com/user-attachments/assets/9762bbca-bb15-4224-8a1b-feef31b4ade9" />
+
 
 **Smart Die Operations:**
 Die fields support intelligent mathematical operations:
@@ -376,16 +379,19 @@ action PowerUp {
 
 **Parameters:**
 - `initial` - Starting die size
-- `choices` - List of allowed die sizes
+- `choices` - List of allowed die sizes. If not set, defaults to d4, d6, d8, d10, d12, and d20.
 - `value` - Calculated die value (makes field readonly)
 
 ### Dice Field  
-`dice <ID>` - Stores a number of dice and a die size such as "2d6+3".
+`dice <ID>` - Stores a number of dice and a die size such as "2d6".
 
 Example:
 ```js
 dice AttackRoll(choices: ["d4", "d6", "d8", "d10", "d12"])
 ```
+
+<img width="265" height="76" alt="image" src="https://github.com/user-attachments/assets/69d673ba-efca-4f51-bfc3-f0e6fda4fc46" />
+
 
 **Parameters:**
 - `choices` - List of allowed die sizes
@@ -399,6 +405,11 @@ measuredTemplate BlastArea(icon: "fa-solid fa-explosion")
 ```
 
 This field integrates with Foundry's template system and can store template type, distance, angle, and other properties.
+
+<img width="548" height="389" alt="image" src="https://github.com/user-attachments/assets/48461cb1-005d-4387-8058-279876649a3d" />
+
+<img width="555" height="77" alt="image" src="https://github.com/user-attachments/assets/135afc16-ae63-48ff-93ea-78414649e76f" />
+
 
 ### Macro Field
 `macro <ID>` - Stores a Foundry macro that can be executed. Useful for complex actions or frequently used rolls.
