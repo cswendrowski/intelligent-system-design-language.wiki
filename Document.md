@@ -103,161 +103,23 @@ section Level {
 ```
 <img width="370" height="266" alt="image" src="https://github.com/user-attachments/assets/2eaed45e-b5a1-47ed-878c-29a1895cedf3" />
 
-Documents, pages, and sections can all contain Fields:
-[Fields](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Fields)
+Documents, pages, and sections can all contain different types of content:
 
-## Logic
+## Content Types
 
-### Variables
+### Fields
+Documents can contain various field types for data storage:
+- **[Fields](Fields)** - Complete reference for all available field types
 
-#### Fleeting
+### Logic and Interactivity  
+Add calculations, actions, and automation:
+- **[Basic Logic](Basic-Logic)** - Variables, math, conditions, and simple actions
+- **[Advanced Logic](Advanced-Logic)** - Functions, loops, and complex automation  
+- **[Interactivity](Interactivity)** - User prompts, event handlers, and system integration
 
-Fleeting variables can change
-
-Example:
-```js
-fleeting amount = 0
-amount += self.STR
-```
-
-#### Eternal
-
-Eternal variables never change
-
-Example:
-```js
-eternal targetNumber = 5
-if (self.STR < targetNumber) { . . . }
-```
-
-### Arrays
-
-Variables support arrays:
-```js
-fleeting levelToBonus = [ 1, 2, 4, 6, 8 ]
-```
-
-### Math
-
-The following math operations are supported:
-
-* `+` - Addition, such as `5 + 5`
-* `-` - Subtraction, such as `5 - 5`
-* `*` - Multiplication, such as `5 * 5`
-* `/` - Division, such as `5 / 5`
-* `+=` - Shorthand for adding a value to the current variable, such as `amount += 5`
-* `-=` - Shorthand for subtracting a value to the current variable, such as `amount -= 5`
-* `++` - Shorthand for adding 1 to the current variable, such as `amount++`
-* `--` - Shorthand for subtracting 1 to the current variable, such as `amount++`
-
-### Comparisons
-
-The following logical comparisons are supported:
-* `<` - Less than
-* `>` - Greater than
-* `<=` - Less than or equal to
-* `>=` - Greater than or equal to
-* `==` - Equal to
-* `equals` - Alternate form of Equal to
-* `( <Expression> )` - Group an expression
-* `-( <Expression> )` - Negate a grouped expression
-* `if ( <Expression> ) { <BODY> }` - Boolean evaluation
-
-Full if / else if / else syntax is supported
-
-```js
-if (self.Thing equals 5) { . . . }
-else if (self.OtherThing <= 4) { . . . }
-else if (self.IsThirdThing) { . . . }
-else { . . . }
-```
-
-### Action
-`action <ID> { <METHOD> }` - Renders a button that executes the given action when clicked.
-
-Example:
-```js
-action LevelUp {
-    self.Experience -= 10
-    self.Level++
-}
-```
-
-Actions support being conditionally disabled or hidden, helping to gate the logic:
-```js
-action LevelUp(disabled: self.Experience < 10) {
-    self.Experience -= 10
-    self.Level++
-}
-```
-```js
-action LevelUp(hidden: self.Experience < 10) {
-    self.Experience -= 10
-    self.Level++
-}
-```
-
-Actions additionally support having an `icon` and `color` set:
-```js
-action Use(icon: "fa-solid fa-fire", color: #B22222) { . . . }
-```
-
-Within method blocks such as `action`, you can use the escape hatch `@js{ <JS HERE> }` to generate raw JS.
-
-Example:
-```js
-action Use {
-  @js{ const value = 5; }
-  return self.STR + @js{ value }
-}
-
-### Roll
-`<fleeting or eternal> <id> = roll(<formula>)` - Evaluates a roll and populates the variable with the result. Supports the full Foundry dice syntax.
-
-Known Issue: If using Dice so Nice, this will cause the 3D die to roll when constructed.
-
-Example:
-```js
-fleeting attack = roll(6d6 + 5)
-```
-
-Example:
-```js
-fleeting attack = roll(d20 + self.STR)
-```
-
-Example:
-```js
-fleeting attack = roll(d20 + parent[self.CheckAttribute].mod)
-```
-
-### Chat Card
-`chat <ID> { <BODY> }` - Renders a Chat Card with the given parts. Rolls and HTML properties have special collapsible rendering.
-
-The Body options are as follows:
-* A fleeting or eternal variable
-* A reference to a Property
-* A literal number or string
-
-Properties support the optional `tag` modifier, which renders them as a small box at the bottom of the chat card instead of the usual rendering.
-
-Example:
-```js
-        fleeting attack = roll(d20 + parent[self.CheckAttribute].mod)
-
-        chat AbilityRoll {
-            "A wild attack is incoming!"
-            attack
-            tag self.Target
-            tag self.Invoked
-            tag self.Range
-            tag self.CR
-            self.BaseEffect
-            self.DirectHit
-            tag self.Limitation
-        }
-```
-![image](https://github.com/user-attachments/assets/f6dd7cbc-5db9-40ec-a77b-2a3bdd4cdfe8)
+### Quick References
+- **[Logic Reference](Logic-Reference)** - Complete syntax reference
+- **[Recipes](Recipes)** - Copy-paste solutions for typical RPG mechanics
 
 
 # Full Example
@@ -295,23 +157,4 @@ actor Hero {
 
     hidden number AvailableSkillLevels
 }
-```
-
-### Each
-`each <ID> in <COLLECTION ID> { <BODY> }` - Iterates over all the elements in the list / array
-
-Example:
-```js
-        action Roll {
-            fleeting levelToBonus = [ 1, 2, 4, 6, 8 ]
-            fleeting itemBonus = 0
-            
-            each skill in self.Skills {
-                itemBonus += skill.SkillMod
-            }
-            fleeting levelBonusRoll = roll(d6 + levelToBonus[1] + itemBonus)
-            chat LevelBonus {
-                levelBonusRoll
-            }
-        }
 ```

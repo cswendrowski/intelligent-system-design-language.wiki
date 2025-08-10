@@ -1,42 +1,88 @@
-Welcome to the intelligent-system-design-language wiki!
+# Getting Started with ISDL
 
-# Setup
+Welcome to the Intelligent System Design Language! ISDL lets you create complete tabletop RPG systems for Foundry VTT using simple, readable code.
 
-## Requirements
-* Visual Studio Code
-* Node 16+
+## What is ISDL?
 
-## VS Code Extension
+ISDL automatically generates:
+- **Interactive character sheets** with forms, buttons, and calculations
+- **Item and equipment systems** with drag-and-drop functionality
+- **Dice rolling mechanics** with chat integration
+- **Game rules automation** for combat, leveling, and more
 
-https://marketplace.visualstudio.com/items?itemName=IronMooseDevelopment.fsdl
+## Quick Example
 
-The extension will provide syntax highlighting, autocomplete, and the `generate` command.
+Here's a simple character with health and a healing action:
 
-### Generate
+```js
+config MyRPG {
+    id = "my-rpg"
+    label = "My First RPG"
+}
 
-While editing a `.isdl` file, hit `Control + Shift + P` to bring up the Command window, then execute the `Intelligent System Design Language - Generate` command.
+actor Hero {
+    string Name
+    resource HP(max: 20)
+    
+    action Heal {
+        self.HP += roll(1d8)
+        chat Healing {
+            self.Name + " heals for some HP!"
+        }
+    }
+}
+```
 
-It will prompt you to select a `.isdl` from your workspace to generate from, and a Folder location to put the generated files. This destination should be your Foundry VTT `/data/systems/` Folder.
+This creates a working character sheet in Foundry VTT!
 
-### Regenerate
+## Installation & Setup
 
-Once you've generated once, you'll probably want to make a change. `Regenerate` will use your last chosen file + folder for quick iteration. Access it via `Control + Shift + P` as with Generate.
+### Requirements
+* **Visual Studio Code** - Free code editor
+* **Node.js 16+** - Runtime environment  
+* **Foundry VTT** - Virtual tabletop platform
 
-# Usage
+### Install the VS Code Extension
 
-## Making your first system
+1. Open VS Code
+2. Go to Extensions (Ctrl+Shift+X)
+3. Search for "Intelligent System Design Language"
+4. Install the extension by IronMoose Development
 
-We recommend reading through this [guide](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Your-first-System)
+### Create Your First System
 
-## Examples
+1. Create a new file ending in `.isdl` (like `my-system.isdl`)
+2. Copy the example above into the file
+3. Press **Ctrl+Shift+P** and run "Intelligent System Design Language - Generate"
+4. Choose your `.isdl` file and your Foundry systems folder as the destination
+5. Launch Foundry and activate your new system!
 
-You can find some sample files [here](https://github.com/cswendrowski/intelligent-system-design-language/tree/main/isdl/examples)
+## Learning Path
 
-We also have some handy snippets in the [Recipes](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Recipes) page
+**New to ISDL?** Follow this recommended order:
 
-## Documentation
+1. 📚 **[Your First System](Your-first-System)** - Complete step-by-step tutorial
+2. 🏗️ **[Documents](Document)** - Learn about actors, items, and structure
+3. 📝 **[Fields](Fields)** - Explore all available field types
+4. 🧮 **[Basic Logic](Basic-Logic)** - Add calculations and simple mechanics
+5. ⚡ **[Advanced Logic](Advanced-Logic)** - Functions and complex automation
+6. 🎮 **[Interactivity](Interactivity)** - Actions, chat cards, and user interaction
 
-* [Config](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Config)
-* [Document](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Document)
-* [Fields](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Fields)
-* [GitHub Integration](https://github.com/cswendrowski/intelligent-system-design-language/wiki/GitHub-Integration)
+**Need quick answers?**
+- 📖 **[Recipes](Recipes)** - Copy-paste solutions for common tasks and RPG mechanics
+- 📋 **[Logic Reference](Logic-Reference)** - Complete syntax and function reference
+
+## Examples and Resources
+
+- **[Example Systems](https://github.com/cswendrowski/intelligent-system-design-language/tree/main/isdl/examples)** - Real ISDL files you can study
+- **[GitHub Integration](GitHub-Integration)** - Publish and share your systems
+- **[Config](Config)** - System configuration and metadata
+
+## Get Help
+
+- Study the examples in the `examples/` folder
+- Check the Recipes page for common solutions  
+- Join the community discussions on GitHub
+- File issues if you find bugs or need features
+
+Ready to create your first RPG system? **[Start the tutorial!](Your-first-System)**

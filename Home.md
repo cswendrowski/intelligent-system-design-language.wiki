@@ -46,10 +46,26 @@ Ready to create your first system? Choose your preferred development environment
 4. Connect to GitHub for easy publishing and sharing
 
 ### 📚 **Learn More**
-* **[Getting Started Guide](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Getting-Started)** - Complete setup and first system tutorial
-* **[Your First System](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Your-first-System)** - Step-by-step walkthrough
-* **[GitHub Integration](https://github.com/cswendrowski/intelligent-system-design-language/wiki/GitHub-Integration)** - Publishing and sharing guide
-* **[Examples](https://github.com/cswendrowski/intelligent-system-design-language/tree/main/isdl/examples)** - Real system examples to learn from
+
+**🚪 Start Here:**
+* **[Getting Started](Getting-Started)** - Installation and your first system
+* **[Your First System](Your-first-System)** - Complete step-by-step tutorial
+
+**📖 Core Concepts:**
+* **[Documents](Document)** - Actors, items, pages, and sections  
+* **[Fields](Fields)** - All available field types and properties
+* **[Basic Logic](Basic-Logic)** - Variables, math, conditions, simple actions
+* **[Advanced Logic](Advanced-Logic)** - Functions, loops, complex automation
+* **[Interactivity](Interactivity)** - User prompts, events, system integration
+
+**🔍 Quick Reference:**
+* **[Recipes](Recipes)** - Copy-paste solutions for typical RPG mechanics
+* **[Logic Reference](Logic-Reference)** - Complete syntax and function reference
+
+**🔗 Integration & Sharing:**
+* **[GitHub Integration](GitHub-Integration)** - Publishing and sharing systems  
+* **[Config](Config)** - System configuration and metadata
+* **[Examples](https://github.com/cswendrowski/intelligent-system-design-language/tree/main/isdl/examples)** - Real system examples
 
 ---
 

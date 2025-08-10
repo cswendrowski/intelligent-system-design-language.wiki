@@ -1,4 +1,6 @@
-A collection of helpful snippets
+# Recipes & Common Patterns
+
+A collection of helpful snippets and copy-paste solutions for frequently used RPG mechanics. These patterns work out-of-the-box and can be customized for your system.
 
 # Rolling a standard D20 attack roll
 
@@ -270,5 +272,603 @@ actor PC {
 
 item Loot {
   number Weight(min: 0)
+}
+```
+
+## Character Creation and Progression
+
+### Level-Up System with Experience Points
+```js
+actor Hero {
+    number Level(min: 1, max: 20, value: 1)
+    number Experience
+    resource HP(max: { return self.Level * 10 + self.CON })
+    
+    action LevelUp(visibility: self.Experience >= (self.Level * 1000) ? Visibility.default : Visibility.hidden) {
+        eternal costPerLevel = 1000
+        fleeting requiredXP = self.Level * costPerLevel
+        
+        self.Experience -= requiredXP
+        self.Level++
+        
+        fleeting hpGain = roll(1d8) + self.CON
+        
+        chat LevelUp {
+            "LEVEL UP! Now level " + self.Level
+            "Gained " + hpGain + " maximum HP"
+            tag self.Level
+            tag self.HP.max
+        }
+    }
+}
+```
+
+### Point-Buy Attribute System
+```js
+actor Character {
+    number AttributePoints(value: 27)
+    
+    number Strength(min: 8, max: 15, value: 8)
+    number Dexterity(min: 8, max: 15, value: 8)  
+    number Constitution(min: 8, max: 15, value: 8)
+    number Intelligence(min: 8, max: 15, value: 8)
+    number Wisdom(min: 8, max: 15, value: 8)
+    number Charisma(min: 8, max: 15, value: 8)
+    
+    readonly number UsedPoints(value: {
+        fleeting total = 0
+        fleeting attributes = [self.Strength, self.Dexterity, self.Constitution, self.Intelligence, self.Wisdom, self.Charisma]
+        
+        each attr in attributes {
+            if (attr <= 13) {
+                total += attr - 8
+            } else {
+                total += (attr - 8) + (attr - 13)  // Higher costs for 14-15
+            }
+        }
+        
+        return total
+    })
+    
+    readonly number RemainingPoints(value: {
+        return self.AttributePoints - self.UsedPoints
+    })
+}
+```
+
+## Advanced Combat Mechanics
+
+### Armor Class Calculation
+```js
+actor Character {
+    number BaseAC(value: 10)
+    attribute Dexterity(mod: { return Math.floor((self.Dexterity - 10) / 2) })
+    boolean WearingArmor
+    number ArmorBonus
+    boolean HasShield
+    
+    readonly number AC(value: {
+        fleeting total = self.BaseAC + self.Dexterity.mod
+        
+        if (self.WearingArmor) {
+            total += self.ArmorBonus
+        }
+        
+        if (self.HasShield) {
+            total += 2
+        }
+        
+        return total
+    })
+}
+```
+
+### Attack with Critical Hits
+```js
+action Attack {
+    fleeting attackRoll = roll(d20 + self.AttackBonus)
+    eternal criticalThreshold = 20
+    
+    if (attackRoll >= self.Target.AC) {
+        fleeting damage = roll(self.WeaponDamage + self.STR)
+        fleeting isCritical = (attackRoll >= criticalThreshold)
+        
+        if (isCritical) {
+            damage = damage * 2
+            self.CriticalHits++
+        }
+        
+        self.Target.HP -= damage
+        
+        chat AttackResult {
+            isCritical ? "CRITICAL HIT!" : "Attack hits!"
+            "Damage: " + damage
+            tag attackRoll
+            tag self.Target.HP
+        }
+    } else {
+        chat AttackResult {
+            "Attack misses!"
+            tag attackRoll
+            tag self.Target.AC
+        }
+    }
+}
+```
+
+### Damage Type Resistance System
+```js
+on preApplyDamage(number amount, string damageType) {
+    fleeting finalDamage = amount
+    
+    // Check resistances
+    if (damageType equals "Fire" and self.FireResistance) {
+        finalDamage = Math.floor(amount / 2)
+        chat Resistance {
+            "Fire resistance reduces damage!"
+            "Damage reduced from " + amount + " to " + finalDamage
+        }
+    }
+    else if (damageType equals "Cold" and self.ColdImmunity) {
+        finalDamage = 0
+        chat Immunity {
+            "Cold immunity negates all damage!"
+        }
+    }
+    else if (damageType equals "Poison" and self.PoisonVulnerability) {
+        finalDamage = amount * 2
+        chat Vulnerability {
+            "Poison vulnerability doubles damage!"
+            "Damage increased from " + amount + " to " + finalDamage
+        }
+    }
+    
+    // Apply the modified damage
+    amount = finalDamage
+}
+```
+
+## Skill Systems
+
+### Skill Checks with Degrees of Success
+```js
+function makeSkillCheck(string skillName, number difficulty) returns boolean {
+    fleeting skillBonus = parent[skillName].mod
+    fleeting roll = roll(d20) + skillBonus + self.Level
+    
+    fleeting success = roll >= difficulty
+    
+    chat SkillCheck {
+        success ? "Skill check succeeded!" : "Skill check failed."
+        skillName + " check: " + roll + " vs DC " + difficulty
+        tag roll
+    }
+    
+    return success
+}
+
+action PerformSkill {
+    fleeting roll = roll(d20) + self.SkillMod
+    eternal easy = 10
+    eternal medium = 15
+    eternal hard = 20
+    
+    if (roll >= hard) {
+        chat SkillResult {
+            "Exceptional success!"
+            tag roll
+        }
+        self.Experience += 100
+    }
+    else if (roll >= medium) {
+        chat SkillResult {
+            "Good success!"
+            tag roll
+        }
+        self.Experience += 50
+    }
+    else if (roll >= easy) {
+        chat SkillResult {
+            "Basic success."
+            tag roll
+        }
+        self.Experience += 25
+    }
+    else {
+        chat SkillResult {
+            "Failed attempt."
+            tag roll
+        }
+    }
+}
+```
+
+### Advantage/Disadvantage System
+```js
+function rollWithAdvantage(string diceExpression, boolean hasAdvantage, boolean hasDisadvantage) returns number {
+    if (hasAdvantage and !hasDisadvantage) {
+        fleeting roll1 = roll(diceExpression)
+        fleeting roll2 = roll(diceExpression)
+        fleeting result = Math.max(roll1, roll2)
+        
+        chat AdvantageRoll {
+            "Rolling with advantage"
+            "Rolled: " + roll1 + " and " + roll2
+            "Using: " + result
+        }
+        
+        return result
+    }
+    else if (hasDisadvantage and !hasAdvantage) {
+        fleeting roll1 = roll(diceExpression)
+        fleeting roll2 = roll(diceExpression)
+        fleeting result = Math.min(roll1, roll2)
+        
+        chat DisadvantageRoll {
+            "Rolling with disadvantage"  
+            "Rolled: " + roll1 + " and " + roll2
+            "Using: " + result
+        }
+        
+        return result
+    }
+    else {
+        return roll(diceExpression)
+    }
+}
+```
+
+## Resource Management
+
+### Spell Slots System
+```js
+actor Spellcaster {
+    section SpellSlots {
+        tracker Level1Slots(max: { return Math.max(1, Math.floor(self.Level / 2)) })
+        tracker Level2Slots(max: { return Math.max(0, Math.floor(self.Level / 4)) })
+        tracker Level3Slots(max: { return Math.max(0, Math.floor(self.Level / 6)) })
+    }
+    
+    function canCastSpell(number spellLevel) returns boolean {
+        if (spellLevel == 1) {
+            return self.Level1Slots > 0
+        }
+        else if (spellLevel == 2) {
+            return self.Level2Slots > 0
+        }
+        else if (spellLevel == 3) {
+            return self.Level3Slots > 0
+        }
+        return false
+    }
+    
+    function castSpell(number spellLevel) returns nothing {
+        if (spellLevel == 1) {
+            self.Level1Slots--
+        }
+        else if (spellLevel == 2) {
+            self.Level2Slots--
+        }
+        else if (spellLevel == 3) {
+            self.Level3Slots--
+        }
+    }
+    
+    action RestoreSpellSlots {
+        self.Level1Slots = self.Level1Slots.max
+        self.Level2Slots = self.Level2Slots.max
+        self.Level3Slots = self.Level3Slots.max
+        
+        chat SpellSlotsRestored {
+            "All spell slots restored!"
+        }
+    }
+}
+```
+
+### Advanced Inventory Weight System
+```js
+actor Character {
+    number CarryingCapacity(value: { return self.STR * 15 })
+    
+    readonly number TotalWeight(value: {
+        fleeting weight = 0
+        
+        each item in self.Equipment {
+            if (item.Weight exists) {
+                weight += item.Weight * item.Quantity
+            }
+        }
+        
+        return weight
+    })
+    
+    readonly string EncumbranceStatus(value: {
+        fleeting ratio = self.TotalWeight / self.CarryingCapacity
+        
+        if (ratio <= 0.33) {
+            return "Light Load"
+        }
+        else if (ratio <= 0.66) {
+            return "Medium Load"
+        }
+        else if (ratio <= 1.0) {
+            return "Heavy Load"
+        }
+        else {
+            return "Overloaded"
+        }
+    })
+    
+    readonly boolean IsOverloaded(value: {
+        return self.TotalWeight > self.CarryingCapacity
+    })
+}
+```
+
+## Status Effects and Conditions
+
+### Temporary Conditions with Duration
+```js
+actor Character {
+    section StatusEffects {
+        boolean IsStunned
+        boolean IsBlinded  
+        boolean IsCharmed
+        boolean IsPoisoned
+        number PoisonDuration
+        number StunDuration
+    }
+    
+    action ApplyStun(number duration) {
+        self.IsStunned = true
+        self.StunDuration = duration
+        
+        chat ConditionApplied {
+            self.Name + " is stunned for " + duration + " rounds!"
+        }
+    }
+    
+    on turnStart {
+        // Process ongoing conditions
+        if (self.IsStunned and self.StunDuration > 0) {
+            self.StunDuration--
+            
+            if (self.StunDuration <= 0) {
+                self.IsStunned = false
+                chat ConditionEnded {
+                    self.Name + " is no longer stunned."
+                }
+            }
+        }
+        
+        if (self.IsPoisoned and self.PoisonDuration > 0) {
+            self.HP -= roll(1d4)
+            self.PoisonDuration--
+            
+            chat PoisonDamage {
+                self.Name + " takes poison damage!"
+            }
+            
+            if (self.PoisonDuration <= 0) {
+                self.IsPoisoned = false
+                chat ConditionEnded {
+                    self.Name + " recovers from poison."
+                }
+            }
+        }
+    }
+}
+```
+
+### Buff/Debuff System with Timed Effects
+```js
+actor Character {
+    section TemporaryEffects {
+        number StrengthBonus
+        number DexterityBonus
+        number ConstitutionBonus
+        number TemporaryHP
+    }
+    
+    function applyBuff(string statName, number bonus, number duration) returns nothing {
+        if (statName equals "Strength") {
+            self.StrengthBonus += bonus
+        }
+        else if (statName equals "Dexterity") {
+            self.DexterityBonus += bonus
+        }
+        else if (statName equals "Constitution") {
+            self.ConstitutionBonus += bonus
+        }
+        
+        chat BuffApplied {
+            statName + " increased by " + bonus + " for " + duration + " minutes!"
+        }
+        
+        // Schedule buff removal
+        wait duration minutes
+        
+        if (statName equals "Strength") {
+            self.StrengthBonus -= bonus
+        }
+        else if (statName equals "Dexterity") {
+            self.DexterityBonus -= bonus
+        }
+        else if (statName equals "Constitution") {
+            self.ConstitutionBonus -= bonus
+        }
+        
+        chat BuffExpired {
+            statName + " boost expires."
+        }
+    }
+    
+    action CastBullsStrength {
+        if (self.canCastSpell(2)) {
+            self.castSpell(2)
+            self.applyBuff("Strength", 4, 10)
+        }
+    }
+}
+```
+
+## Economy and Trading
+
+### Multi-Currency System
+```js
+actor Character {
+    section Currency {
+        number Copper
+        number Silver  
+        number Gold
+        number Platinum
+    }
+    
+    readonly number TotalCurrency(value: {
+        return self.Copper + (self.Silver * 10) + (self.Gold * 100) + (self.Platinum * 1000)
+    })
+    
+    function payAmount(number copperAmount) returns boolean {
+        if (self.TotalCurrency >= copperAmount) {
+            // Convert and pay from largest denominations first
+            fleeting remaining = copperAmount
+            
+            fleeting platinumNeeded = Math.min(Math.floor(remaining / 1000), self.Platinum)
+            self.Platinum -= platinumNeeded
+            remaining -= platinumNeeded * 1000
+            
+            fleeting goldNeeded = Math.min(Math.floor(remaining / 100), self.Gold)
+            self.Gold -= goldNeeded
+            remaining -= goldNeeded * 100
+            
+            fleeting silverNeeded = Math.min(Math.floor(remaining / 10), self.Silver)
+            self.Silver -= silverNeeded
+            remaining -= silverNeeded * 10
+            
+            self.Copper -= remaining
+            
+            return true
+        }
+        
+        return false
+    }
+    
+    action BuyItem(number cost) {
+        if (self.payAmount(cost)) {
+            chat Purchase {
+                "Purchase successful!"
+                "Paid: " + cost + " copper"
+            }
+        } else {
+            chat InsufficientFunds {
+                "Not enough money!"
+                "Need: " + cost + " copper"
+                "Have: " + self.TotalCurrency + " copper"
+            }
+        }
+    }
+}
+```
+
+## User Interface Patterns
+
+### Progress Tracking
+```js
+actor Character {
+    number QuestsCompleted
+    number TotalQuests(value: 20)
+    
+    readonly number QuestProgress(value: {
+        return Math.min(100, Math.floor((self.QuestsCompleted / self.TotalQuests) * 100))
+    })
+    
+    readonly string ProgressDescription(value: {
+        fleeting percent = self.QuestProgress
+        
+        if (percent >= 100) {
+            return "All quests complete!"
+        }
+        else if (percent >= 75) {
+            return "Nearly finished"
+        }
+        else if (percent >= 50) {
+            return "Halfway there"  
+        }
+        else if (percent >= 25) {
+            return "Making progress"
+        }
+        else {
+            return "Just getting started"
+        }
+    })
+    
+    action CompleteQuest {
+        self.QuestsCompleted++
+        
+        chat QuestComplete {
+            "Quest completed!"
+            "Progress: " + self.QuestProgress + "%"
+            self.ProgressDescription
+        }
+    }
+}
+```
+
+## Dice and Random Generation
+
+### Exploding Dice
+```js
+function explodingRoll(string baseDice, number explodeOn) returns number {
+    fleeting total = 0
+    fleeting keepRolling = true
+    
+    while (keepRolling) {
+        fleeting thisRoll = roll(baseDice)
+        total += thisRoll
+        
+        if (thisRoll >= explodeOn) {
+            chat ExplodingDie {
+                "Die exploded! Rolled " + thisRoll + ", rolling again..."
+            }
+        } else {
+            keepRolling = false
+        }
+    }
+    
+    return total
+}
+
+action ExplodingAttack {
+    fleeting damage = self.explodingRoll("d8", 8) + self.STR
+    
+    self.Target.HP -= damage
+    
+    chat ExplodingAttack {
+        "Exploding damage roll: " + damage
+    }
+}
+```
+
+### Random Tables
+```js
+action RandomEncounter {
+    eternal encounters = [
+        "Bandits attack!",
+        "Friendly merchant offers trade",
+        "Ancient ruins discovered",
+        "Wild animals block the path", 
+        "Mystical fog rolls in",
+        "Treasure chest found!"
+    ]
+    
+    fleeting roll = roll(d6) - 1  // Convert to 0-based index
+    fleeting encounter = encounters[roll]
+    
+    chat RandomEncounter {
+        "Random Encounter:"
+        encounter
+        tag roll + 1
+    }
 }
 ```
