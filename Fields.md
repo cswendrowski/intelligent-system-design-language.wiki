@@ -271,32 +271,8 @@ attribute Strength(min: 1, max: 30, mod: {
     return (self.Strength - 10) / 2
 }
 ```
-![image](https://github.com/user-attachments/assets/9bf4975b-8458-4f3b-9b76-20b3de239d22)
+<img width="132" height="158" alt="image" src="https://github.com/user-attachments/assets/bf3717d9-57e9-4eed-abfa-8b3a9a97c018" />
 
-
-### Pips
-`pips <ID>(max: <NUMBER or METHOD>)` - Like a resource, this represents a number that can go up to a max. Unlike a Resource, this min is always 0, and visually this is presented as empty or filled in pips.
-
-Pips have an option between two styles - circles and squares, with squares being the default.
-
-Example:
-```js
-pips UsesLeft(max: {
-    return self.LimitationAmount
-}, style: circles)
-```
-![image](https://github.com/user-attachments/assets/a44ddddb-eaa9-4df9-ac96-c02cbc3d93b5)
-
-Pips also support `initial`:
-```js
-pips UsesLeft(max: {
-    return self.LimitationAmount
-}, 
-initial: {
-    return self.LimitationAmount
-}, 
-style: circles)
-```
 
 ### Single Item
 `<ITEM NAME> <ID>` - Allows linking to an Item, be it on the same Actor or on another sheet / in the World / in a Compendium. This UX allows dragging an Item to the box to link it.
@@ -305,12 +281,10 @@ Example:
 ```js
 Equipment Armor
 ```
+<img width="184" height="327" alt="image" src="https://github.com/user-attachments/assets/9b8578c8-d06f-4870-93ea-1b01debf6263" />
 
-![isdl-single-doc](https://github.com/user-attachments/assets/faa12244-9667-4b41-bc4d-631dcd65544f)
-
-
-### Item List
-`<ITEM NAME>[] <ID>` - A list of 0 or more Items of this Document Type that this Actor owns. Only available on Actor documents. This renders as a table with sort, search, and drag functionality on the sheet.
+### Item Table
+`table<ITEM NAME> <ID>` - A list of 0 or more Items of this Document Type that this Actor owns. Only available on Actor documents. This renders as a table with sort, search, and drag functionality on the sheet.
 
 Example:
 ```js
@@ -323,7 +297,7 @@ item Equipment {
 }
 ```
 
-![image](https://github.com/user-attachments/assets/2e9a71c4-2a2c-45e6-b9e9-621e30423ff3)
+<img width="1359" height="322" alt="image" src="https://github.com/user-attachments/assets/0216244c-87d7-469f-bec9-b8011a2019e6" />
 
 The list of Items can be filtered on properties using the `where` parameter
 
@@ -346,8 +320,27 @@ tracker Mana(max: {
 
 **Supported styles:**
 - `bar` (default) - Shows as a progress bar like resources
+<img width="395" height="63" alt="image" src="https://github.com/user-attachments/assets/ffe4b9b4-070a-4a08-aaa1-fa60e9137d5f" />
+
 - `segments` - Shows as individual segments/boxes
-- `circles` - Shows as filled/empty circles
+<img width="408" height="68" alt="image" src="https://github.com/user-attachments/assets/683f8ee1-ce0b-44c9-bd36-977c4c20ab6b" />
+
+- `icons` - Shows as filled / empty font awesome icons
+<img width="407" height="68" alt="image" src="https://github.com/user-attachments/assets/15c9db02-e87e-4848-b86f-c15d1beefa9c" />
+
+- `slashes` - Shows as filled / empty slashes
+<img width="406" height="66" alt="image" src="https://github.com/user-attachments/assets/73104136-6832-4dc6-b416-e0bd55e8e578" />
+
+- `dial` - Shows as a semi-filled circle. This style unfortunately doesn't support a rendering of `temp`
+<img width="401" height="139" alt="image" src="https://github.com/user-attachments/assets/8812ee62-6711-4e0f-8b7f-f98a3bca5ab1" />
+
+- `clock` - A segmented clock
+<img width="392" height="147" alt="image" src="https://github.com/user-attachments/assets/fac081fc-0b53-4a6c-9f63-63fedb93aced" />
+
+- `plain` - It's... a number!
+<img width="394" height="86" alt="image" src="https://github.com/user-attachments/assets/52ceabc7-4ed5-4a7c-abd7-2c080ff6e9cd" />
+
+
 
 **Parameters:**
 - `max` - Maximum value (required)
