@@ -80,13 +80,13 @@ These fields map to standard Foundry schema fields, and with enough effort you c
 
 | **Field**     	| **Datatype** 	| **Summary**                   	                                                                                                                                                                                           | 
 |---------------	|--------------	|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| boolean       	| Boolean      	| Use to store simple yes / no values, such as "Equipped" or "Has Magic". Useful for showing / hiding other fields.                                                                	                                        | 
-| number        	| Number       	| A basic number field that can be optionally bounded with a min / max, or calculated. Use for currency, amounts, total weight, experience, bonuses, etc.                          	                                        |
-| string        	| String       	| A basic unformatted single-line textfield. Use for summaries, triggers, or other simple info.                 	                                        | 
-| html          	| HTML         	| A multi-line formatted text block. Use for Effects, biographies, etc.                                                                                                            	                                        | 
-| date          	| String         	| Use to store a realworld date, such as "advancement granted" etc.                                                                                                            	                                            | 
-| time          	| String         	| Use to store a realworld time, such as "last used"  etc.                                                                                                            	                                                     | 
-| datetime          	| String         	| Use to store a realworld date & time, such as "advancement granted" etc.                                                                                                            	                                     |
+| [boolean](#boolean)       	| Boolean      	| Use to store simple yes / no values, such as "Equipped" or "Has Magic". Useful for showing / hiding other fields.                                                                	                                        | 
+| [number](#number)        	| Number       	| A basic number field that can be optionally bounded with a min / max, or calculated. Use for currency, amounts, total weight, experience, bonuses, etc.                          	                                        |
+| [string](#string)        	| String       	| A basic unformatted single-line textfield. Use for summaries, triggers, or other simple info.                 	                                        | 
+| [html](#html)          	| HTML         	| A multi-line formatted text block. Use for Effects, biographies, etc.                                                                                                            	                                        | 
+| [date](#date-time-and-datetime)          	| String         	| Use to store a realworld date, such as "advancement granted" etc.                                                                                                            	                                            | 
+| [time](#date-time-and-datetime)          	| String         	| Use to store a realworld time, such as "last used"  etc.                                                                                                            	                                                     | 
+| [datetime](#date-time-and-datetime)          	| String         	| Use to store a realworld date & time, such as "advancement granted" etc.                                                                                                            	                                     |
 
 
 
@@ -97,11 +97,11 @@ To speed up building and enable certain Foundry features such as Resource bars, 
 
 | **Field**     	| **Datatype** 	| **Summary**              	| 
 |---------------	|--------------	|----------------------------------------------------------------	|
-| resource      	| Complex      	| A special number that wires up resource bars for Tokens and supports "Temporary" values that get removed first. Works with damage application. Use for Health, Mana, Armor, etc. 	| 
-| attribute     	| Complex      	| A special number that calculates a mod value. Use for attribute scores.            	| 
-| tracker | Complex | A slimmer version of Resources that support Temporary values and a variety of visual styles. Use for Mana, Shields, Gauges, etc.
-| die          	| String         	| Stores a single die value (d4, d6, d8, etc.) with die step operations. Use for damage dice, skill dice, etc.                                                                                                            	 |
-| dice          	| Complex | Stores a number of dice and a size such as "2d6". Use for attack rolls, damage formulas, etc.                                                                                                            	                |
+| [resource](#resource)      	| Complex      	| A special number that wires up resource bars for Tokens and supports "Temporary" values that get removed first. Works with damage application. Use for Health, Mana, Armor, etc. 	| 
+| [attribute](#attribute)     	| Complex      	| A special number that calculates a mod value. Use for attribute scores.            	| 
+| [tracker](#tracker) | Complex | A slimmer version of Resources that support Temporary values and a variety of visual styles. Use for Mana, Shields, Gauges, etc.
+| [die](#die-field)          	| String         	| Stores a single die value (d4, d6, d8, etc.) with die step operations. Use for damage dice, skill dice, etc.                                                                                                            	 |
+| [dice](#dice-field)          	| Complex | Stores a number of dice and a size such as "2d6". Use for attack rolls, damage formulas, etc.                                                                                                            	                |
 
 
 
@@ -111,15 +111,15 @@ It's common to want an Document to own or link to other Documents - usually Item
 
 | **Field**     	| **Datatype** 	                   | **Summary**                                            	| 
 |---------------	|----------------------------------|---------------------------------------------------------	|
-| Item Array    	| Embedded array of Item  	        | Stores a list of Items on this Actor. Use for owned Equipment, Spells, Features, etc.                                                                                            	| 
-| Document Link 	| UUID         	                   | Links to a single Document via drag & drop. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| 
-| Parent Reference | String         	                 | Allows a user to pick a field, such as a Resource or Attribute, on the Parent document. Use for Attack Mod setup, resource spent on use, etc.                                                                                                      	| 
-| Document Choice 	| UUID         	                   | Links to a single Document via a searchable dropdown. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| 
-| Document Choices 	| Array of UUID         	          | Links to multiple Documents via a searchable dropdown. Use for "chosen features", "equipped armor", etc.                                                                                                      	|
-| paperdoll 	| Object of UUID         	         | Links to multiple Documents via a set of boxes over an image. Use for "equipped armor" and "equipped weapons", etc.                                                                                                      	| 
-| Table | Embedded array of Item         	 | Creates a customizable data table for displaying structured information. More flexible than document arrays.                                                                                                      	|
-| macro | UUID | Stores a Foundry macro that can be executed. Useful for complex actions or community module integration.                                                                                                      	| 
-| measuredTemplate | Complex | Stores Foundry VTT measured template data for spells and abilities that create areas of effect. |
+| [Item Array](#item-list)    	| Embedded array of Item  	        | Stores a list of Items on this Actor. Use for owned Equipment, Spells, Features, etc.                                                                                            	| 
+| [Document Link](#single-item) 	| UUID         	                   | Links to a single Document via drag & drop. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| 
+| [Parent Reference](#parent-property-reference) | String         	                 | Allows a user to pick a field, such as a Resource or Attribute, on the Parent document. Use for Attack Mod setup, resource spent on use, etc.                                                                                                      	| 
+| [Document Choice](#document-choice) 	| UUID         	                   | Links to a single Document via a searchable dropdown. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| 
+| [Document Choices](#document-choice) 	| Array of UUID         	          | Links to multiple Documents via a searchable dropdown. Use for "chosen features", "equipped armor", etc.                                                                                                      	|
+| [paperdoll](#paper-doll) 	| Object of UUID         	         | Links to multiple Documents via a set of boxes over an image. Use for "equipped armor" and "equipped weapons", etc.                                                                                                      	| 
+| [Table](#table-field) | Embedded array of Item         	 | Creates a customizable data table for displaying structured information. More flexible than document arrays.                                                                                                      	|
+| [macro](#macro-field) | UUID | Stores a Foundry macro that can be executed. Useful for complex actions or community module integration.                                                                                                      	| 
+| [measuredTemplate](#measured-template) | Complex | Stores Foundry VTT measured template data for spells and abilities that create areas of effect. |
 
 ### Boolean
 `boolean <ID>` - A basic boolean field, renders as a checkbox. Default of `false`
@@ -207,7 +207,35 @@ html HtmlField
 ```
 <img width="386" height="395" alt="image" src="https://github.com/user-attachments/assets/08aedc3d-dffd-4008-ad05-36c2a7f9f0cb" />
 
+### Date, Time, and DateTime
+These fields store real-world temporal information for tracking game events and scheduling.
 
+**Date Field:**
+`date <ID>` - Stores a date value for tracking when events occurred.
+
+Example:
+```js
+date LastAdvancement
+date CharacterCreated
+```
+
+**Time Field:**
+`time <ID>` - Stores a time value for tracking specific times.
+
+Example:
+```js
+time SessionStartTime
+time LastUsed
+```
+
+**DateTime Field:**
+`datetime <ID>` - Stores both date and time information.
+
+Example:
+```js
+datetime LastLogin
+datetime SpellCastTime
+```
 
 ### Resource
 `resource <ID>(max: <NUMBER or METHOD>)` - A fancier version of `number`, this generates a `current`, `temp`, and `max` field and enforces `current` being <= `max`. There is no `min` - negatives are allowed. Renders with an animated bar based on how full the resource is.
