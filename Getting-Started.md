@@ -20,20 +20,24 @@ config MyRPG {
     label = "My First RPG"
 }
 
-actor Hero {
-    string Name
-    resource HP(max: 20)
+actor BasicHero {
+    // Name and Description are automatically part of every Document
+    health resource HP(max: 20)
     
     action Heal {
-        self.HP += roll(1d8)
+        fleeting amount = roll(1d8)
+        self.HP += amount.total
         chat Healing {
-            self.Name + " heals for some HP!"
+            self.Name + " heals for " + amount.total + " HP!"
         }
     }
 }
 ```
 
 This creates a working character sheet in Foundry VTT!
+
+<img width="1481" height="759" alt="image" src="https://github.com/user-attachments/assets/ce87deb2-6cc0-4ede-b311-8665217f74b5" />
+
 
 ## Installation & Setup
 
@@ -47,7 +51,7 @@ This creates a working character sheet in Foundry VTT!
 1. Open VS Code
 2. Go to Extensions (Ctrl+Shift+X)
 3. Search for "Intelligent System Design Language"
-4. Install the extension by IronMoose Development
+4. Install the extension by IronMooseDevelopment
 
 ### Create Your First System
 
@@ -82,7 +86,7 @@ This creates a working character sheet in Foundry VTT!
 
 - Study the examples in the `examples/` folder
 - Check the Recipes page for common solutions  
-- Join the community discussions on GitHub
+- Join the community discussions on Discord
 - File issues if you find bugs or need features
 
 Ready to create your first RPG system? **[Start the tutorial!](Your-first-System)**
