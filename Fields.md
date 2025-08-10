@@ -168,27 +168,6 @@ string Summary
 ```
 <img width="199" height="72" alt="image" src="https://github.com/user-attachments/assets/a82333a7-e714-4e53-bab1-9d3125583f1e" />
 
-A string can also be restricted to a list of choices, which instead renders as a dropdown.
-
-Example:
-```js
-string Type(choices: ["A", "B", "C"])
-```
-![image](https://github.com/user-attachments/assets/1ce8b16d-6045-4631-9123-e9bbc6802859)
-
-#### Enhanced Choice Fields with Metadata
-
-Choice fields support rich metadata including icons, colors, and labels for each option:
-
-```js
-string WeaponType(choices: [
-    { value: "Sword", label: "Sword", icon: "fa-solid fa-sword", color: "#C0C0C0" },
-    { value: "Bow", label: "Bow", icon: "fa-solid fa-bow-arrow", color: "#8B4513" },
-    { value: "Staff", label: "Magic Staff", icon: "fa-solid fa-magic", color: "#9370DB" }
-])
-```
-
-This creates a visually rich dropdown where each option displays with its custom icon and color, and can have a different display label than its stored value.
 
 A string can additionally have a calculated value, which makes it readonly
 ```js
@@ -219,6 +198,9 @@ date LastAdvancement
 date CharacterCreated
 ```
 
+<img width="309" height="398" alt="image" src="https://github.com/user-attachments/assets/f60ec938-d804-476a-a3fd-e18572b89368" />
+
+
 **Time Field:**
 `time <ID>` - Stores a time value for tracking specific times.
 
@@ -228,6 +210,9 @@ time SessionStartTime
 time LastUsed
 ```
 
+<img width="195" height="74" alt="image" src="https://github.com/user-attachments/assets/4a1c26c6-03bb-42be-8b22-42e3963c6a03" />
+
+
 **DateTime Field:**
 `datetime <ID>` - Stores both date and time information.
 
@@ -236,6 +221,9 @@ Example:
 datetime LastLogin
 datetime SpellCastTime
 ```
+
+<img width="401" height="412" alt="image" src="https://github.com/user-attachments/assets/f1ea601a-f59a-4375-8e1d-22a058f1d876" />
+
 
 ### Resource
 `resource <ID>(max: <NUMBER or METHOD>)` - A fancier version of `number`, this generates a `current`, `temp`, and `max` field and enforces `current` being <= `max`. There is no `min` - negatives are allowed. Renders with an animated bar based on how full the resource is.
@@ -252,10 +240,10 @@ resource Fate(max: {
     return self.Warrior + 6
 })
 ```
-![image](https://github.com/user-attachments/assets/4e02c68f-80b0-4398-b0da-c777d7deac8d)
 
 When subtracting from the Resource, temp amounts are automatically removed first.
-![isdl-temp](https://github.com/user-attachments/assets/eb98ed0a-6b85-4087-aece-0c5cff637560)
+![isdl-resource-temp](https://github.com/user-attachments/assets/7ba36660-44f8-4d1c-90ec-29c842bed16e)
+
 
 `color` Can be set to customize the coloring of the box:
 ```js
