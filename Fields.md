@@ -134,10 +134,10 @@ These make numbers look fancy and have slightly different UX / UI than normal. R
 
 Example:
 ```js
+boolean Slowed
 boolean Dazed
-boolean Weakened
 ````
-![image](https://github.com/user-attachments/assets/1768c6b9-e2ef-47a7-94c8-d564d647ef22)
+<img width="412" height="161" alt="image" src="https://github.com/user-attachments/assets/890aa0b8-a223-4c35-8351-a616f82c13bb" />
 
 
 ### Number
@@ -145,9 +145,9 @@ boolean Weakened
 
 Example:
 ```js
-number Experience
+number Level
 ```
-![image](https://github.com/user-attachments/assets/ad100fb8-c119-4acd-bf6e-f36763973b1d)
+<img width="392" height="67" alt="image" src="https://github.com/user-attachments/assets/b9eb5092-2fef-4266-8958-1b5bf9f2e99f" />
 
 Number also supports several optional parameters. Use as many or as few as you would like!
 
@@ -172,9 +172,9 @@ number Defense(value: {
 
 Example:
 ```js
-string Identity
+string Summary
 ```
-![image](https://github.com/user-attachments/assets/5653de4d-38f2-4573-86f8-39e5a9c94788)
+<img width="199" height="72" alt="image" src="https://github.com/user-attachments/assets/a82333a7-e714-4e53-bab1-9d3125583f1e" />
 
 A string can also be restricted to a list of choices, which instead renders as a dropdown.
 
@@ -197,19 +197,19 @@ A string can additionally have a calculated value, which makes it readonly
 
 Example:
 ```js
-html Background
+html HtmlField
 ```
-![image](https://github.com/user-attachments/assets/fc8c95c8-b62f-479e-bf04-85efed553d5a)
+<img width="386" height="395" alt="image" src="https://github.com/user-attachments/assets/08aedc3d-dffd-4008-ad05-36c2a7f9f0cb" />
+
 
 
 ### Resource
 `resource <ID>(max: <NUMBER or METHOD>)` - A fancier version of `number`, this generates a `current`, `temp`, and `max` field and enforces `current` being <= `max`. There is no `min` - negatives are allowed. Renders with an animated bar based on how full the resource is.
 
 Example:
-`resource InventoryPoints(max: 6)`
+`resource ResourceField`
 
-![image](https://github.com/user-attachments/assets/8189b9ce-776f-438a-a9cb-f63d1d987faa)
-
+<img width="391" height="256" alt="image" src="https://github.com/user-attachments/assets/f442c520-1a36-4b36-8d79-f6c048ce97fa" />
 
 A method can also be provided to calculate the max based on other attributes:
 ```js
