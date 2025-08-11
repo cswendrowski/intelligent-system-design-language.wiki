@@ -203,6 +203,9 @@ choice<string> Training(choices: [
 ])
 ```
 
+<img width="191" height="241" alt="image" src="https://github.com/user-attachments/assets/e291059b-5030-4dbb-98d2-4c5dbb8b6d58" />
+
+
 This creates a visually rich dropdown where each option displays with its custom icon and color, and can have a different display label than its stored value. Unlike `string` fields with choices, `choice<string>` provides enhanced metadata capabilities.
 
 **Additional metadata** can be attached to each choice and accessed in logic:
@@ -214,17 +217,11 @@ action CastSpell {
 }
 ```
 
-**Enhanced Features:**
-- **Icons** - Each choice can have a Font Awesome icon
-- **Colors** - Custom colors for visual categorization  
-- **Labels** - Display text different from stored value
-- **Custom Metadata** - Arbitrary additional data per choice (bonus values, difficulty modifiers, etc.)
-- **Logic Access** - Metadata accessible via `self.FieldName.propertyName` in actions and calculations
-
 **Parameters:**
 - `choices` - Array of choice objects with value, label, icon, color, and any custom metadata properties
 - `icon` - Default icon for the field
 - `color` - Default color for the field
+- Arbitrary additional parameters can be attached as metadata
 
 ### HTML
 `html <ID>` - A richtext formatting field capable of having content links, inline rolls, and text formatting. Renders twice as wide on a sheet as other Properties. Default of `""`
