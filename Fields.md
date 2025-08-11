@@ -283,30 +283,6 @@ Equipment Armor
 ```
 <img width="184" height="327" alt="image" src="https://github.com/user-attachments/assets/9b8578c8-d06f-4870-93ea-1b01debf6263" />
 
-### Item Table
-`table<ITEM NAME> <ID>` - A list of 0 or more Items of this Document Type that this Actor owns. Only available on Actor documents. This renders as a table with sort, search, and drag functionality on the sheet.
-
-Example:
-```js
-actor PC {
-    Equipment[] OwnedEquipment
-}
-
-item Equipment {
-    string Type(choices: ["Armor", "Weapon"])
-}
-```
-
-<img width="1359" height="322" alt="image" src="https://github.com/user-attachments/assets/0216244c-87d7-469f-bec9-b8011a2019e6" />
-
-The list of Items can be filtered on properties using the `where` parameter
-
-Examples:
-```js
-        Equipment[] Armors(where: item.Type equals "Armor")
-        Equipment[] Weapons(where: item.Type equals "Weapon")
-```
-
 ### Tracker
 `tracker <ID>(max: <NUMBER or METHOD>)` - A slimmed-down version of `resource` that supports temporary values and multiple visual styles. Perfect for secondary resources like mana, shields, or special abilities.
 
@@ -418,6 +394,8 @@ Example:
 ```js
 macro QuickHeal(label: "Quick Heal Spell")
 ```
+<img width="629" height="195" alt="image" src="https://github.com/user-attachments/assets/a7639560-3547-4c84-91df-1893a6f4bc03" />
+
 
 Use with `self.MacroName.execute()` in actions to run the stored macro.
 
@@ -429,6 +407,8 @@ Example:
 table<Equipment> EquipmentTable(fields: ["Name", "Type", "Weight", "Value"])
 table<Spell> SpellBook(where: self.Level >= spell.RequiredLevel)
 ```
+
+<img width="1359" height="322" alt="image" src="https://github.com/user-attachments/assets/0216244c-87d7-469f-bec9-b8011a2019e6" />
 
 **Features:**
 - **Column Management** - Users can show/hide columns and reorder them
@@ -444,13 +424,15 @@ table<Spell> SpellBook(where: self.Level >= spell.RequiredLevel)
 - `label` - Custom label for the table
 
 ### Document Choice
-`<DOCUMENT_TYPE> <ID>` - Allows selecting a single document from a searchable dropdown instead of drag-and-drop. Better UX for large collections.
+`choice<DOCUMENT_TYPE> <ID>` - Allows selecting a single document from a searchable dropdown instead of drag-and-drop. Better UX for large collections.
 
 Example:
 ```js
 choice<Spell> ChosenSpell(global: true)  // Can select from world/compendiums
 choice<Equipment> CurrentWeapon         // Limited to owned items
 ```
+<img width="589" height="289" alt="image" src="https://github.com/user-attachments/assets/f9815314-5b80-4c27-b9c7-2e4a4bdecebc" />
+
 
 **Parameters:**
 - `global` - If true, any Item in the World can be selected. If false, only items on the Document can be selected.
@@ -460,15 +442,21 @@ choice<Equipment> CurrentWeapon         // Limited to owned items
 
 Example:
 ```js
-paperdoll Equipment(image: "path/to/character-outline.png", size: "medium")
+paperdoll PaperdollField {
+    Skill A(left: 0px, top: 0px)
+    Skill B(left: 50px, top: 50px)
+}
 ```
+
+<img width="341" height="376" alt="image" src="https://github.com/user-attachments/assets/3fe27a1b-72d3-405a-9da0-4a1c8bb3acd4" />
+
 
 **Parameters:**
 - `image` - Path to the background character image
 - `size` - Size of the paperdoll (small, medium, large)
 
 ### Parent Property Reference
-`parentPropertyRef <ID>` - Allows referencing a field from the parent document (Actor). Useful in Items that need to reference the character's attributes.
+`parent<type> <ID>` - Allows referencing a field from the parent document (Actor). Useful in Items that need to reference the character's attributes.
 
 Example:
 ```js
@@ -478,12 +466,4 @@ parent<attribute> AttackAttribute(choices: ["Strength", "Dexterity", "Intelligen
 
 This creates a dropdown of the parent Actor's attributes that can be selected and referenced in calculations.
 
-### Damage Track (WIP)
-`damageTrack <ID>` - Specialized field for tracking different types of damage separately from health. Supports multiple damage types and wound penalties.
-
-Example:
-```js
-damageTrack Wounds(types: ["Bashing", "Lethal", "Aggravated"])
-```
-
-**Note:** This field is currently in development and may have limited functionality.
+<img width="340" height="427" alt="image" src="https://github.com/user-attachments/assets/1ae9aab7-8c0f-4233-88ef-9c3a80607728" />
