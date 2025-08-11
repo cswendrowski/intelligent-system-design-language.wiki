@@ -85,6 +85,7 @@ These fields map to standard Foundry schema fields, and with enough effort you c
 | [boolean](#boolean)       	| Boolean      	| Use to store simple yes / no values, such as "Equipped" or "Has Magic". Useful for showing / hiding other fields.                                                                	                                        | 
 | [number](#number)        	| Number       	| A basic number field that can be optionally bounded with a min / max, or calculated. Use for currency, amounts, total weight, experience, bonuses, etc.                          	                                        |
 | [string](#string)        	| String       	| A basic unformatted single-line textfield. Supports a list of choices. Use for summaries, triggers, simple info, or lists of choices like "Physical" vs "Magic".                 	                                        | 
+| [choice&lt;string&gt;](#choice-string)        	| String       	| A dropdown field with predefined string choices and enhanced metadata support. Use for categorization with visual styling.                 	                                        | 
 | [html](#html)          	| HTML         	| A multi-line formatted text block. Use for Effects, biographies, etc.                                                                                                            	                                        | 
 | [date](#date-time-and-datetime)          	| String         	| Use to store a realworld date, such as "advancement granted" etc.                                                                                                            	                                            | 
 | [time](#date-time-and-datetime)          	| String         	| Use to store a realworld time, such as "last used"  etc.                                                                                                            	                                                     | 
@@ -183,6 +184,47 @@ string ManaReadout(value: {
     return self.Mana + " Mana left"
 })
 ```
+
+### Choice String
+`choice<string> <ID>` - A specialized dropdown field for string choices with enhanced metadata support including icons, colors, custom labels, and arbitrary additional data.
+
+Example:
+```js
+choice<string> WeaponType(choices: [
+    { value: "Sword", label: "Sword", icon: "fa-solid fa-sword", color: "#C0C0C0" },
+    { value: "Bow", label: "Bow", icon: "fa-solid fa-bow-arrow", color: "#8B4513" },
+    { value: "Staff", label: "Magic Staff", icon: "fa-solid fa-magic", color: "#9370DB" }
+])
+
+choice<string> Training(choices: [
+    { value: "Basic", icon: "fa-solid fa-graduation-cap", color: "#FFD700", bonus: 0, checkDC: 16 },
+    { value: "Advanced", icon: "fa-solid fa-university", color: "#C0C0C0", bonus: 1, checkDC: 14 },
+    { value: "Master", icon: "fa-solid fa-chess-king", color: "#8B4513", bonus: 2, checkDC: 12 }
+])
+```
+
+This creates a visually rich dropdown where each option displays with its custom icon and color, and can have a different display label than its stored value. Unlike `string` fields with choices, `choice<string>` provides enhanced metadata capabilities.
+
+**Additional metadata** can be attached to each choice and accessed in logic:
+```js
+action CastSpell {
+    fleeting spellRoll = roll(d20 + self.Level + self.Training.bonus)
+    fleeting dc = self.Training.checkDC
+    // Use the metadata from the selected choice
+}
+```
+
+**Enhanced Features:**
+- **Icons** - Each choice can have a Font Awesome icon
+- **Colors** - Custom colors for visual categorization  
+- **Labels** - Display text different from stored value
+- **Custom Metadata** - Arbitrary additional data per choice (bonus values, difficulty modifiers, etc.)
+- **Logic Access** - Metadata accessible via `self.FieldName.propertyName` in actions and calculations
+
+**Parameters:**
+- `choices` - Array of choice objects with value, label, icon, color, and any custom metadata properties
+- `icon` - Default icon for the field
+- `color` - Default color for the field
 
 ### HTML
 `html <ID>` - A richtext formatting field capable of having content links, inline rolls, and text formatting. Renders twice as wide on a sheet as other Properties. Default of `""`
