@@ -74,7 +74,9 @@ action Heal(hidden: !self.HasHealing) { . . . }
 
 Standardized fields also allow the current `value` of the field to be calculated, making it implicitly `locked`
 
-## Simple Fields
+## Fields Summary
+
+### Simple Fields
 
 These fields map to standard Foundry schema fields, and with enough effort you could build a system using mostly these.
 
@@ -87,8 +89,38 @@ These fields map to standard Foundry schema fields, and with enough effort you c
 | [date](#date-time-and-datetime)          	| String         	| Use to store a realworld date, such as "advancement granted" etc.                                                                                                            	                                            | 
 | [time](#date-time-and-datetime)          	| String         	| Use to store a realworld time, such as "last used"  etc.                                                                                                            	                                                     | 
 | [datetime](#date-time-and-datetime)          	| String         	| Use to store a realworld date & time, such as "advancement granted" etc.                                                                                                            	                                     |
+
+
+### Common Building Blocks
+
+To speed up building and enable certain Foundry features such as Resource bars, these fields wrap common TTRPG concepts and pairs them with ISDL built-in and native Foundry functionality.
+
+| **Field**     	| **Datatype** 	| **Summary**              	| 
+|---------------	|--------------	|----------------------------------------------------------------	|
+| [resource](#resource)      	| Complex      	| A special number that wires up resource bars for Tokens and supports "Temporary" values that get removed first. Works with damage application. Use for Health, Mana, Armor, etc. 	| 
+| [attribute](#attribute)     	| Complex      	| A special number that calculates a mod value. Use for attribute scores.            	| 
+| [tracker](#tracker) | Complex | A slimmer version of Resources that support Temporary values and a variety of visual styles. Use for Mana, Shields, Gauges, etc.
+| [measuredTemplate](#measured-template) | Complex | Stores Foundry VTT measured template data for spells and abilities that create areas of effect. |
 | [die](#die-field)          	| String         	| Stores a single die value (d4, d6, d8, etc.) with die step operations. Use for damage dice, skill dice, etc.                                                                                                            	 |
 | [dice](#dice-field)          	| String         	| Stores a number of dice and a size such as "2d6". Use for attack rolls, damage formulas, etc.                                                                                                            	                |
+
+
+### Document Links / Embeds
+
+It's common to want an Document to own or link to other Documents - usually Items, but sometimes other Actors as well. These fields set that up and allow you to "include" that other document's data in this one.
+
+| **Field**     	| **Datatype** 	                   | **Summary**                                            	| 
+|---------------	|----------------------------------|---------------------------------------------------------	|
+| [Item Array](#item-list)    	| Embedded array of Item  	        | Stores a list of Items on this Actor. Use for owned Equipment, Spells, Features, etc.                                                                                            	| 
+| [Document Link](#single-item) 	| UUID         	                   | Links to a single Document via drag & drop. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| 
+| [Parent Field](#parent-property-reference) | String         	                 | Allows a user to pick a field, such as a Resource or Attribute, on the Parent document. Use for Attack Mod setup, resource spent on use, etc.                                                                                                      	| 
+| [Document Choice](#document-choice) 	| UUID         	                   | Links to a single Document via a searchable dropdown. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| 
+| [Document Choices](#document-choice) 	| Array of UUID         	          | Links to multiple Documents via a searchable dropdown. Use for "chosen features", "equipped armor", etc.                                                                                                      	|
+| [Paperdoll](#paper-doll) 	| Object of UUID         	         | Links to multiple Documents via a set of boxes over an image. Use for "equipped armor" and "equipped weapons", etc.                                                                                                      	| 
+| [Table Field](#table-field) | Embedded array of Item         	 | Creates a customizable data table for displaying structured information. More flexible than document arrays.                                                                                                      	|
+| [Macro Field](#macro-field) | Complex         	                | Stores a Foundry macro that can be executed. Useful for complex actions or frequently used rolls.               
+
+## Simple Fields
 
 ### Boolean
 `boolean <ID>` - A basic boolean field, renders as a checkbox. Default of `false`
@@ -143,19 +175,6 @@ string Type(choices: ["A", "B", "C"])
 ```
 ![image](https://github.com/user-attachments/assets/1ce8b16d-6045-4631-9123-e9bbc6802859)
 
-#### Enhanced Choice Fields with Metadata
-
-Choice fields support rich metadata including icons, colors, and labels for each option:
-
-```js
-string WeaponType(choices: [
-    { value: "Sword", label: "Sword", icon: "fa-solid fa-sword", color: "#C0C0C0" },
-    { value: "Bow", label: "Bow", icon: "fa-solid fa-bow-arrow", color: "#8B4513" },
-    { value: "Staff", label: "Magic Staff", icon: "fa-solid fa-magic", color: "#9370DB" }
-])
-```
-
-This creates a visually rich dropdown where each option displays with its custom icon and color, and can have a different display label than its stored value.
 
 A string can additionally have a calculated value, which makes it readonly
 ```js
@@ -210,62 +229,8 @@ datetime SpellCastTime
 
 <img width="401" height="412" alt="image" src="https://github.com/user-attachments/assets/f1ea601a-f59a-4375-8e1d-22a058f1d876" />
 
-### Die Field
-`die <ID>` - Stores a single die value (d4, d6, d8, d10, d12, d20). Supports die step operations and renders with a die icon.
-
-Example:
-```js
-die DamageDie(initial: "d6", choices: ["d4", "d6", "d8", "d10", "d12"])
-```
-
-<img width="270" height="78" alt="image" src="https://github.com/user-attachments/assets/9762bbca-bb15-4224-8a1b-feef31b4ade9" />
-
-**Smart Die Operations:**
-Die fields support intelligent mathematical operations:
-- `self.DamageDie += 1` - Steps up to the next die size (d6 → d8)
-- `self.DamageDie -= 1` - Steps down to the previous die size (d8 → d6)  
-- `self.DamageDie * 2` - Doubles the die size (d4 → d8, d6 → d12)
-- `self.DamageDie / 2` - Halves the die size (d12 → d6, d8 → d4)
-
-```js
-action PowerUp {
-    self.DamageDie += 1  // Upgrade from d6 to d8
-    
-    chat DieUpgrade {
-        "Damage die increased to " + self.DamageDie + "!"
-    }
-}
-```
-
-**Parameters:**
-- `initial` - Starting die size
-- `choices` - List of allowed die sizes. If not set, defaults to d4, d6, d8, d10, d12, and d20.
-- `value` - Calculated die value (makes field readonly)
-
-### Dice Field  
-`dice <ID>` - Stores a number of dice and a die size such as "2d6".
-
-Example:
-```js
-dice AttackRoll(choices: ["d4", "d6", "d8", "d10", "d12"])
-```
-
-<img width="265" height="76" alt="image" src="https://github.com/user-attachments/assets/69d673ba-efca-4f51-bfc3-f0e6fda4fc46" />
-
-**Parameters:**
-- `choices` - List of allowed die sizes
-
 ## Common Building Blocks
 
-To speed up building and enable certain Foundry features such as Resource bars, these fields wrap common TTRPG concepts and pairs them with ISDL built-in and native Foundry functionality.
-
-| **Field**     	| **Datatype** 	| **Summary**              	| 
-|---------------	|--------------	|----------------------------------------------------------------	|
-| [resource](#resource)      	| Complex      	| A special number that wires up resource bars for Tokens and supports "Temporary" values that get removed first. Works with damage application. Use for Health, Mana, Armor, etc. 	| 
-| [attribute](#attribute)     	| Complex      	| A special number that calculates a mod value. Use for attribute scores.            	| 
-| [tracker](#tracker) | Complex | A slimmer version of Resources that support Temporary values and a variety of visual styles. Use for Mana, Shields, Gauges, etc.
-| [measuredTemplate](#measured-template) | Complex | Stores Foundry VTT measured template data for spells and abilities that create areas of effect. |
-| [damageTrack](#damage-track-wip) | Complex | Specialized field for tracking different types of damage separately from health (WIP). |
 
 ### Resource
 `resource <ID>(max: <NUMBER or METHOD>)` - A fancier version of `number`, this generates a `current`, `temp`, and `max` field and enforces `current` being <= `max`. There is no `min` - negatives are allowed. Renders with an animated bar based on how full the resource is.
@@ -368,30 +333,55 @@ This field integrates with Foundry's template system and can store template type
 
 <img width="555" height="77" alt="image" src="https://github.com/user-attachments/assets/135afc16-ae63-48ff-93ea-78414649e76f" />
 
-### Damage Track (WIP)
-`damageTrack <ID>` - Specialized field for tracking different types of damage separately from health. Supports multiple damage types and wound penalties.
+
+
+### Die Field
+`die <ID>` - Stores a single die value (d4, d6, d8, d10, d12, d20). Supports die step operations and renders with a die icon.
 
 Example:
 ```js
-damageTrack Wounds(types: ["Bashing", "Lethal", "Aggravated"])
+die DamageDie(initial: "d6", choices: ["d4", "d6", "d8", "d10", "d12"])
 ```
 
-**Note:** This field is currently in development and may have limited functionality.
+<img width="270" height="78" alt="image" src="https://github.com/user-attachments/assets/9762bbca-bb15-4224-8a1b-feef31b4ade9" />
 
-## Document Links / Embeds
+**Smart Die Operations:**
+Die fields support intelligent mathematical operations:
+- `self.DamageDie += 1` - Steps up to the next die size (d6 → d8)
+- `self.DamageDie -= 1` - Steps down to the previous die size (d8 → d6)  
+- `self.DamageDie * 2` - Doubles the die size (d4 → d8, d6 → d12)
+- `self.DamageDie / 2` - Halves the die size (d12 → d6, d8 → d4)
 
-It's common to want an Document to own or link to other Documents - usually Items, but sometimes other Actors as well. These fields set that up and allow you to "include" that other document's data in this one.
+```js
+action PowerUp {
+    self.DamageDie += 1  // Upgrade from d6 to d8
+    
+    chat DieUpgrade {
+        "Damage die increased to " + self.DamageDie + "!"
+    }
+}
+```
 
-| **Field**     	| **Datatype** 	                   | **Summary**                                            	| 
-|---------------	|----------------------------------|---------------------------------------------------------	|
-| [Item Array](#item-list)    	| Embedded array of Item  	        | Stores a list of Items on this Actor. Use for owned Equipment, Spells, Features, etc.                                                                                            	| 
-| [Document Link](#single-item) 	| UUID         	                   | Links to a single Document via drag & drop. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| 
-| [Parent Field](#parent-property-reference) | String         	                 | Allows a user to pick a field, such as a Resource or Attribute, on the Parent document. Use for Attack Mod setup, resource spent on use, etc.                                                                                                      	| 
-| [Document Choice](#document-choice) 	| UUID         	                   | Links to a single Document via a searchable dropdown. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| 
-| [Document Choices](#document-choice) 	| Array of UUID         	          | Links to multiple Documents via a searchable dropdown. Use for "chosen features", "equipped armor", etc.                                                                                                      	|
-| [Paperdoll](#paper-doll) 	| Object of UUID         	         | Links to multiple Documents via a set of boxes over an image. Use for "equipped armor" and "equipped weapons", etc.                                                                                                      	| 
-| [Table Field](#table-field) | Embedded array of Item         	 | Creates a customizable data table for displaying structured information. More flexible than document arrays.                                                                                                      	|
-| [Macro Field](#macro-field) | Complex         	                | Stores a Foundry macro that can be executed. Useful for complex actions or frequently used rolls.                                                                                                      	| 
+**Parameters:**
+- `initial` - Starting die size
+- `choices` - List of allowed die sizes. If not set, defaults to d4, d6, d8, d10, d12, and d20.
+- `value` - Calculated die value (makes field readonly)
+
+### Dice Field  
+`dice <ID>` - Stores a number of dice and a die size such as "2d6".
+
+Example:
+```js
+dice AttackRoll(choices: ["d4", "d6", "d8", "d10", "d12"])
+```
+
+<img width="265" height="76" alt="image" src="https://github.com/user-attachments/assets/69d673ba-efca-4f51-bfc3-f0e6fda4fc46" />
+
+**Parameters:**
+- `choices` - List of allowed die sizes
+
+
+## Document Links / Embeds                                                                                         	| 
 
 ### Item List
 `<ITEM NAME>[] <ID>` - A list of 0 or more Items of this Document Type that this Actor owns. Only available on Actor documents. This renders as a table with sort, search, and drag functionality on the sheet.
@@ -503,37 +493,3 @@ macro QuickHeal(label: "Quick Heal Spell")
 <img width="629" height="195" alt="image" src="https://github.com/user-attachments/assets/a7639560-3547-4c84-91df-1893a6f4bc03" />
 
 Use with `self.MacroName.execute()` in actions to run the stored macro.
-
-## Fancy Customizations
-
-These make numbers look fancy and have slightly different UX / UI than normal. Really just here for style.
-
-| **Field**     	| **Datatype** 	| **Summary**                                                                                                                                                                      	| **Notes**                                  	|
-|---------------	|--------------	|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	|---------------------------------------------------	|
-| [pips](#pips-deprecated)    	| Complex       	| Like a resource but displays as filled/empty circles or squares. Use `tracker` with `style: segments` instead.                                                                                          	| Deprecated - use tracker instead. 	|
-
-### Pips (Deprecated)
-`pips <ID>(max: <NUMBER or METHOD>)` - Like a resource, this represents a number that can go up to a max. Unlike a Resource, this min is always 0, and visually this is presented as empty or filled in pips.
-
-Pips have an option between two styles - circles and squares, with squares being the default.
-
-Example:
-```js
-pips UsesLeft(max: {
-    return self.LimitationAmount
-}, style: circles)
-```
-![image](https://github.com/user-attachments/assets/a44ddddb-eaa9-4df9-ac96-c02cbc3d93b5)
-
-Pips also support `initial`:
-```js
-pips UsesLeft(max: {
-    return self.LimitationAmount
-}, 
-initial: {
-    return self.LimitationAmount
-}, 
-style: circles)
-```
-
-**Note:** This field is deprecated. Use `tracker` with `style: segments` instead.
