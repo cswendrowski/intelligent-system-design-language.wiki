@@ -85,7 +85,8 @@ These fields map to standard Foundry schema fields, and with enough effort you c
 | [boolean](#boolean)       	| Boolean      	| Use to store simple yes / no values, such as "Equipped" or "Has Magic". Useful for showing / hiding other fields.                                                                	                                        | 
 | [number](#number)        	| Number       	| A basic number field that can be optionally bounded with a min / max, or calculated. Use for currency, amounts, total weight, experience, bonuses, etc.                          	                                        |
 | [string](#string)        	| String       	| A basic unformatted single-line textfield. Supports a list of choices. Use for summaries, triggers, simple info, or lists of choices like "Physical" vs "Magic".                 	                                        | 
-| [choice&lt;string&gt;](#choice-string)        	| String       	| A dropdown field with predefined string choices and enhanced metadata support. Use for categorization with visual styling.                 	                                        | 
+| [choice&lt;string&gt;](#choice-string)        	| String       	| A dropdown field with predefined string choices and enhanced metadata support. Use for categorization with visual styling.                 	                                        |
+| [choice&lt;damageType&gt;](#choice-damagetype)        	| String       	| A specialized damage type field that auto-generates Active Effects fields and integrates with the damage() function (WIP).                 	                                        | 
 | [html](#html)          	| HTML         	| A multi-line formatted text block. Use for Effects, biographies, etc.                                                                                                            	                                        | 
 | [date](#date-time-and-datetime)          	| String         	| Use to store a realworld date, such as "advancement granted" etc.                                                                                                            	                                            | 
 | [time](#date-time-and-datetime)          	| String         	| Use to store a realworld time, such as "last used"  etc.                                                                                                            	                                                     | 
@@ -114,9 +115,10 @@ It's common to want an Document to own or link to other Documents - usually Item
 |---------------	|----------------------------------|---------------------------------------------------------	|
 | [Item Array](#item-list)    	| Embedded array of Item  	        | Stores a list of Items on this Actor. Use for owned Equipment, Spells, Features, etc.                                                                                            	| 
 | [Document Link](#single-item) 	| UUID         	                   | Links to a single Document via drag & drop. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| 
-| [Parent Field](#parent-property-reference) | String         	                 | Allows a user to pick a field, such as a Resource or Attribute, on the Parent document. Use for Attack Mod setup, resource spent on use, etc.                                                                                                      	| 
+| [Parent Field](#parent-property-reference) | String         	                 | Allows a user to pick a field, such as a Resource or Attribute, on the Parent document. Use for Attack Mod setup, resource spent on use, etc.                                                                                                      	|
+| [Self Field](#self-property-reference) | String         	                 | Allows a user to pick a field on the current document. Use for dynamic stat selection, configurable damage types, etc.                                                                                                      	| 
 | [Document Choice](#document-choice) 	| UUID         	                   | Links to a single Document via a searchable dropdown. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| 
-| [Document Choices](#document-choice) 	| Array of UUID         	          | Links to multiple Documents via a searchable dropdown. Use for "chosen features", "equipped armor", etc.                                                                                                      	|
+| [Document Choices](#document-choices) 	| Array of UUID         	          | Links to multiple Documents via a searchable dropdown. Use for "chosen features", "equipped armor", etc.                                                                                                      	|
 | [Paperdoll](#paper-doll) 	| Object of UUID         	         | Links to multiple Documents via a set of boxes over an image. Use for "equipped armor" and "equipped weapons", etc.                                                                                                      	| 
 | [Table Field](#table-field) | Embedded array of Item         	 | Creates a customizable data table for displaying structured information. More flexible than document arrays.                                                                                                      	|
 | [Macro Field](#macro-field) | Complex         	                | Stores a Foundry macro that can be executed. Useful for complex actions or frequently used rolls.               
@@ -222,6 +224,64 @@ action CastSpell {
 - `icon` - Default icon for the field
 - `color` - Default color for the field
 - Arbitrary additional parameters can be attached as metadata
+
+### Choice DamageType (WIP)
+`choice<damageType> <ID>` - A specialized damage type field that automatically generates Active Effects fields for bonuses and resistances, and integrates seamlessly with the `damage()` function for typed damage rolls.
+
+Example:
+```js
+choice<damageType> WeaponDamage(choices: [
+    { value: "Slashing", color: "#C0C0C0", icon: "fa-solid fa-sword", physical: true },
+    { value: "Piercing", color: "#8B4513", icon: "fa-solid fa-arrow", physical: true },
+    { value: "Bludgeoning", color: "#696969", icon: "fa-solid fa-hammer", physical: true }
+])
+
+choice<damageType> SpellDamage(choices: [
+    { value: "Fire", color: "#FF4500", icon: "fa-solid fa-fire", magical: true, energy: true },
+    { value: "Ice", color: "#87CEEB", icon: "fa-solid fa-snowflake", magical: true, energy: true },
+    { value: "Necrotic", color: "#800080", icon: "fa-solid fa-skull", magical: true, dark: true }
+])
+```
+
+**Integration with damage() Function:**
+```js
+action ElementalAttack {
+    fleeting attackDamage = damage(roll: 2d8 + self.STR, type: self.SpellDamage)
+    
+    // Direct access to choice metadata on damage object
+    if (self.Target.hasResistance(attackDamage.type)) {
+        attackDamage = attackDamage / 2
+    }
+    
+    // All choice properties available directly
+    if (attackDamage.magical && attackDamage.energy) {
+        attackDamage += self.ElementalMastery
+    }
+    
+    chat AttackResult {
+        "Deals " + attackDamage + " " + attackDamage.type + " damage!"
+        tag attackDamage.icon
+        tag attackDamage.magical
+    }
+}
+```
+
+**Auto-Generated Active Effects Fields:**
+When you define `choice<damageType>` fields, the system automatically generates corresponding Active Effects fields for bonuses and resistances
+
+
+**Enhanced Features:**
+- **Automatic AE Integration** - Generates bonus/resistance fields for all damage types
+- **Direct Metadata Access** - All choice properties accessible on damage objects
+- **Type Safety** - Ensures damage types are consistent across your system
+- **damage() Function Integration** - Seamless integration with typed damage rolls
+
+**Parameters:**
+- `choices` - Array of damage type objects with value, label, icon, color, and custom metadata
+- `icon` - Default icon for the field
+- `color` - Default color for the field
+
+**Note:** This field type is currently in development and may have limited functionality.
 
 ### HTML
 `html <ID>` - A richtext formatting field capable of having content links, inline rolls, and text formatting. Renders twice as wide on a sheet as other Properties. Default of `""`
@@ -468,6 +528,70 @@ This creates a dropdown of the parent Actor's attributes that can be selected an
 
 <img width="340" height="427" alt="image" src="https://github.com/user-attachments/assets/1ae9aab7-8c0f-4233-88ef-9c3a80607728" />
 
+### Self Property Reference
+`self<type> <ID>` - Allows dynamically referencing properties within the same document. Perfect for creating configurable fields that can point to different properties on the same character, item, or document.
+
+**Supported Types:**
+- `attribute`, `resource`, `number`, `boolean`, `string`, `date`, `time`, `datetime`, `die`, `dice`, `tracker`, `choice`, `paperdoll`, `html`
+
+Example:
+```js
+actor Character {
+    // Basic stats
+    number strength (label: "Strength")
+    number dexterity (label: "Dexterity")  
+    number intelligence (label: "Intelligence")
+    
+    // Dynamic reference to any number field on this character
+    self<number> primaryAttribute (label: "Primary Attribute")
+    
+    // Dynamic reference to any string field
+    self<string> displayName (label: "Display Name")
+}
+
+item Weapon {
+    number damage (label: "Base Damage")
+    number criticalDamage (label: "Critical Damage") 
+    number magicDamage (label: "Magic Damage")
+    
+    // User chooses which damage value to use as primary
+    self<number> primaryDamage (label: "Primary Damage Type")
+}
+```
+
+**User Interface Features:**
+- **Type Filtering** - Only shows properties matching the specified type
+- **Autocomplete Search** - Users can type to filter available options  
+- **Live Value Display** - Shows current value of referenced property as a chip
+- **Visual Indicators** - Link icon and crosshairs for easy identification
+
+**Usage in Expressions:**
+Self property references can be used in roll formulas and method expressions:
+
+```js
+actor Character {
+    number strength (label: "Strength")
+    self<number> primaryStat (label: "Primary Stat")
+    
+    action "Primary Stat Roll" {
+        roll: "d20 + @primaryStat"
+        chat: [
+            @primaryStat
+        ]
+    }
+}
+```
+
+When `primaryStat` references `strength`, the roll becomes `"d20 + @strength"` dynamically.
+
+**Comparison with Parent References:**
+
+| Feature | `self<type>` | `parent<type>` |
+|---------|--------------|----------------|
+| **Scope** | Same document | Parent document |
+| **Use Case** | Dynamic property selection within document | Reference parent actor's properties |
+| **Data Source** | Current document's properties | Parent document's properties |
+
 ### Document Choice
 `choice<DOCUMENT_TYPE> <ID>` - Allows selecting a single document from a searchable dropdown instead of drag-and-drop. Better UX for large collections.
 
@@ -480,6 +604,22 @@ choice<Equipment> CurrentWeapon         // Limited to owned items
 
 **Parameters:**
 - `global` - If true, any Item in the World can be selected. If false, only items on the Document can be selected.
+
+### Document Choices
+`choices<DOCUMENT_TYPE> <ID>` - Allows selecting multiple documents from a searchable dropdown with a configurable maximum limit. Perfect for party members, equipped items, or feature selections.
+
+Example:
+```js
+choices<Hero> PartyMembers(max: 4)                    // Up to 4 heroes
+choices<Equipment> EquippedArmor(max: 3, global: true) // Up to 3 from world
+choices<Spell> KnownSpells(max: 8, where: spell.Level <= self.Level)
+```
+
+**Parameters:**
+- `max` - Maximum number of selections allowed (required)
+- `initial` - Initial number of empty slots to show
+- `global` - If true, any Item in the World can be selected. If false, only items on the Document can be selected
+- `where` - Filter expression to limit which items can be selected
 
 ### Paper Doll
 `paperdoll <ID>` - Creates an equipment interface overlaid on a character image. Perfect for visual equipment management.

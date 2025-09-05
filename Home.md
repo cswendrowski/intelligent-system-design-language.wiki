@@ -20,6 +20,8 @@ ISDL provides both a **VS Code extension** and **CLI tool** for development, fea
 ### 🎲 Intelligent Game Mechanics  
 * **Smart Dice Operations** - multiply a d4 by 2 and get a d8, because that makes sense for tabletop games
 * **Enhanced Roll System** showing detailed breakdowns with labeled components
+* **Keywords & Documentation** - define game mechanics that auto-generate player reference journals
+* **Status Effects** - conditional states with automatic application and visual indicators
 * **Conditional Visibility** - show Ki trackers only for Monks, spell slots only for casters, etc.
 * **Resource Management** with automatic token bar integration and damage application
 
@@ -54,6 +56,7 @@ Ready to create your first system? Choose your preferred development environment
 **📖 Core Concepts:**
 * **[Documents](Document)** - Actors, items, pages, and sections  
 * **[Fields](Fields)** - All available field types and properties
+* **[Keywords & Journals](Keywords-and-Journals)** - Game mechanics and automatic documentation
 * **[Basic Logic](Basic-Logic)** - Variables, math, conditions, simple actions
 * **[Advanced Logic](Advanced-Logic)** - Functions, loops, complex automation
 * **[Interactivity](Interactivity)** - User prompts, events, system integration

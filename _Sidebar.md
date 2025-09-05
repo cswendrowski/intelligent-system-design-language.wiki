@@ -9,6 +9,7 @@
 ## [Config](Config)
 ## [Documents](Document)
 ## [Fields](Fields)
+## [Keywords & Journals](Keywords-and-Journals)
 
 ---
 
@@ -21,6 +22,7 @@
 
 # 🔍 Quick Reference
 ## [Recipes](Recipes)
+## [Keywords Quick Reference](Keywords-Quick-Reference)
 ## [Logic Reference](Logic-Reference)
 
 ---
