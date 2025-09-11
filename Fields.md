@@ -122,6 +122,7 @@ It's common to want an Document to own or link to other Documents - usually Item
 | [Paperdoll](#paper-doll) 	| Object of UUID         	         | Links to multiple Documents via a set of boxes over an image. Use for "equipped armor" and "equipped weapons", etc.                                                                                                      	| 
 | [Table Field](#table-field) | Embedded array of Item         	 | Creates a customizable data table for displaying structured information. More flexible than document arrays.                                                                                                      	|
 | [Macro Field](#macro-field) | Complex         	                | Stores a Foundry macro that can be executed. Useful for complex actions or frequently used rolls.               
+| [Pinned Field](#pinned-field) | Complex         	                | Creates an interactive table displaying pinned items with all available actions for each item type. Perfect for quick access to favorite or frequently used items.
 
 ## Simple Fields
 
@@ -672,3 +673,60 @@ macro QuickHeal(label: "Quick Heal Spell")
 <img width="629" height="195" alt="image" src="https://github.com/user-attachments/assets/a7639560-3547-4c84-91df-1893a6f4bc03" />
 
 Use with `self.MacroName.execute()` in actions to run the stored macro.
+
+### Pinned Field
+`pinned <ID>` - Creates an interactive data table that displays all items marked as "pinned" on the actor. Each item type shows its appropriate custom actions alongside standard Edit, Send to Chat, and Delete operations.
+
+Example:
+```js
+actor Character {
+    pinned FavoriteItems(icon: "fa-solid fa-thumbtack", label: "Favorite Items")
+}
+```
+
+The pinned field creates a searchable, sortable table showing:
+- **Pin Toggle** - Unpin items from the collection
+- **Item Image** - Visual representation of each item
+- **Item Name** - With description on hover
+- **Item Type** - Displayed as a chip
+- **Actions** - All available actions for that item type
+
+**Key Features:**
+- **Type-Specific Actions** - Each item displays only the actions defined for its document type
+- **Standard Actions** - Edit, Send to Chat, Delete are always available
+- **Interactive Interface** - Search, pin/unpin, and execute actions directly from the table
+- **Always Active** - Remains interactive regardless of edit mode
+- **Empty State** - Shows helpful guidance when no items are pinned
+
+**Usage Pattern:**
+Items are pinned by users from inventory tables or item sheets. The pinned field provides quick access to frequently used items without navigating through multiple tabs.
+
+**Parameters:**
+- `icon` - Icon for the field header (default: "fa-solid fa-thumbtack")  
+- `label` - Custom label for the field
+- `color` - Color theme for the pin icons
+
+**Integration with Actions:**
+If you define custom actions on item types, they automatically appear in the pinned field for items of that type:
+
+```js
+item Weapon {
+    string name
+    action QuickAttack(icon: "fa-solid fa-sword", color: "red") {
+        // Custom attack logic
+    }
+}
+
+item Spell {
+    string name  
+    action CastSpell(icon: "fa-solid fa-magic", color: "blue") {
+        // Custom spell casting logic
+    }
+}
+
+actor Character {
+    pinned FavoriteItems
+}
+```
+
+When a weapon is pinned, it shows the QuickAttack button. When a spell is pinned, it shows the CastSpell button. This creates a dynamic, context-aware action bar for your most important items.
