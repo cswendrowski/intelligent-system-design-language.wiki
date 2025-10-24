@@ -97,11 +97,12 @@ These fields map to standard Foundry schema fields, and with enough effort you c
 
 To speed up building and enable certain Foundry features such as Resource bars, these fields wrap common TTRPG concepts and pairs them with ISDL built-in and native Foundry functionality.
 
-| **Field**     	| **Datatype** 	| **Summary**              	| 
+| **Field**     	| **Datatype** 	| **Summary**              	|
 |---------------	|--------------	|----------------------------------------------------------------	|
-| [resource](#resource)      	| Complex      	| A special number that wires up resource bars for Tokens and supports "Temporary" values that get removed first. Works with damage application. Use for Health, Mana, Armor, etc. 	| 
-| [attribute](#attribute)     	| Complex      	| A special number that calculates a mod value. Use for attribute scores.            	| 
+| [resource](#resource)      	| Complex      	| A special number that wires up resource bars for Tokens and supports "Temporary" values that get removed first. Works with damage application. Use for Health, Mana, Armor, etc. 	|
+| [attribute](#attribute)     	| Complex      	| A special number that calculates a mod value. Use for attribute scores.            	|
 | [tracker](#tracker) | Complex | A slimmer version of Resources that support Temporary values and a variety of visual styles. Use for Mana, Shields, Gauges, etc.
+| [money](#money) | Complex | Stores currency with support for both single currency and multi-denomination systems. Includes automatic formatting, currency conversion, and calculator support. Use for Gold/Silver/Bronze, Credits, etc.
 | [measuredTemplate](#measured-template) | Complex | Stores Foundry VTT measured template data for spells and abilities that create areas of effect. |
 | [die](#die-field)          	| String         	| Stores a single die value (d4, d6, d8, etc.) with die step operations. Use for damage dice, skill dice, etc.                                                                                                            	 |
 | [dice](#dice-field)          	| String         	| Stores a number of dice and a size such as "2d6". Use for attack rolls, damage formulas, etc.                                                                                                            	                |
@@ -418,6 +419,124 @@ tracker Mana(max: {
 - `segments` - Number of segments when using segments/circles style
 - `initial` - Starting value on creation
 - `color` - Custom color for the tracker
+
+### Money
+`money <ID>` - A specialized currency field that supports both single currency systems and complex multi-denomination economies with automatic conversion and formatting.
+
+**Single Currency Example:**
+```js
+money Credits(icon: "fa-solid fa-coins", format: compact, precision: 1)
+```
+
+Single currency fields work like enhanced number fields with built-in calculator support and automatic formatting for large values. Perfect for simple credit systems, gold-only economies, or any single-unit currency.
+
+<img width="391" height="67" alt="image" src="https://github.com/user-attachments/assets/8e0c2f3a-5d45-4b3e-9f12-a8b5c1d2d3e4" />
+
+**Multi-Denomination Example:**
+```js
+money Wealth(icon: "fa-solid fa-sack-dollar", display: breakdown) {
+    Gold   (value: 10000, icon: "fa-solid fa-coins", color: #FFD700)
+    Silver (value: 100,   icon: "fa-solid fa-coins", color: #C0C0C0)
+    Bronze (value: 1,     icon: "fa-solid fa-coins", color: #CD7F32)
+}
+```
+
+Multi-denomination fields create collapsible currency managers with automatic conversion between denominations. Perfect for traditional RPG economies with gold/silver/copper, or any system with multiple currency types.
+
+<img width="395" height="142" alt="image" src="https://github.com/user-attachments/assets/d2e8f1a3-6c45-4f3e-8f9d-1c4d5e6a7b8c" />
+
+**Currency Conversion:**
+
+Each denomination includes a conversion button that opens an interactive dialog. The system automatically calculates exchange rates based on the `value` parameter of each denomination:
+
+1. Click the conversion icon next to any denomination
+2. Select the target denomination from the dropdown
+3. Enter the amount to convert
+4. See a live preview showing before/after amounts
+5. Confirm to execute the conversion
+
+<img width="500" height="400" alt="image" src="https://github.com/user-attachments/assets/e3f4a5b6-7c8d-4f9e-8a1d-2c3d4e5f6g7h" />
+
+**Display Modes:**
+
+Multi-denomination fields support three display modes via the `display` parameter:
+
+- `breakdown` (default) - Shows all denominations with non-zero values: "5g 12s 8b"
+- `primary` - Shows only the primary (first) denomination: "5g"
+- `consolidated` - Converts total value to primary denomination: "5.12g"
+
+**Data Structure:**
+
+- Single currency: Stored as a number at `system.credits`
+- Multi-denomination: Stored as an object with lowercase denomination names:
+  - `system.wealth.gold`
+  - `system.wealth.silver`
+  - `system.wealth.bronze`
+
+**Scripting Support:**
+
+Access and modify money fields in actions and expressions:
+
+```js
+action AddReward {
+    // Single currency
+    self.Credits += 500
+
+    // Multi-denomination
+    self.Wealth.Gold += 10
+    self.Wealth.Silver += 25
+
+    chat RewardGranted {
+        flavor "Reward received!"
+    }
+}
+
+action PurchaseItem {
+    if (self.Credits >= 1000) {
+        self.Credits -= 1000
+        chat "Item purchased!"
+    }
+}
+```
+
+**Calculator Support:**
+
+Both single currency and each denomination input include calculator functionality in edit mode. Click the calculator icon to open an interactive calculator that can perform arithmetic operations on the current value.
+
+**Parameters:**
+
+Single Currency Parameters:
+- `format` - Number formatting style: `auto` (k/M/B for large numbers), `compact` (always use k/M/B), or `full` (show complete number)
+- `precision` - Decimal places to show in formatted numbers (default: 1)
+- `initial` - Starting value on creation
+
+Multi-Denomination Parameters:
+- `display` - Display mode: `breakdown`, `primary`, or `consolidated`
+- Each denomination supports:
+  - `value` - Base value for conversion calculations (required)
+  - `icon` - Font Awesome icon for the denomination
+  - `color` - Color code for the denomination icon
+
+**Common Use Cases:**
+
+```js
+// Simple credit system
+money Credits(icon: "fa-solid fa-credit-card", format: auto)
+
+// Fantasy RPG currency
+money Currency(display: breakdown) {
+    Platinum (value: 1000, icon: "fa-solid fa-gem", color: #E5E4E2)
+    Gold     (value: 100,  icon: "fa-solid fa-coins", color: #FFD700)
+    Silver   (value: 10,   icon: "fa-solid fa-coins", color: #C0C0C0)
+    Copper   (value: 1,    icon: "fa-solid fa-coins", color: #B87333)
+}
+
+// Sci-fi faction reputation
+money Reputation(format: compact) {
+    Federation (value: 1000, icon: "fa-solid fa-star", color: #4169E1)
+    Alliance   (value: 100,  icon: "fa-solid fa-flag", color: #DC143C)
+}
+```
 
 ### Measured Template
 `measuredTemplate <ID>` - Creates a field for storing Foundry VTT measured template data. Used for spells and abilities that create areas of effect.
