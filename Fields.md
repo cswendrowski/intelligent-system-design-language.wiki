@@ -120,9 +120,10 @@ It's common to want an Document to own or link to other Documents - usually Item
 | [Self Field](#self-property-reference) | String         	                 | Allows a user to pick a field on the current document. Use for dynamic stat selection, configurable damage types, etc.                                                                                                      	| 
 | [Document Choice](#document-choice) 	| UUID         	                   | Links to a single Document via a searchable dropdown. Use for "chosen spell", "equipped helmet", etc.                                                                                                      	| 
 | [Document Choices](#document-choices) 	| Array of UUID         	          | Links to multiple Documents via a searchable dropdown. Use for "chosen features", "equipped armor", etc.                                                                                                      	|
-| [Paperdoll](#paper-doll) 	| Object of UUID         	         | Links to multiple Documents via a set of boxes over an image. Use for "equipped armor" and "equipped weapons", etc.                                                                                                      	| 
+| [Paperdoll](#paper-doll) 	| Object of UUID         	         | Links to multiple Documents via a set of boxes over an image. Use for "equipped armor" and "equipped weapons", etc.                                                                                                      	|
 | [Table Field](#table-field) | Embedded array of Item         	 | Creates a customizable data table for displaying structured information. More flexible than document arrays.                                                                                                      	|
-| [Macro Field](#macro-field) | Complex         	                | Stores a Foundry macro that can be executed. Useful for complex actions or frequently used rolls.               
+| [Inventory Field](#inventory-field) | Embedded array of Item         	 | Creates a visual grid-based inventory with drag-and-drop support. Perfect for backpacks, equipment storage, and item management.                                                                                                      	|
+| [Macro Field](#macro-field) | Complex         	                | Stores a Foundry macro that can be executed. Useful for complex actions or frequently used rolls.
 | [Pinned Field](#pinned-field) | Complex         	                | Creates an interactive table displaying pinned items with all available actions for each item type. Perfect for quick access to favorite or frequently used items.
 
 ## Simple Fields
@@ -792,6 +793,113 @@ macro QuickHeal(label: "Quick Heal Spell")
 <img width="629" height="195" alt="image" src="https://github.com/user-attachments/assets/a7639560-3547-4c84-91df-1893a6f4bc03" />
 
 Use with `self.MacroName.execute()` in actions to run the stored macro.
+
+### Inventory Field
+`inventory<DocumentType> <ID>` - Creates a visual grid-based inventory system with drag-and-drop support, perfect for managing equipment, items, and resources in a compact, game-like interface.
+
+**Basic Usage:**
+```js
+actor Character {
+    inventory<Item> Backpack
+}
+```
+
+**Advanced Configuration:**
+```js
+actor Character {
+    inventory<Equipment> MainInventory(
+        rows: 4,
+        columns: 6,
+        slots: 30,
+        slotSize: 50px,
+        quantity: Quantity,
+        money: Gold,
+        sum: [Weight, Value],
+        sumMax: self.CarryCapacity,
+        sort: Weight asc,
+        where: {item.system.equipped == false},
+        emptySlots: show,
+        summary: full
+    )
+}
+```
+
+<img width="800" alt="Inventory Grid Example" src="https://github.com/user-attachments/assets/placeholder-inventory-image.png" />
+
+**Grid Configuration:**
+The inventory displays items in a customizable grid layout:
+- **Grid Size** - Defined by `rows × columns` (default: 3 rows × 5 columns = 15 slots)
+- **Maximum Capacity** - The `slots` parameter caps total items regardless of grid size
+- **Dynamic Sizing** - `slotSize` controls the pixel dimensions of each slot (default: 60px)
+
+**Key Features:**
+- **Drag & Drop** - Drag items into inventory from compendiums, other actors, or reorder within the grid
+- **Visual Display** - Shows item images in a grid with quantity badges for stackable items
+- **Hover Tooltips** - Displays item name, description, and relevant statistics on hover
+- **Click to Open** - Click any item to open its sheet for editing
+- **Delete on Hover** - X button appears when hovering over items (in edit mode)
+- **Empty Slot Management** - Show, hide, or collapse empty slots based on preference
+- **Aggregation Display** - Shows totals for item properties (weight, value, etc.) with progress bars
+
+**Parameters:**
+- `rows` - Number of grid rows (default: 3)
+- `columns` - Number of grid columns (default: 5)
+- `slots` - Maximum number of items allowed, caps the grid size (default: 20)
+- `slotSize` - Slot dimensions in pixels (default: 60px)
+- `quantity` - Reference to item's quantity field for displaying stack counts
+- `money` - Link to a money field to display currency at the bottom of inventory
+- `sum` - Array of item properties to aggregate (e.g., `[Weight, Value]`)
+- `sumMax` - Maximum capacity for aggregated properties (number or expression like `self.CarryCapacity`)
+- `sort` - Property to sort items by, with `asc` or `desc` order
+- `where` - Filter expression to show/hide items based on conditions
+- `global` - Include items from compendiums (default: false)
+- `emptySlots` - Display mode for empty slots: `show`, `hide`, or `collapse` (default: show)
+- `summary` - Tooltip detail level: `full`, `compact`, or `minimal` (default: full)
+- `icon` - Icon for the inventory header
+- `label` - Custom label for the inventory
+- `color` - Color theme for the inventory
+
+**Common Use Cases:**
+
+**Equipment Bag:**
+```js
+inventory<Equipment> Backpack(
+    rows: 3,
+    columns: 5,
+    slots: 15,
+    quantity: Quantity,
+    sum: Weight,
+    sumMax: self.CarryCapacity
+)
+```
+
+**Hot Bar:**
+```js
+inventory<Consumable> QuickBar(
+    rows: 1,
+    columns: 10,
+    slotSize: 50px,
+    emptySlots: show
+)
+```
+
+**Filtered Storage:**
+```js
+inventory<Item> EquippedGear(
+    where: {item.system.equipped == true},
+    rows: 2,
+    columns: 4
+)
+```
+
+**Integration with Actions:**
+Items in inventory maintain their custom actions. Click an item to open its sheet and access all available actions.
+
+**Notes:**
+- Inventory grids automatically cap at the `slots` maximum, even if `rows × columns` is larger
+- The first empty slot shows a "+" icon for quickly creating new items
+- Items can be dragged from inventory to other character sheets, compendiums, or the world
+- Duplicate prevention: dropping an item back into its own inventory won't create a duplicate
 
 ### Pinned Field
 `pinned <ID>` - Creates an interactive data table that displays all items marked as "pinned" on the actor. Each item type shows its appropriate custom actions alongside standard Edit, Send to Chat, and Delete operations.
