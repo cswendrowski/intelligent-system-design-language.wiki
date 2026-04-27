@@ -46,6 +46,8 @@ fleeting dynamic = array[variable] // Use variable as index
 | `++` | Increment | `x++` | `x = x + 1` |
 | `--` | Decrement | `x--` | `x = x - 1` |
 
+The wiki examples prefer `x += 1` and `x -= 1` over `x++` and `x--` because they read more clearly. Both forms produce identical generated output.
+
 ### Mathematical Functions
 | Function | Description | Example |
 |----------|-------------|---------|
@@ -59,16 +61,18 @@ fleeting dynamic = array[variable] // Use variable as index
 
 ## Comparison Operators
 
-| Operator | Description | Example |
-|----------|-------------|---------|
-| `<` | Less than | `x < 5` |
-| `>` | Greater than | `x > 10` |
-| `<=` | Less than or equal | `x <= 5` |
-| `>=` | Greater than or equal | `x >= 10` |
-| `==` | Equal to | `x == 5` |
-| `!=` | Not equal to | `x != 5` |
-| `equals` | Alternative equality | `x equals "text"` |
-| `!equals` | Alternative inequality | `x !equals "text"` |
+ISDL provides word-style operators (preferred — they read like English) and symbolic alternatives (familiar to programmers). Both work; the wiki examples use the word forms.
+
+| Operator   | Description                       | Example                |
+|------------|-----------------------------------|------------------------|
+| `equals`   | Equal to (preferred)              | `x equals "text"`      |
+| `!equals`  | Not equal to (preferred)          | `x !equals "text"`     |
+| `==`       | Equal to (alternative)            | `x == 5`               |
+| `!=`       | Not equal to (alternative)        | `x != 5`               |
+| `<`        | Less than                         | `x < 5`                |
+| `>`        | Greater than                      | `x > 10`               |
+| `<=`       | Less than or equal                | `x <= 5`               |
+| `>=`       | Greater than or equal             | `x >= 10`              |
 
 ## Logical Operators
 
@@ -212,32 +216,46 @@ diceRoll.dice                 // Individual die results
 ### Chat Card Syntax
 ```js
 chat <name> {
-    <content>
-    <content>
-    tag <content>
-    flavor <content>
+    <line>
+    <line>
+    ...
 }
 ```
+
+A chat block is zero or more lines. Lines render in source order; ISDL does not enforce ordering between `flavor`, `tag`, body, and roll lines (the conventional layout is `flavor` at the top, body and roll variables in the middle, `tag` at the bottom).
+
+### Valid Line Forms
+| Line form              | Renders as                                                                                                       | Example                          |
+|------------------------|------------------------------------------------------------------------------------------------------------------|----------------------------------|
+| Plain expression       | A line of body text. Strings render literally; expressions evaluate and convert to text.                         | `"Hit for " + damage + "!"`      |
+| Roll variable          | The full roll inline with an expandable formula breakdown. (Only place where the roll *object* renders, not its total.) | `attackRoll`                     |
+| `flavor <expression>`  | Flavor text at the top of the card.                                                                              | `flavor "You strike!"`           |
+| `tag <expression>`     | A small chip at the bottom of the card.                                                                          | `tag self.DamageType`            |
+| `wide <expression>`    | Renders the line full-width.                                                                                     | `wide self.LongDescription`      |
+
+`flavor`, `tag`, and `wide` accept any expression — not just string literals. `flavor "You hit " + target.Name + "!"` is valid.
 
 ### Chat Card Content Types
 ```js
 chat Example {
     "Literal text"             // Plain text
-    variableName              // Variable value  
-    self.PropertyName         // Property value
-    tag self.Property         // Tagged property (small box)
-    flavor "Description"      // Flavor text
+    variableName               // Variable value
+    self.PropertyName          // Property value
+    tag self.Property          // Tagged property (small chip)
+    flavor "Description"       // Flavor text at the top
+    wide self.LongDescription  // Full-width line
 }
 ```
 
 ### Advanced Chat Card
 ```js
 chat AttackResult {
-    success ? "Hit!" : "Miss!"          // Conditional content
+    flavor success ? "Hit!" : "Miss!"   // Conditional flavor text
     "Damage: " + damage                 // String concatenation
-    tag self.WeaponType                // Tagged weapon
-    tag target.Name                    // Tagged target
-    self.AttackDescription             // Property content
+    attackRoll                          // Roll object: renders with breakdown
+    damage                              // Roll object: renders with breakdown
+    tag self.WeaponType                 // Tagged weapon
+    tag target.Name                     // Tagged target
 }
 ```
 
