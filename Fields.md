@@ -778,6 +778,33 @@ Equipment Armor
 ```
 <img width="184" height="327" alt="image" src="https://github.com/user-attachments/assets/9b8578c8-d06f-4870-93ea-1b01debf6263" />
 
+## Reference Fields — picking a field at play time
+
+`self<type>` and `parent<type>` create *picker* fields. The user chooses which underlying field this reference points at, and your action code then reads through the picker without caring which field was chosen. This is how you build "pick a stat to roll" mechanics, configurable spell costs, and other patterns where the relevant field varies per item or per character.
+
+### What does `self.MyRef` substitute in an expression?
+
+A reference field resolves *exactly the same way* the chosen field would resolve if you had written it directly. Same rules, same rounding, same auto-`.total` behaviour.
+
+| Reference type           | What `self.MyRef` substitutes                                     | Equivalent direct access |
+|--------------------------|-------------------------------------------------------------------|--------------------------|
+| `self<attribute>`        | The chosen attribute's `mod` (its play value)                     | `self.Strength`          |
+| `self<resource>`         | The chosen resource's current `value`                             | `self.HP`                |
+| `self<tracker>`          | The chosen tracker's current `value`                              | `self.Mana`              |
+| `self<number>`           | The chosen number's current value                                 | `self.AttackBonus`       |
+| `self<die>`              | The chosen die size as a die expression (`d6`, `d8`, ...)         | `self.DamageDie`         |
+| `self<dice>`             | The chosen dice expression (`2d6`, `3d8`, ...)                    | `self.AttackDice`        |
+| `self<boolean>`          | The chosen boolean's current value                                | `self.IsTrained`         |
+| `self<string>`           | The chosen string's current value                                 | `self.Background`        |
+| `self<date>` / `<time>` / `<datetime>` | The chosen field's stored timestamp                 | `self.LastUsed`          |
+| `self<choice>`           | The chosen choice field's selected value                          | `self.Class`             |
+| `self<html>`             | The chosen HTML field's body                                      | `self.Description`       |
+| `self<paperdoll>`        | The chosen paperdoll field's data                                 | `self.Equipment`         |
+
+`parent<type>` works identically, except the picker chooses from fields on the *owning* actor (so it's only useful inside Items).
+
+To reach the underlying *field object* (e.g., the chosen attribute's `max`, or a resource's `temp`), drill in further: `self.MyRef.max`, `self.MyRef.temp`. The first hop resolves to the field; subsequent hops are normal property access.
+
 ### Parent Property Reference
 `parent<type> <ID>` - Allows referencing a field from the parent document (Actor). Useful in Items that need to reference the character's attributes, resources, or any other typed field.
 
