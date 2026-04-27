@@ -9,6 +9,25 @@ Available Types: `actor`, `item`
 
 **Syntax:** `item <ID> { <CHILDREN> }`
 
+## Document Parameters
+
+Both `actor` and `item` declarations accept optional parameters in `(...)` after the document ID:
+
+```js
+actor Hero(icon: "fa-solid fa-shield", background: bricks, default: true) { ... }
+
+item Spell(svg: "icons/svg/magic.svg", description: "A magical effect", creatable: true) { ... }
+```
+
+| Parameter | Value type | Purpose |
+|-----------|-----------|---------|
+| `icon:` | string (Font Awesome class) | Icon shown next to the document type in Foundry UI. |
+| `svg:` | string (path) | SVG image used as the document type icon. Use this *or* `icon:`. |
+| `background:` | named background | Visual background applied to the sheet. See the Page section below for the list of named backgrounds. |
+| `description:` | string | Short description shown when creating new instances of this document type. |
+| `creatable:` | boolean | If `false`, users cannot create new instances of this type from the UI (e.g., for abstract base types or NPC-only documents that must be cloned from a template). Default: `true`. |
+| `default:` | boolean | If `true`, this document type is the default selected when creating a new actor or item. Only one type per kind (actor / item) should be marked `default`. |
+
 ## Naming Conventions
 
 ISDL is forgiving about identifiers, but the wiki uses a single convention everywhere. Following it makes your system easier to maintain and copy snippets from the wiki cleanly:
@@ -47,7 +66,9 @@ actor Superhero {
             number Experience
             number Level(min: 1, max: 10)
             
-            action LevelUp(disabled: self.Experience < 10) {
+            action LevelUp(visibility: {
+                if (self.Experience < 10) return Visibility.locked
+            }) {
                 self.Experience -= 10
                 self.Level += 1
             }
@@ -112,7 +133,9 @@ section Level {
     number Experience
     number Level
 
-    action LevelUp(disabled: self.Experience < 10) {
+    action LevelUp(visibility: {
+        if (self.Experience < 10) return Visibility.locked
+    }) {
         self.Experience -= 10
         self.Level += 1
     }
@@ -146,7 +169,9 @@ actor Hero {
         number Experience
         number Level
 
-        action LevelUp(when: self.Experience >= 10) {
+        action LevelUp(visibility: {
+            if (self.Experience < 10) return Visibility.locked
+        }) {
             self.Experience -= 10
             self.Level += 1
         }

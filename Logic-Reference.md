@@ -46,7 +46,7 @@ fleeting dynamic = array[variable] // Use variable as index
 | `++` | Increment | `x++` | `x = x + 1` |
 | `--` | Decrement | `x--` | `x = x - 1` |
 
-The wiki examples prefer `x += 1` and `x -= 1` over `x++` and `x--` because they read more clearly. Both forms produce identical generated output.
+The wiki examples prefer `x += 1` and `x -= 1` over `x++` and `x--` because they read more clearly for newer devs. Both forms produce identical generated output.
 
 ### Mathematical Functions
 | Function | Description | Example |
@@ -211,6 +211,28 @@ diceRoll.total                // Total result
 diceRoll.dice                 // Individual die results
 ```
 
+### Damage Rolls
+`damage(roll: <expression>, type: <damage type>)` produces a typed damage roll. The result is a roll-like object that carries both the rolled total and the damage type metadata (color, icon, custom flags from `choice<damageType>`). Use this when you want a single value that knows what kind of damage it represents — useful for chat-card display, resistance lookups, and Active Effect bonuses keyed to damage types.
+
+```js
+fleeting hit = damage(roll: 2d8 + self.STR, type: self.SpellDamage)
+
+if (target.hasResistance(hit.type)) {
+    hit = hit / 2
+}
+
+chat AttackResult {
+    "Deals " + hit + " " + hit.type + " damage!"
+    tag hit.icon       // metadata from the choice<damageType> entry
+}
+```
+
+**Parameters:**
+- `roll:` - The dice expression for the damage amount (same syntax as `roll(...)`).
+- `type:` - The damage type. Typically a `choice<damageType>` field reference (e.g. `self.SpellDamage`), but a literal string (`"Fire"`) is also accepted.
+
+**Properties on the returned object** include the standard roll properties (`.total`, `.dice`) plus all metadata attached to the chosen damage-type choice (`.color`, `.icon`, plus any custom keys you defined on the `choice<damageType>`).
+
 ## Chat Cards
 
 ### Chat Card Syntax
@@ -220,9 +242,29 @@ chat <name> {
     <line>
     ...
 }
+
+// Or with a custom template:
+chat <name>(template: "path/to/template.hbs") {
+    <line>
+    ...
+}
 ```
 
 A chat block is zero or more lines. Lines render in source order; ISDL does not enforce ordering between `flavor`, `tag`, body, and roll lines (the conventional layout is `flavor` at the top, body and roll variables in the middle, `tag` at the bottom).
+
+### Custom Card Templates
+
+The optional `template:` parameter overrides the default chat-card HTML with a Handlebars template path of your choosing. Use this when you need card layouts that the line-based grammar can't express (multi-column tables, custom buttons, etc.). The path is resolved relative to your system's root.
+
+```js
+chat AttackResult(template: "templates/chat/attack-card.hbs") {
+    flavor "You strike!"
+    attackRoll
+    damage
+}
+```
+
+When you provide a custom template, the chat-block lines are still evaluated and made available to the template under the same names you'd use in any chat block — but how they render is up to your Handlebars file.
 
 ### Valid Line Forms
 | Line form              | Renders as                                                                                                       | Example                          |

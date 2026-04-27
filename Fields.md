@@ -47,6 +47,26 @@ action Refill(icon: "fa-duotone fa-solid fa-sparkles", visibility: {
 }
 ```
 
+### Visibility Shorthand Prefixes
+
+Any field or action can be tagged with a static visibility by writing the visibility name *before* the field's keyword. The same nine names that appear as `Visibility.X` values can be used as prefixes:
+
+```js
+gmOnly string SecretNote          // Hidden from players
+secret resource Treasure           // GMs/Owners can edit, viewers can't see
+hidden number InternalCounter      // Not rendered on the sheet at all
+unlocked tracker Mana              // Always editable, even outside Edit Mode
+locked number CalculatedScore      // Read-only for everyone
+edit string DesignerNote           // Only visible in Edit Mode
+play action Strike                 // Only available in Play Mode
+gmEdit string GMNote               // Owner reads, GM edits
+readonly number Tally              // Read-only display
+```
+
+The full list is `unlocked`, `default`, `secret`, `edit`, `play`, `gmEdit`, `gmOnly`, `readonly`, `locked`, `hidden`. See the table below for what each one allows.
+
+For *conditional* visibility (e.g., hide an action when out of charges), use the `visibility:` parameter with a method block instead — see "Combining a shorthand prefix with conditional logic" further down.
+
 ### Visibility Tags
 
 Here's a handy chart about visibility & permissions.
@@ -64,12 +84,23 @@ Here's a handy chart about visibility & permissions.
 | hidden                   	| ❌Can't see                       	   | ❌Can't see                       	   | ❌Can't see              	   | ✅Can edit                  	|
 
 
-### Parameters
+### Combining a shorthand prefix with conditional logic
 
-The shorthands are always true, but sometimes you want to conditionally make them true, such as hiding certain fields unless criteria are met:
+Visibility shorthand prefixes (`gmOnly`, `secret`, `hidden`, etc.) are *static* — once written, they always apply. To make visibility *conditional* on a field's state, use the `visibility:` parameter with a method block instead. The block returns a `Visibility.X` value:
 
 ```js
-action Heal(hidden: !self.HasHealing) { . . . }
+// Hide the action when there's no healing available
+action Heal(visibility: {
+    if (!self.HasHealing) return Visibility.hidden
+    // Falling through with no return uses Visibility.default
+}) { . . . }
+
+// Lock (disable) the action when at full Mana
+action Refill(visibility: {
+    if (self.Mana equals self.Mana.max) return Visibility.locked
+}) {
+    self.Mana = self.Mana.max
+}
 ```
 
 Standardized fields also allow the current `value` of the field to be calculated, making it implicitly `locked`
@@ -227,6 +258,34 @@ action CastSpell {
 - `icon` - Default icon for the field
 - `color` - Default color for the field
 - Arbitrary additional parameters can be attached as metadata
+
+### Choices String (multi-select)
+`choices<string> <ID>` - The plural form of `choice<string>`. Renders as a multi-select where the user can pick *several* values from the choices list, up to a configurable maximum. Useful for tag systems, "pick 2 of these traits", proficiency lists, etc.
+
+Example:
+```js
+choices<string> Proficiencies(
+    choices: ["Athletics", "Stealth", "Perception", "Persuasion", "Arcana"],
+    max: 3
+)
+
+choices<string> WeaponTags(
+    choices: [
+        { value: "Heavy", icon: "fa-solid fa-weight-hanging" },
+        { value: "Reach", icon: "fa-solid fa-arrows-left-right" },
+        { value: "Loud", icon: "fa-solid fa-volume-high" }
+    ],
+    max: 5,
+    initial: 0
+)
+```
+
+The selected values are stored as an array — iterate or check membership in your action logic as you would any list.
+
+**Parameters:**
+- `choices` - Array of allowed values, in the same shape as `choice<string>` (plain strings or objects with metadata).
+- `max` - Maximum number of selections allowed.
+- `initial` - Number of empty slots to show initially. Default: 0.
 
 ### Choice DamageType (WIP)
 `choice<damageType> <ID>` - A specialized damage type field that automatically generates Active Effects fields for bonuses and resistances, and integrates seamlessly with the `damage()` function for typed damage rolls.
@@ -394,6 +453,14 @@ health resource Health(max: {
 })
 ```
 
+The companion tag `wounds` marks a resource as the *inverse* of `health` — a damage-pool that fills up rather than drains down. Use `wounds` for systems where characters accumulate harm (Year Zero, Forged in the Dark "Stress", etc.) instead of losing hit points. The bar is rendered with a blue/teal gradient where empty is "fine" and full is "in trouble":
+
+```js
+wounds resource Stress(max: 9)
+```
+
+Only one resource per actor may be tagged `health` or `wounds`.
+
 ### Attribute
 `attribute <ID>(min: <NUMBER or METHOD>, max: <NUMBER or METHOD>, mod: <METHOD>)` - An input number is used to derive a more useful `mod` number that becomes the default value referenced. It can reference its own base input number.
 
@@ -417,6 +484,28 @@ attribute Strength(min: 1, max: 30, mod: {
 
 When you reference an attribute in a roll or expression — e.g. `roll(2d6 + self.Bold)` — ISDL substitutes the `mod` value, not the raw `value`. This is true whether `mod:` is custom or defaulted.
 
+**Additional parameters:**
+
+- `style:` — Visual presentation. One of `plain` (the value displayed inline) or `box` (the value displayed in a boxed cell). Default: `box`.
+- `roll:` — Bakes a default roll formula into the attribute. When set, a roll button is rendered alongside the attribute on the sheet that executes this formula. Saves you from defining a separate `action` for the common "roll this stat" case.
+
+```js
+attribute Brain(min: 1, max: 10, roll: roll(d20 + self.Brain))
+attribute Cunning(min: -1, max: 3, style: plain)
+```
+
+The `roll:` value can be a single `roll(...)` expression, or a full method block if you need branching:
+
+```js
+attribute Wits(min: -1, max: 3, roll: {
+    fleeting result = roll(2d6 + self.Wits)
+    chat witsRoll {
+        flavor "Wits check"
+        result
+    }
+})
+```
+
 ### Tracker
 `tracker <ID>(max: <NUMBER or METHOD>)` - A slimmed-down version of `resource` that supports temporary values and multiple visual styles. Perfect for secondary resources like mana, shields, or special abilities.
 
@@ -425,14 +514,14 @@ Example:
 number MagicSkill  
 tracker Mana(max: {
     return self.MagicSkill * 2
-}, style: segments, segments: 10)
+}, style: segmented, segments: 10)
 ```
 
 **Supported styles:**
 - `bar` (default) - Shows as a progress bar like resources
 <img width="395" height="63" alt="image" src="https://github.com/user-attachments/assets/ffe4b9b4-070a-4a08-aaa1-fa60e9137d5f" />
 
-- `segments` - Shows as individual segments/boxes
+- `segmented` - Shows as individual segments/boxes
 <img width="408" height="68" alt="image" src="https://github.com/user-attachments/assets/683f8ee1-ce0b-44c9-bd36-977c4c20ab6b" />
 
 - `icons` - Shows as filled / empty font awesome icons
@@ -453,7 +542,7 @@ tracker Mana(max: {
 **Parameters:**
 - `max` - Maximum value
 - `style` - Visual style
-- `segments` - Number of segments when using segments/circles style
+- `segments` - Number of segments to render. Most useful with `style: segmented` or `style: clock`; ignored by other styles.
 - `initial` - Starting value on creation
 - `color` - Custom color for the tracker
 
@@ -655,13 +744,17 @@ item Equipment {
 
 ![image](https://github.com/user-attachments/assets/2e9a71c4-2a2c-45e6-b9e9-621e30423ff3)
 
-The list of Items can be filtered on properties using the `where` parameter
+The list of Items can be filtered on properties using the `where` parameter. Inside a `where:` filter, the special name `item` refers to *each item being tested* — it's the iteration alias. So `item.Type` reads the `Type` field on the current item under consideration. `self` inside `where:` still refers to the actor that owns the list, so you can write filters that depend on actor state too:
 
-Examples:
 ```js
 Equipment[] Armors(where: item.Type equals "Armor")
 Equipment[] Weapons(where: item.Type equals "Weapon")
+
+// Combine item and self in a filter
+Spell[] CastableSpells(where: item.Level <= self.SpellSlots)
 ```
+
+The same `item.X` alias is used in `where:` clauses on `inventory`, `table`, `choice<DocType>`, and `choices<DocType>` — anywhere a list is being filtered.
 
 ### Single Item
 `<ITEM NAME> <ID>` - Allows linking to an Item, be it on the same Actor or on another sheet / in the World / in a Compendium. This UX allows dragging an Item to the box to link it.
@@ -673,15 +766,20 @@ Equipment Armor
 <img width="184" height="327" alt="image" src="https://github.com/user-attachments/assets/9b8578c8-d06f-4870-93ea-1b01debf6263" />
 
 ### Parent Property Reference
-`parent<type> <ID>` - Allows referencing a field from the parent document (Actor). Useful in Items that need to reference the character's attributes.
+`parent<type> <ID>` - Allows referencing a field from the parent document (Actor). Useful in Items that need to reference the character's attributes, resources, or any other typed field.
+
+**Supported Types:**
+- `attribute`, `resource`, `tracker`, `number`, `boolean`, `string`, `date`, `time`, `datetime`, `die`, `dice`, `choice`, `paperdoll`, `html`
 
 Example:
 ```js
 // In an Item document
 parent<attribute> AttackAttribute(choices: ["Strength", "Dexterity", "Intelligence"])
+parent<resource> Consumes              // e.g. for a spell that drains Mana, Stamina, etc.
+parent<die> DamageDie                  // pick one of the parent's die fields
 ```
 
-This creates a dropdown of the parent Actor's attributes that can be selected and referenced in calculations.
+This creates a dropdown of the parent Actor's matching fields that can be selected and referenced in calculations. When the item's logic reads `self.AttackAttribute`, it resolves to the chosen field's value on the owning actor.
 
 <img width="340" height="427" alt="image" src="https://github.com/user-attachments/assets/1ae9aab7-8c0f-4233-88ef-9c3a80607728" />
 
@@ -794,7 +892,7 @@ paperdoll PaperdollField {
 
 **Parameters:**
 - `image` - Path to the background character image
-- `size` - Size of the paperdoll (small, medium, large)
+- `size` - Size of the paperdoll, given as a pixel literal (e.g. `size: 300px`). Controls both the width and height of the rendered area.
 
 ### Table Field
 `table<DOCUMENT_TYPE> <ID>` - Creates a customizable data table for displaying structured information. Uses Vuetify DataTables with advanced features like sorting, filtering, and column management.
@@ -994,3 +1092,18 @@ actor Character {
 ```
 
 When a weapon is pinned, it shows the QuickAttack button. When a spell is pinned, it shows the CastSpell button. This creates a dynamic, context-aware action bar for your most important items.
+
+## Deprecated Fields
+
+### Pips
+`pips <ID>` is **deprecated**. Use `tracker(style: segmented)` for a segmented "pip"-style display instead — it covers the same use case with the styling and parameter consistency of the rest of the tracker family.
+
+```js
+// Old (deprecated)
+pips Charges(max: 3, style: squares)
+
+// Modern equivalent
+tracker Charges(max: 3, style: segmented, segments: 3)
+```
+
+If you have an existing system using `pips`, it will continue to parse, but new systems should use `tracker`.

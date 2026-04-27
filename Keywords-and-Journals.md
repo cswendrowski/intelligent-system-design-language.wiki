@@ -44,20 +44,19 @@ Status effects represent conditions that can be applied to characters:
 
 ```isdl
 actor Hero {
-    status Burning img: "icons/svg/fire.svg"
-    status Dead when: self.HP <= 0 img: "icons/svg/skull.svg"
-    status Blessed when: self.Faith > 5 img: "icons/svg/holy-symbol.svg"
-    status Shielded when: self.ShieldPoints > 0 img: "icons/svg/shield.svg"
+    status Burning(svg: "icons/svg/fire.svg")
+    status Blessed(svg: "icons/svg/holy-symbol.svg", when: self.Faith > 5)
+    status Shielded(svg: "icons/svg/shield.svg", when: self.ShieldPoints > 0)
+    death status Dead(svg: "icons/svg/skull.svg", when: self.HP <= 0)
 }
 ```
 
-**Parameters:**
-- `when:` - Conditional expression for automatic application
-- `img:` - Path to status effect icon
-- `label:` - Alternative display name
+**Parameters (inside the `(...)`):**
+- `svg:` - Path to the status effect icon (SVG)
+- `when:` - Conditional expression that auto-applies the status when true
 
 **Special Status Types:**
-- `status Name death` - Marks as a death effect (applied when character reaches 0 health)
+- `death status Name(...)` - The `death` keyword goes *before* `status` and marks this as the death effect (applied when the character reaches 0 health). Only one death status per actor.
 
 ## Automatic Journal Generation
 
@@ -128,7 +127,7 @@ Status effect conditions are automatically translated to human-readable text:
 
 **ISDL Code:**
 ```isdl
-status Dead when: self.HP <= 0
+death status Dead(when: self.HP <= 0)
 ```
 
 **Generated Journal Text:**

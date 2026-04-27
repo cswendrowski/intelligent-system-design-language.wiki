@@ -286,7 +286,7 @@ actor Hero {
     health resource HP
 
     // Barbarian-only: rage tracker shown only when Class is Barbarian
-    tracker Rage(max: 6, style: segments, visibility: {
+    tracker Rage(max: 6, style: segmented, visibility: {
         if (self.Class equals "Barbarian") return Visibility.default
         return Visibility.hidden
     })

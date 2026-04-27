@@ -26,22 +26,23 @@ DamageType damageTypeChoice choices: [
 ### Basic Status
 ```isdl
 actor Character {
-    status StatusName img: "path/to/icon.svg"
+    status StatusName(svg: "path/to/icon.svg")
 }
 ```
 
-### Conditional Status  
+### Conditional Status
 ```isdl
 actor Character {
-    status Dead when: self.HP <= 0 img: "icons/svg/skull.svg"
-    status Blessed when: self.Faith > 5 img: "icons/svg/holy-symbol.svg"
+    status Blessed(svg: "icons/svg/holy-symbol.svg", when: self.Faith > 5)
+    status Stunned(svg: "icons/svg/dizzy.svg", when: self.Stunned)
 }
 ```
 
 ### Death Effect
+The `death` keyword is a *prefix* on the `status` declaration. It marks this as the death effect, applied when the actor reaches 0 health. Only one death status per actor.
 ```isdl
 actor Character {
-    status Dead when: self.HP <= 0 death img: "icons/svg/skull.svg"
+    death status Dead(svg: "icons/svg/skull.svg", when: self.HP <= 0)
 }
 ```
 
@@ -49,12 +50,12 @@ actor Character {
 
 | Parameter | Purpose | Example |
 |-----------|---------|---------|
-| `summary:` | Description text | `summary: "Roll twice, take higher"` |
-| `icon:` | Font Awesome icon | `icon: "fa-solid fa-fire"` |
-| `color:` | Hex color code | `color: "#dc2626"` |
+| `summary:` | Description text (keywords) | `summary: "Roll twice, take higher"` |
+| `icon:` | Font Awesome icon (keywords) | `icon: "fa-solid fa-fire"` |
+| `color:` | Hex color code (keywords) | `color: "#dc2626"` |
 | `label:` | Display name | `label: "Alternative Name"` |
-| `img:` | Status effect icon | `img: "icons/svg/fire.svg"` |
-| `when:` | Conditional trigger | `when: self.HP <= 0` |
+| `svg:` | Status effect icon path | `svg: "icons/svg/fire.svg"` |
+| `when:` | Conditional trigger (status) | `when: self.HP <= 0` |
 
 ## Generated Journal Structure
 
@@ -74,14 +75,14 @@ System Folder
 
 ## Condition Operators
 
-| ISDL | Human Readable |
-|------|----------------|
-| `<=` | is less than or equal to |
-| `>=` | is greater than or equal to |
-| `<`  | is less than |
-| `>`  | is greater than |
-| `==` | equals |
-| `!=` | does not equal |
+| Comparison           | Preferred (word form) | Alternative (symbol)  |
+|----------------------|-----------------------|-----------------------|
+| Equal to             | `equals`              | `==`                  |
+| Not equal to         | `!equals`             | `!=`                  |
+| Less than            | `<`                   | (same)                |
+| Greater than         | `>`                   | (same)                |
+| Less than or equal   | `<=`                  | (same)                |
+| Greater than or equal| `>=`                  | (same)                |
 
 ## Color Suggestions
 
@@ -98,7 +99,7 @@ Charisma:     "#db2777" (pink)
 ### Damage Types
 ```
 Fire:      "#dc2626"
-Ice:       "#2563eb" 
+Ice:       "#2563eb"
 Lightning: "#7c3aed"
 Poison:    "#16a34a"
 Necrotic:  "#374151"
