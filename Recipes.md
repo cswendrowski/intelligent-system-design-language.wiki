@@ -275,6 +275,52 @@ item Loot {
 }
 ```
 
+## Class adds fields (Rage, Bloodlust, etc.)
+
+A common pattern in class-based RPGs: picking a class (Barbarian, Mage, Rogue) should *change* the character — adding stats, resources, or actions that other classes don't have. ISDL doesn't have a class-as-mixin construct, but you can get the same effect with the visibility system: define every possible field on the actor, and use `visibility:` to hide the ones that don't apply.
+
+```js
+actor Hero {
+    string Class(choices: ["Barbarian", "Mage", "Rogue"])
+
+    health resource HP
+
+    // Barbarian-only: rage tracker shown only when Class is Barbarian
+    tracker Rage(max: 6, style: segments, visibility: {
+        if (self.Class equals "Barbarian") return Visibility.default
+        return Visibility.hidden
+    })
+
+    // Mage-only: spell points
+    resource Mana(max: { return self.Level * 5 }, visibility: {
+        if (self.Class equals "Mage") return Visibility.default
+        return Visibility.hidden
+    })
+
+    // Rogue-only: sneak-attack die
+    die SneakAttackDie(initial: "d6", visibility: {
+        if (self.Class equals "Rogue") return Visibility.default
+        return Visibility.hidden
+    })
+}
+```
+
+When the player picks "Barbarian", they see HP and Rage. Picking "Mage" hides Rage and shows Mana. Hidden fields don't render on the sheet at all, so the UI stays clean.
+
+The same pattern works for actions:
+
+```js
+action Rage(visibility: {
+    if (self.Class equals "Barbarian" and self.Rage > 0) return Visibility.default
+    return Visibility.hidden
+}) {
+    self.Rage -= 1
+    chat rage { flavor "RAAAAAH!" }
+}
+```
+
+For larger systems, consider modeling each class as a Class **item** with a `choice<Class> Class(global: true)` field on the actor. Class items can carry their own data (description, level table, etc.), and your visibility checks become `if (self.Class.Name equals "Barbarian")`. See the tutorial's "What's next?" for the Class-as-item pattern.
+
 ## Character Creation and Progression
 
 ### Level-Up System with Experience Points

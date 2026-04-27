@@ -62,10 +62,15 @@ action GetLevelBonus {
 - `/` Division: `15 / 3` = 5
 
 ### Assignment Shortcuts
-- `+=` Add to variable: `amount += 5`
-- `-=` Subtract from variable: `health -= damage`
-- `++` Add one: `level++`
-- `--` Subtract one: `attempts--`
+
+| Shortcut | Meaning              | Example              |
+|----------|----------------------|----------------------|
+| `+=`     | Add to variable      | `self.HP += 5`       |
+| `-=`     | Subtract from variable | `self.HP -= damage` |
+| `*=`     | Multiply variable    | `self.Bonus *= 2`    |
+| `/=`     | Divide variable      | `self.Bonus /= 2`    |
+
+Tip: `self.Level += 1` is the readable way to add one. ISDL also accepts `self.Level++` as a shorthand if you prefer; both produce the same result.
 
 ### Common Math Functions
 - `Math.max(a, b)` - Choose the larger value
@@ -88,22 +93,26 @@ action CalculateDamage {
 ## Comparisons and Conditions
 
 ### Comparison Operators
-- `<` Less than
-- `>` Greater than  
-- `<=` Less than or equal
-- `>=` Greater than or equal
-- `==` Equal to
-- `equals` Alternative equal to
-- `!=` Not equal to
+
+ISDL provides word-style operators (preferred — they read like English) and symbolic alternatives (familiar to programmers). Both work; use whichever you prefer, but the wiki examples use the word forms throughout.
+
+| Comparison           | Preferred (word form) | Alternative (symbol)  |
+|----------------------|-----------------------|-----------------------|
+| Equal to             | `equals`              | `==`                  |
+| Not equal to         | `!equals`             | `!=`                  |
+| Less than            | `<`                   | (same)                |
+| Greater than         | `>`                   | (same)                |
+| Less than or equal   | `<=`                  | (same)                |
+| Greater than or equal| `>=`                  | (same)                |
 
 ### Simple Conditions
 
 ```js
 action LevelUpCheck {
     if (self.Experience >= 1000) {
-        self.Level++
+        self.Level += 1
         self.Experience -= 1000
-        self.MaxHP += roll(1d10)
+        self.MaxHP += roll(1d10).total
         
         chat LevelUp {
             self.Name + " levels up!"
@@ -117,15 +126,10 @@ action LevelUpCheck {
 
 ```js
 action UsePotion {
-    if (self.HP < self.MaxHP and self.Potions > 0) {
-        self.HP += roll(2d4 + 2)
-        self.Potions--
-        
-        // Don't exceed maximum
-        if (self.HP > self.MaxHP) {
-            self.HP = self.MaxHP
-        }
-        
+    if (self.HP < self.HP.max and self.Potions > 0) {
+        self.HP += roll(2d4 + 2)        // Resource auto-clamps to max on next derive
+        self.Potions -= 1
+
         chat UsePotion {
             "Used a healing potion!"
             tag self.HP
@@ -142,12 +146,12 @@ Roll dice and use the results in your calculations:
 action Attack {
     fleeting attackRoll = roll(d20 + self.AttackBonus)
     fleeting damage = roll(1d8 + self.STR)
-    
-    if (attackRoll >= self.Target.AC) {
-        self.Target.HP -= damage
-        
+
+    if (attackRoll.total >= self.Target.AC) {
+        self.Target.HP -= damage.total
+
         chat Attack {
-            "Hit for " + damage + " damage!"
+            "Hit for " + damage.total + " damage!"
             tag attackRoll
             tag damage
         }
@@ -162,16 +166,15 @@ action Attack {
 
 ### Roll Properties
 
-When you roll dice, the result has special properties you can access:
+When you roll dice, the result is a roll *object*, not a plain number. To get the numeric total out of it, use `.total`:
 
 ```js
 action DetailedAttack {
     fleeting attackRoll = roll(d20 + 5)
-    
-    // Use .total to get the final numeric result
+
     if (attackRoll.total >= self.Target.AC) {
         self.Target.HP -= roll(1d8).total
-        
+
         chat Attack {
             "Attack roll: " + attackRoll.total
             "Hit for damage!"
@@ -180,21 +183,21 @@ action DetailedAttack {
 }
 ```
 
-**Roll Object Properties:**
-- `.total` - The final calculated result as a number
-- `._total` - Alternative syntax for accessing the total (both work the same)
-- Direct usage - Rolls can be used directly in comparisons and math
+**Recommendation:** always write `.total` when you need the number — in comparisons, math, and string concatenation. It makes the code clearer about what kind of value you're working with, and it matches the chat-card examples.
 
-**Important Note:** When accessing roll totals in calculations or conditions, you can either:
-- Use `.total` property: `attackRoll.total >= 15`
-- Use the roll directly: `attackRoll >= 15` (automatically uses total)
-- Use `._total` property: `amount._total` (alternative syntax)
+**Shorthand:** ISDL will also accept the bare roll variable in numeric contexts (`if (attackRoll >= 15)` is equivalent to `if (attackRoll.total >= 15)`). This works but is less explicit; the wiki uses `.total` throughout for consistency.
+
+When you pass a roll *object* (not its total) into a chat block, the card renders the roll inline with an expandable breakdown — that's the only place you typically want the object itself rather than `.total`.
 
 ### Common Dice Patterns
 - `roll(d20)` - Twenty-sided die
 - `roll(2d6)` - Two six-sided dice
 - `roll(d8 + 3)` - Eight-sided die plus 3
 - `roll(d20 + self.Skill)` - Use character attributes
+
+The expression inside `roll(...)` uses **Foundry's dice expression syntax**, so anything Foundry supports is valid here: keep-highest (`4d6kh3`), exploding dice (`d6x6`), reroll (`d10rr1`), and so on. ISDL passes the expression through to Foundry's dice parser, with one addition — you can reference ISDL fields (`self.Strength`, `parent.HP`, etc.) inline and they'll be substituted before the roll is evaluated.
+
+For the full list of supported dice modifiers, see Foundry's documentation: [Foundry Dice Modifiers](https://foundryvtt.com/article/dice-modifiers/) and [Foundry Dice Advanced Usage](https://foundryvtt.com/article/dice-advanced/).
 
 ## Simple Actions
 
@@ -213,8 +216,8 @@ action Rest {
 action UseSkill {
     fleeting skillRoll = roll(d20 + self.SkillBonus)
     eternal difficulty = 15
-    
-    if (skillRoll >= difficulty) {
+
+    if (skillRoll.total >= difficulty) {
         chat Success {
             "Skill check succeeded!"
             tag skillRoll
@@ -230,11 +233,12 @@ action UseSkill {
 
 ## Chat Cards
 
-Chat cards display information and results in the game chat:
+Chat cards display information and results in the game chat. They render in the order you write them, top to bottom — the only structural rule is that each line must be one of the forms below.
 
 ```js
 chat AttackResult {
-    "Rolling for attack!"
+    flavor "Rolling for attack!"
+    "Hit for " + damage.total + " damage!"
     attackRoll
     damage
     tag self.WeaponType
@@ -242,13 +246,111 @@ chat AttackResult {
 }
 ```
 
-**Chat card elements:**
-- **Plain text** - `"Attack hits!"` 
-- **Variables** - `attackRoll` shows the value
-- **Tagged items** - `tag self.Weapon` shows as small boxes
-- **Character properties** - `self.Name` displays character data
+### What can go inside a chat block
+
+A chat block contains zero or more lines. Each line is one of:
+
+| Line form              | What it produces                                                                                                | Example                                |
+|------------------------|-----------------------------------------------------------------------------------------------------------------|----------------------------------------|
+| Plain expression       | A line of body text. Strings are shown literally; expressions are evaluated and converted to text.              | `"Hit for " + damage.total + "!"`      |
+| A roll variable        | Renders the roll inline with an expandable breakdown.                                                           | `attackRoll`                           |
+| `flavor <expression>`  | Renders as the chat card's flavor text at the top. Typically used once at the top of the block.                 | `flavor "You strike!"`                 |
+| `tag <expression>`     | Renders as a small chip at the bottom of the card. Useful for damage type, weapon name, target name, etc.       | `tag self.DamageType`                  |
+| `wide <expression>`    | Renders the line full-width. Useful when an expression's result needs more horizontal room.                     | `wide self.LongDescription`            |
+
+You can write the lines in any order, but the conventional layout is: `flavor` at the top → narrative strings → roll variables → `tag` lines at the bottom. ISDL doesn't enforce this; the chat card simply renders lines in source order.
+
+> [!TIP]
+> `flavor`, `tag`, and `wide` accept any expression — not just string literals. `flavor "You hit " + target.Name + "!"` is valid.
 
 ## Accessing Character Data
+
+Inside any action, three special words tell ISDL *which* document you mean. Pick the right one for what you're trying to do.
+
+### `self` — the document the action lives on
+
+`self` is the document the action is attached to. If the action is on an Actor, `self` is that Actor. If the action is on an Item, `self` is that Item.
+
+```js
+actor PC {
+    health resource HP
+
+    action ShortRest {
+        self.HP = self.HP.max     // Heal this character to full
+    }
+}
+```
+
+### `parent` — the owning Actor (only inside Items)
+
+When an action is defined on an Item that is owned by an Actor, `parent` refers to the owning Actor. Use it when an Item action needs to read or change the wearer's stats.
+
+```js
+item Spell {
+    number Cost
+
+    action Cast {
+        parent.Mana -= self.Cost            // Spend caster's Mana
+        parent.XP += 1                      // Caster gets a tick of XP
+
+        chat cast {
+            flavor "Cast " + self.Name + "!"
+        }
+    }
+}
+```
+
+If the Item isn't owned by an Actor (for example, a Spell sitting in a Compendium with no owner), `parent` is empty and your action should not reach for it.
+
+### `target` — the Foundry-targeted Token, if any
+
+`target` is the Token the user has currently targeted in Foundry (the orange-reticle target, set by clicking with `T` held or via the targeting tool). It can be empty.
+
+Always guard `target` access with a type check so the code only runs when something useful is targeted:
+
+```js
+action Strike {
+    fleeting damage = roll(1d8 + self.STR)
+
+    if (target is Monster) {        // Skips the body if no target, or if the target is a different document type
+        target.HP -= damage.total
+
+        chat hit {
+            flavor "Hit " + target.Name + "!"
+            damage
+        }
+    }
+}
+```
+
+> [!WARNING]
+> Modifying `target` bypasses Document permissions. If the current user doesn't have permission to edit the targeted document, ISDL will automatically route the update to a connected GM to apply on your behalf.
+
+### `User` — the person clicking the button
+
+`User` refers to the Foundry user who triggered the action. It exposes two properties:
+
+| Expression  | Returns                                                                  |
+|-------------|--------------------------------------------------------------------------|
+| `User.isGM` | `true` if the current user is a Gamemaster, `false` otherwise.           |
+| `User.name` | The current user's display name as a string.                             |
+
+Use `User.isGM` to gate logic that should only happen when a GM clicks (revealing a secret, applying damage automatically, advancing initiative):
+
+```js
+action RevealSecret {
+    if (User.isGM) {
+        chat secret {
+            flavor "GM reveals: the door is trapped."
+        }
+    }
+    else {
+        chat blocked {
+            flavor "Only the GM can reveal this."
+        }
+    }
+}
+```
 
 ### Self Properties
 Access the current character's data with `self.`:
@@ -276,18 +378,13 @@ action ShowInfo {
 ### Health Potion
 ```js
 action DrinkPotion {
-    if (self.HP < self.MaxHP and self.Potions > 0) {
+    if (self.HP < self.HP.max and self.Potions > 0) {
         fleeting healing = roll(2d4 + 2)
-        self.HP += healing
-        self.Potions--
-        
-        // Cap at maximum
-        if (self.HP > self.MaxHP) {
-            self.HP = self.MaxHP
-        }
-        
+        self.HP += healing.total          // Resource auto-clamps to max on next derive
+        self.Potions -= 1
+
         chat Healing {
-            "Healed for " + healing + " HP!"
+            "Healed for " + healing.total + " HP!"
             tag self.HP
         }
     }
@@ -297,26 +394,26 @@ action DrinkPotion {
 ### Skill Check with Degrees of Success
 ```js
 action PerformSkill {
-    fleeting roll = roll(d20) + self.SkillMod
+    fleeting roll = roll(d20 + self.SkillMod)
     eternal easy = 10
     eternal medium = 15
     eternal hard = 20
-    
-    if (roll >= hard) {
+
+    if (roll.total >= hard) {
         chat SkillResult {
             "Exceptional success!"
             tag roll
         }
         self.Experience += 100
     }
-    else if (roll >= medium) {
+    else if (roll.total >= medium) {
         chat SkillResult {
             "Good success!"
             tag roll
         }
         self.Experience += 50
     }
-    else if (roll >= easy) {
+    else if (roll.total >= easy) {
         chat SkillResult {
             "Basic success."
             tag roll
@@ -337,19 +434,19 @@ action PerformSkill {
 action CheckLevelUp {
     eternal baseXP = 1000
     fleeting requiredXP = baseXP * self.Level
-    
+
     if (self.Experience >= requiredXP and self.Level < 20) {
         self.Experience -= requiredXP
-        self.Level++
-        
-        fleeting hpGain = roll(1d8) + self.CON
-        self.MaxHP += hpGain
+        self.Level += 1
+
+        fleeting hpGain = roll(1d8 + self.CON)
+        self.MaxHP += hpGain.total
         self.HP = self.MaxHP
-        
+
         chat LevelUp {
             "LEVEL UP!"
             "Now level " + self.Level
-            "Gained " + hpGain + " max HP"
+            "Gained " + hpGain.total + " max HP"
             tag self.MaxHP
         }
     }
@@ -358,10 +455,11 @@ action CheckLevelUp {
 
 ## Next Steps
 
-Once you're comfortable with basic logic:
+Once you're comfortable with basic logic, you'll often want one of these next:
 
-- **[Advanced Logic](Advanced-Logic)** - Learn functions, loops, and complex automation
-- **[Interactivity](Interactivity)** - Master actions, prompts, and user interaction  
-- **[Recipes](Recipes)** - Copy-paste solutions for typical RPG mechanics
+- **Repeated logic across actions?** See **`function`** in [Advanced Logic](Advanced-Logic). You can define `function MyHelper(x) returns number { ... }` once and call it as `self.MyHelper(5)` from any action — perfect for "every miss, mark XP" or "every attack rolls 2d6 + chosen stat" patterns.
+- **Need to ask the player or the GM something mid-action?** See **`prompt`** in [Interactivity](Interactivity). Prompts pop a small dialog, can be targeted at the user, the GM, or a specific target, and can return data your action then acts on.
+- **Want a class/playbook to add fields to a character?** Use the visibility system. See the [class-injects-fields recipe](Recipes#class-adds-fields-rage-bloodlust-etc) for the pattern.
+- **[Recipes](Recipes)** has copy-paste solutions for typical RPG mechanics.
 
 Ready for more? Move on to [Advanced Logic](Advanced-Logic) to learn about functions and complex game mechanics!

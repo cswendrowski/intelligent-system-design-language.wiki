@@ -6,6 +6,20 @@ Available Types: `actor`, `item`
 
 **Syntax:** `item <ID> { <CHILDREN> }`
 
+## Naming Conventions
+
+ISDL is forgiving about identifiers, but the wiki uses a single convention everywhere. Following it makes your system easier to maintain and copy snippets from the wiki cleanly:
+
+- **Document, field, action, and section IDs use PascalCase**: `Hero`, `HP`, `RollAttack`, `MyLoot`. Spaces and punctuation are not allowed.
+- **In your ISDL source you always reference fields by their ID with that exact casing**: `self.HP`, `self.RollAttack`, `parent.Mana`.
+- **Generated system paths are lowercase**, because Foundry's data layer is lowercase. You'll see this in macros and in Active Effect targets — for example, the field `HP` writes to `system.hp`, and the action `RollAttack` would be referenced in a macro path as `system.rollattack`. Inside ISDL itself, you don't write these lowercase paths — `self.HP` does the right thing automatically.
+
+If you want to display a field's name to the player differently than its ID (e.g. ID `HP` displayed as "Hit Points"), use the `label:` parameter. The ID stays PascalCase; the label can be anything.
+
+```js
+resource HP(label: "Hit Points")
+```
+
 # Children
 
 ## Page

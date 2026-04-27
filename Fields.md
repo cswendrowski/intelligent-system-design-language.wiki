@@ -335,7 +335,31 @@ datetime SpellCastTime
 
 
 ### Resource
-`resource <ID>(max: <NUMBER or METHOD>)` - A fancier version of `number`, this generates a `current`, `temp`, and `max` field and enforces `current` being <= `max`. There is no `min` - negatives are allowed. Renders with an animated bar based on how full the resource is.
+`resource <ID>(max: <NUMBER or METHOD>)` - A fancier version of `number`, this generates a `current`, `temp`, and `max` field. Renders with an animated bar based on how full the resource is.
+
+**Automatic clamping.** Outside of Edit mode, ISDL clamps `current` into the `[min, max]` range whenever the document re-derives (which happens after every action and on every render). This means action code does *not* need to manually clamp:
+
+```js
+action Heal {
+    self.HP += 100        // Even if this exceeds max, the next derive clamps it back to max
+}
+```
+
+If you specifically need the value to be clamped *immediately* (for example, you're going to read it again in the same action and need the post-clamp value), you can clamp explicitly:
+
+```js
+action Heal {
+    self.HP += 100
+    if (self.HP > self.HP.max) {
+        self.HP = self.HP.max
+    }
+    fleeting overhealed = self.HP.max - self.HP   // Now reads the clamped value
+}
+```
+
+In Edit mode (when a user is editing the sheet), clamping is intentionally *not* applied so you can temporarily set values outside the configured range while reconfiguring the sheet.
+
+`min` defaults to allowing negative values (no floor) unless you set one.
 
 Example:
 `resource ResourceField`
@@ -371,15 +395,27 @@ health resource Health(max: {
 ```
 
 ### Attribute
-`attribute <ID>(min: <NUMBER or METHOD>, max: <NUMBER or METHOD>, mod: <METHOD>)` - An input number is used to derive a more useful `mod` number that becomes the default value referenced. It can reference it's own base input number.
+`attribute <ID>(min: <NUMBER or METHOD>, max: <NUMBER or METHOD>, mod: <METHOD>)` - An input number is used to derive a more useful `mod` number that becomes the default value referenced. It can reference its own base input number.
 
-Example:
+`mod:` is **optional**. If you don't provide one, the attribute's `mod` defaults to its own `value` — perfect for systems like PbtA, Forged in the Dark, or Year Zero where the stat *is* the modifier with no separate "score":
+
 ```js
+// PbtA-style: stat range -1..+3, no separate score, no mod calculation needed
+attribute Bold(min: -1, max: 3)
+attribute Cunning(min: -1, max: 3)
+```
+
+Provide `mod:` when your system has a score-vs-modifier split (D&D-style):
+
+```js
+// D&D-style: 1-30 score, derived modifier
 attribute Strength(min: 1, max: 30, mod: {
     return (self.Strength - 10) / 2
-}
+})
 ```
 <img width="132" height="158" alt="image" src="https://github.com/user-attachments/assets/bf3717d9-57e9-4eed-abfa-8b3a9a97c018" />
+
+When you reference an attribute in a roll or expression — e.g. `roll(2d6 + self.Bold)` — ISDL substitutes the `mod` value, not the raw `value`. This is true whether `mod:` is custom or defaulted.
 
 ### Tracker
 `tracker <ID>(max: <NUMBER or METHOD>)` - A slimmed-down version of `resource` that supports temporary values and multiple visual styles. Perfect for secondary resources like mana, shields, or special abilities.

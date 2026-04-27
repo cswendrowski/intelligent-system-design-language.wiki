@@ -460,9 +460,11 @@ For now, we'll use a calculated visibility to disable the button when it's not t
 
 You now have a system that allows you to roll up a character, beat up monsters, and earn some loot. There's a lot of good next steps:
 
-* Add Classes such as Tank, Mage, and Fighter. We recommend making these as items, and then using a `choice<Class> Class(global: true)` to allow linking to any defined Class in the World
-* Monsters probably deserve the change to attack back, you can give Attacks like we gave Weapons to PCs, or give them a simple damage die on the Actor
-* Magic is usually a bit more complicated than Weapons, and usually consumes a resource such as Mana. If it's always Mana, you could use `parent.Mana -= self.Cost`, or if you want to have a broader option and potentially consume Stamina or other resources instead, you could setup a `parent<resource> Consumes` field and detract that
-* Skills often can only be used so often per battle / day. `tracker`s are a good field type to use for this
+* Add Classes such as Tank, Mage, and Fighter. We recommend making these as items, and then using a `choice<Class> Class(global: true)` to allow linking to any defined Class in the World. To make a Class actually *change* the Hero (e.g. "Barbarian adds a Rage tracker"), use the visibility system — see the [class-injects-fields recipe](Recipes#class-adds-fields-rage-bloodlust-etc).
+* Monsters probably deserve the chance to attack back, you can give them Attacks like we gave Weapons to PCs, or give them a simple damage die on the Actor.
+* Magic is usually a bit more complicated than Weapons, and usually consumes a resource such as Mana. If it's always Mana, you could use `parent.Mana -= self.Cost` from inside the spell Item — see the [Item Action Scope section](Basic-Logic#accessing-character-data) on Basic Logic for `self` / `parent` / `target` / `User`. For a broader option that consumes Stamina or other resources, set up a `parent<resource> Consumes` field and subtract from that.
+* Skills often can only be used so often per battle / day. `tracker`s are a good field type for this.
+* If you find yourself copy-pasting the same logic into multiple actions, [Advanced Logic — Functions](Advanced-Logic) lets you define a reusable `function` you can call from anywhere.
+* Need to ask the player or GM something mid-action (pick a target, choose between two consequences, enter a number)? See [Interactivity — Prompts](Interactivity).
 
 The [Recipes](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Recipes) page has several useful snippets for common TTRPG concepts. The [Examples](https://github.com/cswendrowski/intelligent-system-design-language/tree/main/isdl/examples) section contains a few different ISDL files we publish for reference of how we implemented a few different systems.
