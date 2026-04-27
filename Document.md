@@ -94,7 +94,7 @@ actor Superhero {
     // Will show up on the base page
     section Health {
         resource HP(max: {
-            return self.Endure + 6
+            return self.Fight + 6
         })
     }
 }

@@ -98,4 +98,4 @@ ISDL provides just enough typing to protect yourself from things like typos and 
 
 **Ready to start your system development?** 
 
-👉 **[Start with the Getting Started Guide](https://github.com/cswendrowski/intelligent-system-design-language/wiki/Getting-Started)**
+👉 **[Start with the Getting Started Guide](Getting-Started)**

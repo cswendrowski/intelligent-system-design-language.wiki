@@ -75,7 +75,10 @@ Tip: `self.Level += 1` is the readable way to add one. ISDL also accepts `self.L
 ### Common Math Functions
 - `Math.max(a, b)` - Choose the larger value
 - `Math.min(a, b)` - Choose the smaller value
-- `Math.round(value)` - Round to nearest whole number
+- `Math.floor(value)` - Round *down* to a whole number. Use this for "lose half" / "half damage" patterns; `Math.round` is rarely what you want for TTRPG math.
+- `Math.ceil(value)` - Round *up* to a whole number.
+- `Math.round(value)` - Round to the nearest whole number (5 rounds up).
+- `Math.abs(value)` - Absolute value (drops the negative sign).
 
 ```js
 action CalculateDamage {

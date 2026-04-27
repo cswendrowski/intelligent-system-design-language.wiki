@@ -6,33 +6,42 @@ ISDL provides powerful features for creating interactive experiences that respon
 
 ### Visibility System
 
-ISDL uses a comprehensive visibility system to control when actions appear and how they behave:
+ISDL uses a comprehensive visibility system to control when actions appear and how they behave. The full table of what each visibility allows for GMs, owners, and viewers is on the [Fields](Fields#visibility-tags) page; the short summary:
 
-* `Visibility.unlocked` - Fully visible and editable by all users
-* `Visibility.default` - Standard visibility (same as unlocked)
-* `Visibility.secret` - Hidden from players, visible to GMs
-* `Visibility.edit` - Only visible in edit mode
-* `Visibility.play` - Only visible in play mode
-* `Visibility.gmEdit` - Only GMs can edit, players can view
+* `Visibility.unlocked` - Always read/write for everyone with read access
+* `Visibility.default` - Read for everyone; write/click depends on Edit vs. Play mode (this is what you get when you don't specify anything)
+* `Visibility.secret` - Hidden from non-owner viewers, visible to GMs and owners
+* `Visibility.edit` - Only visible/usable in Edit mode
+* `Visibility.play` - Only visible/usable in Play mode
+* `Visibility.gmEdit` - GMs can edit, owners and viewers can only read
 * `Visibility.gmOnly` - Only visible to GMs
-* `Visibility.readonly` - Visible but not clickable/editable
-* `Visibility.locked` - Completely locked from interaction
+* `Visibility.readonly` - Visible to all but never clickable/editable
+* `Visibility.locked` - Read-only for everyone; equivalent to readonly for actions
 * `Visibility.hidden` - Completely hidden from view
 
 ### Conditional Visibility
 
+To make visibility depend on document state, use a method block that returns a `Visibility.X` value. Falling through with no `return` keeps the default visibility:
+
 ```js
-action LevelUp(visibility: self.Experience >= (self.Level * 1000) ? Visibility.default : Visibility.hidden) {
+action LevelUp(visibility: {
+    if (self.Experience < self.Level * 1000) return Visibility.hidden
+    // Otherwise: default visibility
+}) {
     self.Experience -= self.Level * 1000
     self.Level += 1
 }
 
-action CastSpell(visibility: self.MP >= 5 and !self.IsStunned ? Visibility.default : Visibility.readonly) {
+action CastSpell(visibility: {
+    if (self.MP < 5 or self.IsStunned) return Visibility.readonly
+}) {
     self.MP -= 5
     // Spell logic here
 }
 
-action AdminFunction(visibility: User.isGM ? Visibility.default : Visibility.hidden) {
+action AdminFunction(visibility: {
+    if (!User.isGM) return Visibility.hidden
+}) {
     // Only visible to game masters
     self.AdminPower = true
 }
@@ -58,7 +67,9 @@ action ConditionalSpell(visibility: {
 }
 
 // Role-based interactions
-action PlayerAction(visibility: User.isGM ? Visibility.readonly : Visibility.default) {
+action PlayerAction(visibility: {
+    if (User.isGM) return Visibility.readonly
+}) {
     // GMs can see but not click, players can use normally
     self.PlayerActions += 1
 }
@@ -379,7 +390,9 @@ action EndTurn {
     }
 }
 
-action EmergencyRetreat(visibility: User.isGM ? Visibility.default : Visibility.hidden) {
+action EmergencyRetreat(visibility: {
+    if (!User.isGM) return Visibility.hidden
+}) {
     Combat.end()
     chat Retreat {
         "Combat has been ended by the GM!"
@@ -387,12 +400,11 @@ action EmergencyRetreat(visibility: User.isGM ? Visibility.default : Visibility.
 }
 
 // Conditional actions based on combat state
-action CombatAction(visibility: Combat.isMyTurn ? Visibility.default : Visibility.readonly) {
-    if (Combat.isMyTurn) {
-        // Perform combat action
-        fleeting damage = roll(1d8) + self.STR
-        self.Target.HP -= damage
-    }
+action CombatAction(visibility: {
+    if (Combat.isNotMyTurn) return Visibility.readonly
+}) {
+    fleeting damage = roll(1d8 + self.STR)
+    self.Target.HP -= damage
 }
 ```
 
@@ -565,7 +577,9 @@ action EfficientInteraction {
 }
 
 // Avoid: Recalculating in visibility conditions
-action InefficientInteraction(visibility: self.expensiveFunction() > 50 ? Visibility.default : Visibility.hidden) {
+action InefficientInteraction(visibility: {
+    if (self.expensiveFunction() <= 50) return Visibility.hidden
+}) {
     // This recalculates expensiveFunction() every time visibility is checked
 }
 ```

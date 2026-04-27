@@ -25,10 +25,10 @@ actor BasicHero {
     health resource HP(max: 20)
     
     action Heal {
-        fleeting amount = roll(1d8)
-        self.HP += amount.total
+        fleeting amount = roll(d8)
+        self.HP += amount
         chat Healing {
-            self.Name + " heals for " + amount.total + " HP!"
+            self.Name + " heals for " + amount + " HP!"
         }
     }
 }

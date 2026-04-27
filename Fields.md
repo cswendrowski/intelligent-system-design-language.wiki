@@ -160,13 +160,28 @@ It's common to want an Document to own or link to other Documents - usually Item
 ## Simple Fields
 
 ### Boolean
-`boolean <ID>` - A basic boolean field, renders as a checkbox. Default of `false`
+`boolean <ID>` - A basic boolean field, renders as a checkbox. Default of `false`.
 
 Example:
 ```js
 boolean Slowed
 boolean Dazed
-````
+```
+
+A boolean can also be calculated from other fields by providing a `value:` method block. This makes the boolean read-only (the user can't toggle it) and the value automatically reflects the computed result:
+
+```js
+// True whenever Stress hits the breaking point
+boolean BreakingPoint(value: {
+    return self.Stress >= self.Stress.max
+})
+```
+
+Or with a static value:
+
+```js
+boolean AlwaysOn(value: true)
+```
 <img width="412" height="161" alt="image" src="https://github.com/user-attachments/assets/890aa0b8-a223-4c35-8351-a616f82c13bb" />
 
 ### Number
@@ -557,8 +572,6 @@ money Credits(icon: "fa-solid fa-coins", format: compact, precision: 1)
 
 Single currency fields work like enhanced number fields with built-in calculator support and automatic formatting for large values. Perfect for simple credit systems, gold-only economies, or any single-unit currency.
 
-<img width="391" height="67" alt="image" src="https://github.com/user-attachments/assets/8e0c2f3a-5d45-4b3e-9f12-a8b5c1d2d3e4" />
-
 **Multi-Denomination Example:**
 ```js
 money Wealth(icon: "fa-solid fa-sack-dollar", display: breakdown) {
@@ -570,8 +583,6 @@ money Wealth(icon: "fa-solid fa-sack-dollar", display: breakdown) {
 
 Multi-denomination fields create collapsible currency managers with automatic conversion between denominations. Perfect for traditional RPG economies with gold/silver/copper, or any system with multiple currency types.
 
-<img width="395" height="142" alt="image" src="https://github.com/user-attachments/assets/d2e8f1a3-6c45-4f3e-8f9d-1c4d5e6a7b8c" />
-
 **Currency Conversion:**
 
 Each denomination includes a conversion button that opens an interactive dialog. The system automatically calculates exchange rates based on the `value` parameter of each denomination:
@@ -581,8 +592,6 @@ Each denomination includes a conversion button that opens an interactive dialog.
 3. Enter the amount to convert
 4. See a live preview showing before/after amounts
 5. Confirm to execute the conversion
-
-<img width="500" height="400" alt="image" src="https://github.com/user-attachments/assets/e3f4a5b6-7c8d-4f9e-8a1d-2c3d4e5f6g7h" />
 
 **Display Modes:**
 
@@ -872,7 +881,7 @@ Example:
 ```js
 choices<Hero> PartyMembers(max: 4)                    // Up to 4 heroes
 choices<Equipment> EquippedArmor(max: 3, global: true) // Up to 3 from world
-choices<Spell> KnownSpells(max: 8, where: spell.Level <= self.Level)
+choices<Spell> KnownSpells(max: 8, where: item.Level <= self.Level)
 ```
 
 **Parameters:**
@@ -904,7 +913,7 @@ paperdoll PaperdollField {
 Example:
 ```js
 table<Equipment> EquipmentTable(fields: ["Name", "Type", "Weight", "Value"])
-table<Spell> SpellBook(where: self.Level >= spell.RequiredLevel)
+table<Spell> SpellBook(where: item.RequiredLevel <= self.Level)
 ```
 
 <img width="1359" height="322" alt="image" src="https://github.com/user-attachments/assets/0216244c-87d7-469f-bec9-b8011a2019e6" />
@@ -963,7 +972,6 @@ actor Character {
 }
 ```
 
-<img width="800" alt="Inventory Grid Example" src="https://github.com/user-attachments/assets/placeholder-inventory-image.png" />
 
 **Grid Configuration:**
 The inventory displays items in a customizable grid layout:
@@ -1079,14 +1087,12 @@ If you define custom actions on item types, they automatically appear in the pin
 
 ```js
 item Weapon {
-    string name
     action QuickAttack(icon: "fa-solid fa-sword", color: "red") {
         // Custom attack logic
     }
 }
 
 item Spell {
-    string name  
     action CastSpell(icon: "fa-solid fa-magic", color: "blue") {
         // Custom spell casting logic
     }

@@ -265,7 +265,7 @@ You might also choose this path if your system would benefit from a single gener
 actor PC {
 
   section Roller {
-      choice<attribute> Attribute
+      self<attribute> Attribute
       choice<Skill> Skill
 
       action Roll {
