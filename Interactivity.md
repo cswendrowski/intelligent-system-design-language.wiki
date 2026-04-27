@@ -90,31 +90,25 @@ action StealthMode(icon: "fa-solid fa-mask", color: "#4B0082") {
 }
 ```
 
-### Quick and Macro Actions
+### Macro Actions
 
-Special action modifiers for different use cases:
+The `macro action` modifier marks an action as eligible for the Foundry macro hotbar. Players can drag a macro action onto their hotbar to invoke it without opening the sheet.
 
 ```js
-quick action FastAttack {
-    // Streamlined attack for speed
-    fleeting damage = roll(1d8) + self.STR
-    self.Target.HP -= damage
-}
-
-macro action ReusableHeal {
-    fleeting healing = roll(2d4) + self.WIS
+macro action QuickHeal {
+    fleeting healing = roll(2d4 + self.WIS)
     self.HP += healing
-    
+
     chat Healing {
         "Healed for " + healing + " HP"
     }
 }
-
-action CallMacro {
-    // Can call the macro action
-    self.ReusableHeal()
-}
 ```
+
+The action still appears as a button on the sheet too — `macro` is additive, not exclusive.
+
+> [!NOTE]
+> The grammar also accepts `quick action` and `secondary action` modifiers, but these are not yet wired into the generated UI. Use plain `action` for now.
 
 ## Interactive Prompts
 
@@ -327,50 +321,23 @@ on death {
 }
 ```
 
-### Custom Event Handling
+### Listening to Foundry Hooks
+
+Any identifier you put after `on` becomes a `Hooks.on(<name>, ...)` listener for a Foundry hook of that name. This means you can listen to any hook Foundry itself fires (`createActor`, `updateItem`, `chatMessage`, `renderChatLog`, etc.), as well as hooks fired by modules.
 
 ```js
-// Custom buff/debuff system
-on buffApplied(string buffType, number duration) {
-    if (buffType equals "Strength") {
-        self.STR += 4
-        
-        chat BuffApplied {
-            "Strength enhanced!"
-            "Duration: " + duration + " rounds"
+// Listen to Foundry's actor-creation hook
+on createActor(actor, options, userId) {
+    if (actor.uuid equals self.uuid) {
+        chat WelcomeMessage {
+            flavor self.Name + " has entered the world!"
         }
-        
-        // Schedule removal
-        wait duration * 6 seconds
-        self.STR -= 4
-        
-        chat BuffExpired {
-            "Strength enhancement fades."
-        }
-    }
-}
-
-on levelUpEvent {
-    // Automatic level benefits
-    fleeting hpGain = roll(self.HitDie) + self.CON
-    self.MaxHP += hpGain
-    self.HP = self.MaxHP
-    
-    // Class-specific benefits
-    if (self.Class equals "Wizard") {
-        self.SpellSlots += 1
-    }
-    else if (self.Class equals "Fighter") {
-        self.AttackBonus += 1
-    }
-    
-    chat LevelUpBenefits {
-        "Level " + self.Level + " benefits applied!"
-        "HP increased by " + hpGain
-        tag self.MaxHP
     }
 }
 ```
+
+> [!NOTE]
+> ISDL does not currently provide a way to *fire* custom hooks from your own code. You can listen to anything, but the events themselves must be emitted by Foundry, a module, or external code that calls `Hooks.callAll(...)`. The ISDL helper hooks documented above (`preApplyDamage`, `appliedDamage`, `death`, etc.) are fired by ISDL's generated code on your behalf — those are the only ones you can rely on without external infrastructure.
 
 ## System Integration
 
@@ -555,16 +522,16 @@ action DebugCalculation {
 
 ### Update and Refresh
 
-Force UI updates when needed:
+Inside an action, ISDL queues your assignments (`self.HP -= 5`, etc.) and applies them as a single document update at the end. If you need to *force* the update to apply *before* the action ends — for example, because subsequent code in the same action wants to read the updated value back — call `self.update()`:
 
 ```js
 action ModifyStats {
     self.STR += 2
     self.MaxHP = self.CON * 10
-    
-    // Force UI refresh to show changes
-    update self
-    
+
+    // Commit pending changes now so subsequent reads see the new values
+    self.update()
+
     chat StatChange {
         "Stats modified!"
         "New STR: " + self.STR
@@ -572,6 +539,8 @@ action ModifyStats {
     }
 }
 ```
+
+You generally don't need this — the action's end-of-body flush handles the common case. Reach for `self.update()` only when in-action read-after-write ordering matters.
 
 ## Best Practices for Interactivity
 

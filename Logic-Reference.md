@@ -336,9 +336,10 @@ each level in [1 to self.Level] { }   // Number range
 
 ### Action Modifiers
 ```js
-quick action Name { }                 // Quick action
-macro action Name { }                // Macro action
+macro action Name { }                // Eligible for the Foundry macro hotbar
 ```
+
+The grammar also accepts `quick action` and `secondary action` modifiers, but those are not yet wired into the generated UI. Use plain `action` until they are.
 
 ### Action Parameters
 | Parameter | Description | Example |
@@ -383,15 +384,29 @@ on <eventName>(<parameters>) {
 | `roundEnd` | Combat round ends | None |
 
 ### Health Events
+ISDL fires these hooks on its own when the damage applicator runs. The pre-apply hooks let you mutate the incoming amount before it lands.
+
 | Event | Description | Parameters |
 |-------|-------------|------------|
-| `preApplyDamage` | Before damage applied | `number amount, string damageType` |
-| `appliedDamage` | After damage applied | `number amount` |
-| `preApplyHealing` | Before healing applied | `number amount` |
-| `appliedHealing` | After healing applied | `number amount` |
-| `preApplyTemp` | Before temp HP applied | `number amount` |
-| `appliedTemp` | After temp HP applied | `number amount` |
-| `death` | Character reaches 0 HP | None |
+| `preApplyDamage` | Before damage is applied to this document | `number amount, string damageType, object damageMetadata` |
+| `appliedDamage` | After damage is applied | `number amount, string damageType, object damageMetadata` |
+| `preApplyHealing` | Before healing is applied | `number amount, string damageType, object damageMetadata` |
+| `appliedHealing` | After healing is applied | `number amount, string damageType, object damageMetadata` |
+| `preApplyTemp` | Before temp HP is applied | `number amount, string damageType, object damageMetadata` |
+| `appliedTemp` | After temp HP is applied | `number amount, string damageType, object damageMetadata` |
+| `death` | The document's health resource hit 0 | None |
+
+### Listening to Foundry Hooks
+
+Any identifier you put after `on` becomes a `Hooks.on(<name>, ...)` listener for a Foundry hook of that name. This means you can listen to any hook Foundry itself fires (e.g. `createActor`, `updateItem`, `chatMessage`, `renderChatLog`) or hooks fired by modules.
+
+```js
+on createActor(actor, options, userId) {
+    // runs whenever a new actor is created
+}
+```
+
+ISDL does not currently provide a way to *fire* custom hooks from your own code. The combat, health, and `death` events listed above are the only hooks ISDL emits on your behalf; everything else must be fired by Foundry, a module, or external code calling `Hooks.callAll(...)`.
 
 ## Interactive Prompts
 
@@ -454,11 +469,11 @@ parent is Actor              // Check parent document type
 
 ### Document Updates
 ```js
-update self                  // Refresh current document
-update parent               // Refresh parent document
-self.update()              // Alternative self update
-self.delete()              // Delete current document
+self.update()                // Commit pending changes to the document now
+self.delete()                // Delete the current document
 ```
+
+`self.update()` is the canonical form. It commits whatever assignments the action has queued so that subsequent code in the same action can read the updated values. The end of an action body implicitly flushes pending updates, so you only need `self.update()` when in-action read-after-write ordering matters.
 
 ## Debug and Logging
 
@@ -486,10 +501,13 @@ log("Multiple", "values", 123, true)
 action JSExample {
     @js{ const value = Math.sqrt(25); }
     fleeting result = self.BaseValue + @js{ value }
-    
+
     @js{ console.log("Custom JavaScript executed"); }
 }
 ```
+
+> [!WARNING]
+> `@js{...}` is an escape hatch, not a supported feature surface. The block executes inside whatever method ISDL is generating, with access to whatever variables the surrounding code has in scope (typically `this`, `document`, `context`, `update`, `system`, etc. — but the exact set depends on where in the action body you use it). There is no stable contract for what's available; if ISDL's codegen changes, your `@js{...}` blocks may break. Use it for genuine gaps in the language, and prefer ISDL constructs when they exist.
 
 ## Expression Precedence
 

@@ -453,13 +453,14 @@ health resource Health(max: {
 })
 ```
 
-The companion tag `wounds` marks a resource as the *inverse* of `health` — a damage-pool that fills up rather than drains down. Use `wounds` for systems where characters accumulate harm (Year Zero, Forged in the Dark "Stress", etc.) instead of losing hit points. The bar is rendered with a blue/teal gradient where empty is "fine" and full is "in trouble":
+The companion tag `wounds` is a visual sibling of `health` for systems where characters accumulate harm rather than lose health (Year Zero "Damage", Forged in the Dark "Stress", etc.). The bar uses a blue/teal gradient where empty is "fine" and full is "in trouble":
 
 ```js
 wounds resource Stress(max: 9)
 ```
 
-Only one resource per actor may be tagged `health` or `wounds`.
+> [!NOTE]
+> `wounds` currently affects only the *visual* presentation of the resource bar. The damage applicator does *not* automatically route incoming damage to a `wounds` resource — it always targets a `health` resource. If you want incoming damage to *increase* a wounds-style pool, wire that up yourself in your action code (or via a `preApplyDamage` hook).
 
 ### Attribute
 `attribute <ID>(min: <NUMBER or METHOD>, max: <NUMBER or METHOD>, mod: <METHOD>)` - An input number is used to derive a more useful `mod` number that becomes the default value referenced. It can reference its own base input number.
@@ -665,14 +666,17 @@ money Reputation(format: compact) {
 ```
 
 ### Measured Template
-`measuredTemplate <ID>` - Creates a field for storing Foundry VTT measured template data. Used for spells and abilities that create areas of effect.
+`measuredTemplate <ID>` - Stores Foundry VTT measured template configuration (shape, distance, direction, angle, width). Used for spells and abilities that create areas of effect.
 
 Example:
 ```js
 measuredTemplate BlastArea(icon: "fa-solid fa-explosion")
 ```
 
-This field integrates with Foundry's template system and can store template type, distance, angle, and other properties.
+The user configures the template's shape and dimensions through the field's UI on the sheet. A "Place Template" button on the field invokes the placement workflow, dropping the configured shape onto the active scene.
+
+> [!NOTE]
+> A `measuredTemplate` field's value is a configuration object, not a number or string. Referencing `self.MyTemplate` in a chat block renders a friendly summary ("0° circle, 5 squares") for the player, but the value won't resolve usefully in numeric or string expressions elsewhere. Use it for placement and chat display; don't try to do math on it.
 
 <img width="548" height="389" alt="image" src="https://github.com/user-attachments/assets/48461cb1-005d-4387-8058-279876649a3d" />
 
@@ -1037,7 +1041,9 @@ Items in inventory maintain their custom actions. Click an item to open its shee
 - Duplicate prevention: dropping an item back into its own inventory won't create a duplicate
 
 ### Pinned Field
-`pinned <ID>` - Creates an interactive data table that displays all items marked as "pinned" on the actor. Each item type shows its appropriate custom actions alongside standard Edit, Send to Chat, and Delete operations.
+`pinned <ID>` - Creates an interactive data table that displays all items the user has marked as "pinned" on the actor.
+
+**How items get pinned.** Each item table on the actor sheet (the table that an `Item[]` field generates, the `inventory<...>` field, etc.) renders a Pin toggle next to each row. Users click the pin icon to toggle pinning on or off for that item. This is a built-in UX, not something you wire up. The `pinned` field on the actor doesn't *cause* items to become pinned — it controls *where* the pinned-items list renders on the sheet.
 
 Example:
 ```js
