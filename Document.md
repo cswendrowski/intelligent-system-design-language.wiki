@@ -1,4 +1,7 @@
-Defines a Document type, which will generate out datamodels, a sheet, and other wiring.
+Defines a Document type — the kind of thing characters or items in your system *are*. Each Document you declare here produces a character sheet (or item sheet), the underlying data fields Foundry needs to store its values, and all the wiring in between.
+
+> [!NOTE]
+> "Document" is Foundry's word for "thing that has a sheet and gets saved to the world." Actors and Items are Documents. You'll see this term in Foundry's own docs too.
 
 Available Types: `actor`, `item`
 
@@ -46,7 +49,7 @@ actor Superhero {
             
             action LevelUp(disabled: self.Experience < 10) {
                 self.Experience -= 10
-                self.Level++
+                self.Level += 1
             }
         }
     }
@@ -111,7 +114,7 @@ section Level {
 
     action LevelUp(disabled: self.Experience < 10) {
         self.Experience -= 10
-        self.Level++
+        self.Level += 1
     }
 }
 ```
@@ -145,7 +148,7 @@ actor Hero {
 
         action LevelUp(when: self.Experience >= 10) {
             self.Experience -= 10
-            self.Level++
+            self.Level += 1
         }
     }
 

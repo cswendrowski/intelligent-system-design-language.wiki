@@ -153,7 +153,7 @@ action EvaluateAllConditions {
     
     each condition in self.StatusEffects {
         if (condition.IsActive) {
-            activeConditions++
+            activeConditions += 1
             totalPenalty += condition.Penalty
             
             // Apply specific condition effects

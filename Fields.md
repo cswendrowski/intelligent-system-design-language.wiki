@@ -40,7 +40,7 @@ tracker Mana(visibility: {
 Another common pattern is disabling an Action when it's not valid to be run:
 ```js
 action Refill(icon: "fa-duotone fa-solid fa-sparkles", visibility: { 
-    if (self.Mana == self.Mana.Max) return Visibility.locked 
+    if (self.Mana equals self.Mana.Max) return Visibility.locked 
     }) 
 {
     self.Mana = self.Mana.Max
@@ -337,15 +337,15 @@ datetime SpellCastTime
 ### Resource
 `resource <ID>(max: <NUMBER or METHOD>)` - A fancier version of `number`, this generates a `current`, `temp`, and `max` field. Renders with an animated bar based on how full the resource is.
 
-**Automatic clamping.** Outside of Edit mode, ISDL clamps `current` into the `[min, max]` range whenever the document re-derives (which happens after every action and on every render). This means action code does *not* need to manually clamp:
+**Automatic clamping.** When the sheet is in Play mode, you don't need to worry about going over `max` or under `min`. ISDL automatically pulls the value back into range right after your action runs and again every time the sheet refreshes. So this is fine:
 
 ```js
 action Heal {
-    self.HP += 100        // Even if this exceeds max, the next derive clamps it back to max
+    self.HP += 100        // Even if this would exceed max, ISDL clamps it back down for you
 }
 ```
 
-If you specifically need the value to be clamped *immediately* (for example, you're going to read it again in the same action and need the post-clamp value), you can clamp explicitly:
+If you need the post-clamp value *inside the same action* — for example, to calculate "how much overheal got wasted" — you can clamp the value yourself before reading it again:
 
 ```js
 action Heal {
@@ -357,7 +357,7 @@ action Heal {
 }
 ```
 
-In Edit mode (when a user is editing the sheet), clamping is intentionally *not* applied so you can temporarily set values outside the configured range while reconfiguring the sheet.
+In Edit mode (when a user is editing the sheet structure), clamping is intentionally *not* applied so you can temporarily set values outside the configured range while reconfiguring.
 
 `min` defaults to allowing negative values (no floor) unless you set one.
 
@@ -695,51 +695,52 @@ Example:
 ```js
 actor Character {
     // Basic stats
-    number strength (label: "Strength")
-    number dexterity (label: "Dexterity")  
-    number intelligence (label: "Intelligence")
-    
+    number Strength(label: "Strength")
+    number Dexterity(label: "Dexterity")
+    number Intelligence(label: "Intelligence")
+
     // Dynamic reference to any number field on this character
-    self<number> primaryAttribute (label: "Primary Attribute")
-    
+    self<number> PrimaryAttribute(label: "Primary Attribute")
+
     // Dynamic reference to any string field
-    self<string> displayName (label: "Display Name")
+    self<string> DisplayName(label: "Display Name")
 }
 
 item Weapon {
-    number damage (label: "Base Damage")
-    number criticalDamage (label: "Critical Damage") 
-    number magicDamage (label: "Magic Damage")
-    
+    number Damage(label: "Base Damage")
+    number CriticalDamage(label: "Critical Damage")
+    number MagicDamage(label: "Magic Damage")
+
     // User chooses which damage value to use as primary
-    self<number> primaryDamage (label: "Primary Damage Type")
+    self<number> PrimaryDamage(label: "Primary Damage Type")
 }
 ```
 
 **User Interface Features:**
 - **Type Filtering** - Only shows properties matching the specified type
-- **Autocomplete Search** - Users can type to filter available options  
+- **Autocomplete Search** - Users can type to filter available options
 - **Live Value Display** - Shows current value of referenced property as a chip
 - **Visual Indicators** - Link icon and crosshairs for easy identification
 
 **Usage in Expressions:**
-Self property references can be used in roll formulas and method expressions:
+Self property references can be used in roll formulas and actions, and ISDL substitutes the *currently chosen* field's value automatically:
 
 ```js
 actor Character {
-    number strength (label: "Strength")
-    self<number> primaryStat (label: "Primary Stat")
-    
-    action "Primary Stat Roll" {
-        roll: "d20 + @primaryStat"
-        chat: [
-            @primaryStat
-        ]
+    number Strength
+    number Dexterity
+    self<number> PrimaryStat(label: "Primary Stat")
+
+    action PrimaryStatRoll {
+        fleeting result = roll(d20 + self.PrimaryStat)
+        chat primaryRoll {
+            result
+        }
     }
 }
 ```
 
-When `primaryStat` references `strength`, the roll becomes `"d20 + @strength"` dynamically.
+When `PrimaryStat` is set to `Strength`, the roll becomes `d20 + Strength`. When the user changes it to `Dexterity`, the same action rolls `d20 + Dexterity` with no code changes.
 
 **Comparison with Parent References:**
 
@@ -853,7 +854,7 @@ actor Character {
         sum: [Weight, Value],
         sumMax: self.CarryCapacity,
         sort: Weight asc,
-        where: {item.system.equipped == false},
+        where: item.Equipped equals false,
         emptySlots: show,
         summary: full
     )
@@ -922,7 +923,7 @@ inventory<Consumable> QuickBar(
 **Filtered Storage:**
 ```js
 inventory<Item> EquippedGear(
-    where: {item.system.equipped == true},
+    where: item.Equipped equals true,
     rows: 2,
     columns: 4
 )

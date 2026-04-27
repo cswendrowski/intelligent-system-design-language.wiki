@@ -126,7 +126,7 @@ item Skill {
     // If uses are left, the default visibility will be used
   })
   {
-    self.UsesLeft--
+    self.UsesLeft -= 1
     // Do something
   }
 }
@@ -161,7 +161,7 @@ item Skill {
     }
   })
   {
-    self.UsesLeft--
+    self.UsesLeft -= 1
     // Do something
     if (parent is PC) {
       fleeting remainingAp = parent.AP - self.ApCost
@@ -187,7 +187,7 @@ actor PC {
     tracker Shields(style: icons, icon: "fa-shield-halved")
     on preApplyDamage (damage) {
         if (self.Shields > 0) {
-            self.Shields--
+            self.Shields -= 1
             damage = 0
             
             chat ShieldAbsorb {
@@ -335,7 +335,7 @@ actor Hero {
         fleeting requiredXP = self.Level * costPerLevel
         
         self.Experience -= requiredXP
-        self.Level++
+        self.Level += 1
         
         fleeting hpGain = roll(1d8) + self.CON
         
@@ -421,7 +421,7 @@ action Attack {
         
         if (isCritical) {
             damage = damage * 2
-            self.CriticalHits++
+            self.CriticalHits += 1
         }
         
         self.Target.HP -= damage
@@ -576,27 +576,27 @@ actor Spellcaster {
     }
     
     function canCastSpell(number spellLevel) returns boolean {
-        if (spellLevel == 1) {
+        if (spellLevel equals 1) {
             return self.Level1Slots > 0
         }
-        else if (spellLevel == 2) {
+        else if (spellLevel equals 2) {
             return self.Level2Slots > 0
         }
-        else if (spellLevel == 3) {
+        else if (spellLevel equals 3) {
             return self.Level3Slots > 0
         }
         return false
     }
-    
+
     function castSpell(number spellLevel) returns nothing {
-        if (spellLevel == 1) {
-            self.Level1Slots--
+        if (spellLevel equals 1) {
+            self.Level1Slots -= 1
         }
-        else if (spellLevel == 2) {
-            self.Level2Slots--
+        else if (spellLevel equals 2) {
+            self.Level2Slots -= 1
         }
-        else if (spellLevel == 3) {
-            self.Level3Slots--
+        else if (spellLevel equals 3) {
+            self.Level3Slots -= 1
         }
     }
     
@@ -678,7 +678,7 @@ actor Character {
     on turnStart {
         // Process ongoing conditions
         if (self.IsStunned and self.StunDuration > 0) {
-            self.StunDuration--
+            self.StunDuration -= 1
             
             if (self.StunDuration <= 0) {
                 self.IsStunned = false
@@ -690,7 +690,7 @@ actor Character {
         
         if (self.IsPoisoned and self.PoisonDuration > 0) {
             self.HP -= roll(1d4)
-            self.PoisonDuration--
+            self.PoisonDuration -= 1
             
             chat PoisonDamage {
                 self.Name + " takes poison damage!"
@@ -850,7 +850,7 @@ actor Character {
     })
     
     action CompleteQuest {
-        self.QuestsCompleted++
+        self.QuestsCompleted += 1
         
         chat QuestComplete {
             "Quest completed!"

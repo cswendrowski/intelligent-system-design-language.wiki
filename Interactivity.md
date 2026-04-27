@@ -24,7 +24,7 @@ ISDL uses a comprehensive visibility system to control when actions appear and h
 ```js
 action LevelUp(visibility: self.Experience >= (self.Level * 1000) ? Visibility.default : Visibility.hidden) {
     self.Experience -= self.Level * 1000
-    self.Level++
+    self.Level += 1
 }
 
 action CastSpell(visibility: self.MP >= 5 and !self.IsStunned ? Visibility.default : Visibility.readonly) {
@@ -60,7 +60,7 @@ action ConditionalSpell(visibility: {
 // Role-based interactions
 action PlayerAction(visibility: User.isGM ? Visibility.readonly : Visibility.default) {
     // GMs can see but not click, players can use normally
-    self.PlayerActions++
+    self.PlayerActions += 1
 }
 
 action SecretGMTool(visibility: Visibility.gmOnly) {
@@ -291,7 +291,7 @@ on appliedDamage(number amount) {
     if (amount > 10) {
         // Heavy damage triggers defensive reaction
         if (self.DefensiveReflexes > 0) {
-            self.DefensiveReflexes--
+            self.DefensiveReflexes -= 1
             self.AC += 2
             
             chat DefensiveReaction {
@@ -306,7 +306,7 @@ on appliedDamage(number amount) {
 on death {
     if (self.Level >= 3 and self.DeathSaves > 0) {
         fleeting deathSave = roll(d20)
-        self.DeathSaves--
+        self.DeathSaves -= 1
         
         if (deathSave >= 15) {
             self.HP = 1
@@ -358,10 +358,10 @@ on levelUpEvent {
     
     // Class-specific benefits
     if (self.Class equals "Wizard") {
-        self.SpellSlots++
+        self.SpellSlots += 1
     }
     else if (self.Class equals "Fighter") {
-        self.AttackBonus++
+        self.AttackBonus += 1
     }
     
     chat LevelUpBenefits {
@@ -546,7 +546,7 @@ action DebugCalculation {
     
     if (damage > 10) {
         log("High damage roll detected!")
-        self.CriticalHits++
+        self.CriticalHits += 1
     }
     
     log("Final values - Damage:", damage, "Crits:", self.CriticalHits)
