@@ -84,54 +84,6 @@ System Folder
 | Less than or equal   | `<=`                  | (same)                |
 | Greater than or equal| `>=`                  | (same)                |
 
-## Color Suggestions
-
-### Attributes
-```
-Strength:     "#dc2626" (red)
-Dexterity:    "#16a34a" (green)
-Constitution: "#ea580c" (orange)
-Intelligence: "#2563eb" (blue)
-Wisdom:       "#7c3aed" (purple)
-Charisma:     "#db2777" (pink)
-```
-
-### Damage Types
-```
-Fire:      "#dc2626"
-Ice:       "#2563eb"
-Lightning: "#7c3aed"
-Poison:    "#16a34a"
-Necrotic:  "#374151"
-Radiant:   "#fbbf24"
-```
-
-## Icon Suggestions
-
-### Combat
-```
-fa-solid fa-sword
-fa-solid fa-shield
-fa-solid fa-fist-raised
-fa-solid fa-magic
-```
-
-### Elements
-```
-fa-solid fa-fire
-fa-solid fa-snowflake
-fa-solid fa-bolt
-fa-solid fa-leaf
-```
-
-### Conditions
-```
-fa-solid fa-skull
-fa-solid fa-heart
-fa-solid fa-eye-slash
-fa-solid fa-running
-```
-
 ## Best Practices
 
 ### Keyword Design
