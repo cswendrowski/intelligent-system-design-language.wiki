@@ -112,7 +112,7 @@ action LevelUpCheck {
     if (self.Experience >= 1000) {
         self.Level += 1
         self.Experience -= 1000
-        self.MaxHP += roll(1d10).total
+        self.MaxHP += roll(1d10)
         
         chat LevelUp {
             self.Name + " levels up!"
@@ -147,11 +147,11 @@ action Attack {
     fleeting attackRoll = roll(d20 + self.AttackBonus)
     fleeting damage = roll(1d8 + self.STR)
 
-    if (attackRoll.total >= self.Target.AC) {
-        self.Target.HP -= damage.total
+    if (attackRoll >= self.Target.AC) {
+        self.Target.HP -= damage
 
         chat Attack {
-            "Hit for " + damage.total + " damage!"
+            "Hit for " + damage + " damage!"
             tag attackRoll
             tag damage
         }
@@ -166,28 +166,27 @@ action Attack {
 
 ### Roll Properties
 
-When you roll dice, the result is a roll *object*, not a plain number. To get the numeric total out of it, use `.total`:
+When you roll dice, the result is a roll *object*. In a numeric context (comparisons, math, assignments, string concatenation), ISDL automatically uses the roll's total — you can write the variable bare:
 
 ```js
 action DetailedAttack {
     fleeting attackRoll = roll(d20 + 5)
 
-    if (attackRoll.total >= self.Target.AC) {
-        self.Target.HP -= roll(1d8).total
+    if (attackRoll >= self.Target.AC) {        // Bare roll: ISDL substitutes the total here
+        self.Target.HP -= roll(1d8)            // Same here
 
         chat Attack {
-            "Attack roll: " + attackRoll.total
+            "Attack roll: " + attackRoll       // And here
             "Hit for damage!"
         }
     }
 }
 ```
 
-**Recommendation:** always write `.total` when you need the number — in comparisons, math, and string concatenation. It makes the code clearer about what kind of value you're working with, and it matches the chat-card examples.
-
-**Shorthand:** ISDL will also accept the bare roll variable in numeric contexts (`if (attackRoll >= 15)` is equivalent to `if (attackRoll.total >= 15)`). This works but is less explicit; the wiki uses `.total` throughout for consistency.
-
-When you pass a roll *object* (not its total) into a chat block, the card renders the roll inline with an expandable breakdown — that's the only place you typically want the object itself rather than `.total`.
+> [!NOTE]
+> **`roll` variables auto-resolve to `.total` in numeric contexts.** When you write `if (attackRoll >= 15)`, ISDL knows you want the number and uses `attackRoll.total` for you. The same applies to math (`damage * 2`), assignments (`self.HP -= damage`), and string concatenation (`"hit for " + damage`). You only need to write `.total` explicitly if you want to be unambiguous (for example, when reading other people's code) — both forms produce identical generated output.
+>
+> **The exception is chat blocks:** when you write a roll variable on its own line inside `chat { ... }` (no math, no concatenation), ISDL renders the *full roll object* — formula, total, and an expandable breakdown — not just the number. That's by design.
 
 ### Common Dice Patterns
 - `roll(d20)` - Twenty-sided die
@@ -217,7 +216,7 @@ action UseSkill {
     fleeting skillRoll = roll(d20 + self.SkillBonus)
     eternal difficulty = 15
 
-    if (skillRoll.total >= difficulty) {
+    if (skillRoll >= difficulty) {
         chat Success {
             "Skill check succeeded!"
             tag skillRoll
@@ -238,7 +237,7 @@ Chat cards display information and results in the game chat. They render in the 
 ```js
 chat AttackResult {
     flavor "Rolling for attack!"
-    "Hit for " + damage.total + " damage!"
+    "Hit for " + damage + " damage!"
     attackRoll
     damage
     tag self.WeaponType
@@ -252,7 +251,7 @@ A chat block contains zero or more lines. Each line is one of:
 
 | Line form              | What it produces                                                                                                | Example                                |
 |------------------------|-----------------------------------------------------------------------------------------------------------------|----------------------------------------|
-| Plain expression       | A line of body text. Strings are shown literally; expressions are evaluated and converted to text.              | `"Hit for " + damage.total + "!"`      |
+| Plain expression       | A line of body text. Strings are shown literally; expressions are evaluated and converted to text.              | `"Hit for " + damage + "!"`            |
 | A roll variable        | Renders the roll inline with an expandable breakdown.                                                           | `attackRoll`                           |
 | `flavor <expression>`  | Renders as the chat card's flavor text at the top. Typically used once at the top of the block.                 | `flavor "You strike!"`                 |
 | `tag <expression>`     | Renders as a small chip at the bottom of the card. Useful for damage type, weapon name, target name, etc.       | `tag self.DamageType`                  |
@@ -313,7 +312,7 @@ action Strike {
     fleeting damage = roll(1d8 + self.STR)
 
     if (target is Monster) {        // Skips the body if no target, or if the target is a different document type
-        target.HP -= damage.total
+        target.HP -= damage
 
         chat hit {
             flavor "Hit " + target.Name + "!"
@@ -380,11 +379,11 @@ action ShowInfo {
 action DrinkPotion {
     if (self.HP < self.HP.max and self.Potions > 0) {
         fleeting healing = roll(2d4 + 2)
-        self.HP += healing.total          // Resource auto-clamps to max on next derive
+        self.HP += healing                // Resource auto-clamps to max on next derive
         self.Potions -= 1
 
         chat Healing {
-            "Healed for " + healing.total + " HP!"
+            "Healed for " + healing + " HP!"
             tag self.HP
         }
     }
@@ -399,21 +398,21 @@ action PerformSkill {
     eternal medium = 15
     eternal hard = 20
 
-    if (roll.total >= hard) {
+    if (roll >= hard) {
         chat SkillResult {
             "Exceptional success!"
             tag roll
         }
         self.Experience += 100
     }
-    else if (roll.total >= medium) {
+    else if (roll >= medium) {
         chat SkillResult {
             "Good success!"
             tag roll
         }
         self.Experience += 50
     }
-    else if (roll.total >= easy) {
+    else if (roll >= easy) {
         chat SkillResult {
             "Basic success."
             tag roll
@@ -440,13 +439,13 @@ action CheckLevelUp {
         self.Level += 1
 
         fleeting hpGain = roll(1d8 + self.CON)
-        self.MaxHP += hpGain.total
+        self.MaxHP += hpGain
         self.HP = self.MaxHP
 
         chat LevelUp {
             "LEVEL UP!"
             "Now level " + self.Level
-            "Gained " + hpGain.total + " max HP"
+            "Gained " + hpGain + " max HP"
             tag self.MaxHP
         }
     }
