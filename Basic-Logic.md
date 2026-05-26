@@ -103,10 +103,10 @@ ISDL provides word-style operators (preferred — they read like English) and sy
 |----------------------|-----------------------|-----------------------|
 | Equal to             | `equals`              | `==`                  |
 | Not equal to         | `!equals`             | `!=`                  |
-| Less than            | `<`                   | (same)                |
-| Greater than         | `>`                   | (same)                |
-| Less than or equal   | `<=`                  | (same)                |
-| Greater than or equal| `>=`                  | (same)                |
+| Less than            | `<`                   | —                     |
+| Greater than         | `>`                   | —                     |
+| Less than or equal   | `<=`                  | —                     |
+| Greater than or equal| `>=`                  | —                     |
 | Contains             | `has`                 | —                     |
 | Does not contain     | `excludes`            | —                     |
 | Starts with          | `startsWith`          | —                     |
