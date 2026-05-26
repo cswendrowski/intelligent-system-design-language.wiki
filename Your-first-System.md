@@ -60,7 +60,7 @@ Regenerate and you can now make the Loot items, but we still need to let PC's ow
 ```diff
 actor PC {
     health resource HP
-++  Loot[] MyLoot
+++  table<Loot> MyLoot
 }
 
 item Loot {
@@ -83,7 +83,7 @@ actor PC {
     attribute Brain(min: 1, max: 10)
     attribute Brawn(min: 1, max: 10)
 
-    Loot[] MyLoot
+    table<Loot> MyLoot
 }
 ```
 
@@ -118,7 +118,7 @@ actor PC {
 ++      }
 ++  }
 
-    Loot[] MyLoot
+    table<Loot> MyLoot
 }
 ```
 
@@ -185,7 +185,7 @@ actor PC {
         }
 ++ }
 
-    Loot[] MyLoot
+    table<Loot> MyLoot
 }
 ```
 
@@ -208,8 +208,8 @@ item Skill {
 actor PC {
     // . . . Rest of file
 
-    Loot[] MyLoot
-++  Skill[] Skills
+    table<Loot> MyLoot
+++  table<Skill> Skills
 }
 ```
 
@@ -331,7 +331,7 @@ item Weapon {
     number AttackBonus
     die DamageDie
     number DamageBonus
-    string DamageType(choices: ["Physical", "Mental"])
+    choice<string> DamageType(choices: ["Physical", "Mental"])
 
     action Roll {
         fleeting attackRoll = roll(d20 + self.UsesAttribute + self.AttackBonus)
@@ -350,9 +350,9 @@ item Weapon {
 actor PC {
     // . . . Rest of file
 
-    Loot[] MyLoot
-    Skill[] Skills
-++  Weapon[] Weapons
+    table<Loot> MyLoot
+    table<Skill> Skills
+++  table<Weapon> Weapons
 }
 ```
 
@@ -371,7 +371,7 @@ item Weapon {
     number AttackBonus
     die DamageDie
     number DamageBonus
-    string DamageType(choices: ["Physical", "Mental"])
+    choice<string> DamageType(choices: ["Physical", "Mental"])
 
     action Roll {
         fleeting attackRoll = roll(d20 + self.UsesAttribute + self.AttackBonus)

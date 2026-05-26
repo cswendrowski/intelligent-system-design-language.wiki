@@ -16,7 +16,7 @@ actor PC {
   attribute Dexterity(min: 1, max: 30, mod: {
     return (self.Dexterity- 10) / 2
   }
-  Equipment[] Equipment
+  table<Equipment> Equipment
 }
 
 item Equipment {
@@ -144,7 +144,7 @@ actor PC {
     self.AP = 3
   }
 
-  Skill[] Skills
+  table<Skill> Skills
 }
 
 item Skill {
@@ -267,7 +267,7 @@ actor PC {
     return total
   })
 
-  Loot[] Loot
+  table<Loot> Loot
 }
 
 item Loot {
@@ -281,7 +281,7 @@ A common pattern in class-based RPGs: picking a class (Barbarian, Mage, Rogue) s
 
 ```js
 actor Hero {
-    string Class(choices: ["Barbarian", "Mage", "Rogue"])
+    choice<string> Class(choices: ["Barbarian", "Mage", "Rogue"])
 
     health resource HP
 

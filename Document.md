@@ -57,7 +57,7 @@ actor Superhero {
     }
 
     page Info(background: hideout) {
-        string Type(choices: ["A", "B", "C"])
+        choice<string> Type(choices: ["A", "B", "C"])
         string Summary
         
         html Background
@@ -143,6 +143,54 @@ section Level {
 ```
 <img width="370" height="266" alt="image" src="https://github.com/user-attachments/assets/2eaed45e-b5a1-47ed-878c-29a1895cedf3" />
 
+## Row
+**Syntax:** `row { <CHILDREN> }`
+
+Places its children side-by-side in a horizontal layout. Use rows to group fields that belong together visually — like putting attribute scores across the sheet instead of stacked vertically.
+
+Example:
+```js
+actor Character {
+    row {
+        attribute Strength(mod: { return (self.Strength - 10) / 2 })
+        attribute Dexterity(mod: { return (self.Dexterity - 10) / 2 })
+        attribute Constitution(mod: { return (self.Constitution - 10) / 2 })
+    }
+    row {
+        attribute Intelligence(mod: { return (self.Intelligence - 10) / 2 })
+        attribute Wisdom(mod: { return (self.Wisdom - 10) / 2 })
+        attribute Charisma(mod: { return (self.Charisma - 10) / 2 })
+    }
+}
+```
+
+Rows can be nested inside pages, sections, and columns.
+
+## Column
+**Syntax:** `column { <CHILDREN> }`
+
+Places its children in a vertical stack. On its own this is the default behavior, but columns become useful inside a `row` to create multi-column layouts.
+
+Example — two-column layout:
+```js
+actor Character {
+    row {
+        column {
+            number Strength
+            number Dexterity
+            number Constitution
+        }
+        column {
+            number Intelligence
+            number Wisdom
+            number Charisma
+        }
+    }
+}
+```
+
+Rows and columns can be freely nested to create any grid layout you need.
+
 Documents, pages, and sections can all contain different types of content:
 
 ## Content Types
@@ -200,3 +248,35 @@ actor Hero {
     hidden number AvailableSkillLevels
 }
 ```
+
+# Combat
+
+## Initiative
+**Syntax:** `initiative(value: <EXPRESSION>)`
+
+Sets the formula used to determine turn order in Foundry VTT's combat tracker. The expression can reference any property on the actor and include dice rolls.
+
+Example:
+```js
+actor Character {
+    attribute Dexterity(mod: { return (self.Dexterity - 10) / 2 })
+    
+    initiative(value: self.Dexterity.mod + roll(d20))
+}
+```
+
+The initiative formula is evaluated when combat begins. The result determines the actor's position in the turn order.
+
+**Common patterns:**
+```js
+// Simple attribute-based
+initiative(value: self.Speed)
+
+// Attribute modifier + dice
+initiative(value: self.Dexterity.mod + roll(d20))
+
+// Multiple modifiers
+initiative(value: self.Reflexes + self.Awareness + roll(d10))
+```
+
+Only actors can have initiative — items do not participate in combat.
