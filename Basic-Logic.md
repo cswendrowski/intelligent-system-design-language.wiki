@@ -107,6 +107,14 @@ ISDL provides word-style operators (preferred — they read like English) and sy
 | Greater than         | `>`                   | (same)                |
 | Less than or equal   | `<=`                  | (same)                |
 | Greater than or equal| `>=`                  | (same)                |
+| Contains             | `has`                 | —                     |
+| Does not contain     | `excludes`            | —                     |
+| Starts with          | `startsWith`          | —                     |
+| Ends with            | `endsWith`            | —                     |
+| Is empty             | `isEmpty`             | —                     |
+| Has content          | `isNotEmpty`          | —                     |
+| Exists               | `exists`              | —                     |
+| Does not exist       | `!exists`             | —                     |
 
 ### Simple Conditions
 

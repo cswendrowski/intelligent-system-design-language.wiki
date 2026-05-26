@@ -73,6 +73,10 @@ ISDL provides word-style operators (preferred — they read like English) and sy
 | `>`        | Greater than                      | `x > 10`               |
 | `<=`       | Less than or equal                | `x <= 5`               |
 | `>=`       | Greater than or equal             | `x >= 10`              |
+| `has`       | Contains value                   | `self.Tags has "magic"` |
+| `excludes`  | Does not contain value           | `self.Tags excludes "cursed"` |
+| `startsWith` | Starts with text               | `self.Name startsWith "Sir"` |
+| `endsWith`   | Ends with text                 | `self.Title endsWith "III"` |
 
 ## Logical Operators
 
@@ -82,12 +86,14 @@ ISDL provides word-style operators (preferred — they read like English) and sy
 | `or` | Logical OR | `a == 1 or b == 2` |
 | `!` | Logical NOT | `!isAlive` |
 
-## Existence Checks
+## Existence & Content Checks
 
 | Operator | Description | Example |
 |----------|-------------|---------|
 | `exists` | Value exists | `self.OptionalField exists` |
 | `!exists` | Value doesn't exist | `self.OptionalField !exists` |
+| `isEmpty` | String or array is empty | `self.Notes isEmpty` |
+| `isNotEmpty` | String or array has content | `self.Inventory isNotEmpty` |
 
 ## Conditional Statements
 
