@@ -133,6 +133,7 @@ To speed up building and enable certain Foundry features such as Resource bars, 
 | [resource](#resource)      	| Complex      	| A special number that wires up resource bars for Tokens and supports "Temporary" values that get removed first. Works with damage application. Use for Health, Mana, Armor, etc. 	|
 | [attribute](#attribute)     	| Complex      	| A special number that calculates a mod value. Use for attribute scores.            	|
 | [tracker](#tracker) | Complex | A slimmer version of Resources that support Temporary values and a variety of visual styles. Use for Mana, Shields, Gauges, etc.
+| [damageTrack](#damage-track) | Complex | A World of Darkness–style damage track with named severity buckets (e.g. bashing/lethal/aggravated). Click to fill, right-click to heal.
 | [money](#money) | Complex | Stores currency with support for both single currency and multi-denomination systems. Includes automatic formatting, currency conversion, and calculator support. Use for Gold/Silver/Bronze, Credits, etc.
 | [measuredTemplate](#measured-template) | Complex | Stores Foundry VTT measured template data for spells and abilities that create areas of effect. |
 | [die](#die-field)          	| String         	| Stores a single die value (d4, d6, d8, etc.) with die step operations. Use for damage dice, skill dice, etc.                                                                                                            	 |
@@ -1202,4 +1203,68 @@ The table shows three columns per damage type: the type name (with icon and colo
 - `label` - Custom label for the field
 - `icon` - Icon for the field header
 - `color` - Color theme
+- `visibility` - Standard visibility control
+
+### Damage Track
+`damageTrack <ID>(max: <NUMBER>, types: [<STRING>, ...])` - A World of Darkness–style damage track. The total number of boxes equals `max`. Damage fills boxes from least severe to most severe; healed boxes return to empty. Boxes are ordered on screen from most severe (left) to least severe, then empty.
+
+**Interaction:**
+- **Left-click** an empty box → fills it with the least-severe damage type
+- **Left-click** a filled box → upgrades it to the next more-severe type (if one exists)
+- **Right-click** any filled box → heals it back to empty
+
+**Example — classic WoD health track:**
+```js
+actor Character {
+    damageTrack Health(max: 7, types: ["bashing", "lethal", "aggravated"])
+}
+```
+
+**Example — two-tier track:**
+```js
+actor Soldier {
+    damageTrack Wounds(max: 10, types: ["scratch", "wound"])
+}
+```
+
+**Data model:** Each type gets its own `NumberField`, plus an `empty` field for unfilled boxes. The sum of all buckets always equals `max`.
+
+```
+system.health.empty      // unfilled boxes
+system.health.bashing    // least severe
+system.health.lethal
+system.health.aggravated // most severe
+```
+
+You can read and write these in actions:
+
+```js
+action HealBashing {
+    if (self.Health.bashing > 0) {
+        self.Health.bashing--
+        self.Health.empty++
+    }
+}
+
+action TakeLethal {
+    if (self.Health.empty > 0) {
+        self.Health.lethal++
+        self.Health.empty--
+    }
+}
+```
+
+**Visual:** Each severity level gets a distinct color and symbol:
+- Least severe: `\` (light blue)
+- Second: `/` (red)
+- Most severe: `X` (purple)
+- Empty: outlined box
+
+A legend below the boxes shows the symbol and name for each type.
+
+**Parameters:**
+- `max` - Total number of boxes on the track
+- `types` - Ordered list of damage type names, from **least** to **most** severe
+- `label` - Custom label
+- `color` - Primary color
 - `visibility` - Standard visibility control
