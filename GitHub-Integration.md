@@ -90,7 +90,7 @@ For iterative development, use the update feature to push changes without creati
 
 **To update your system:**
 1. Make changes to your ISDL file and regenerate
-2. Click "Update Files" in the sidebar or use `Ctrl+Shift+P` → `ISDL - GitHub: Update System`
+2. Click "Update Files" in the sidebar or use `Ctrl+Shift+P` → `ISDL - GitHub: Update Files`
 3. The extension will:
    - Compare file contents with the repository
    - Only upload files that have actually changed
@@ -283,7 +283,7 @@ Access advanced settings through VS Code preferences (`Ctrl+,` → search "ISDL 
 ### Publishing Issues
 
 **"No system files found"**
-- Generate your system first using `ISDL - Generate`
+- Generate your system first using `ISDL: Generate`
 - Check that the generation completed successfully
 - Verify files exist in your configured output directory
 

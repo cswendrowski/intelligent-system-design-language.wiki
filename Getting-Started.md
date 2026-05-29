@@ -57,7 +57,7 @@ This creates a working character sheet in Foundry VTT!
 
 1. Create a new file ending in `.isdl` (like `my-system.isdl`)
 2. Copy the example above into the file
-3. Press **Ctrl+Shift+P** and run "Intelligent System Design Language - Generate"
+3. Press **Ctrl+Shift+P** and run "ISDL: Generate"
 4. Choose your `.isdl` file and your Foundry systems folder as the destination
 5. Launch Foundry and activate your new system!
 

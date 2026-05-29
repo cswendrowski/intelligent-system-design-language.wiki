@@ -44,7 +44,7 @@ Ready to create your first system? Choose your preferred development environment
 ### 📝 **VS Code Extension** (Recommended)
 1. Install the [ISDL extension](https://marketplace.visualstudio.com/items?itemName=IronMooseDevelopment.fsdl) from the VS Code marketplace
 2. Create a new `.isdl` file and start coding with full intellisense support
-3. Use `Ctrl+Shift+P` → `ISDL - Generate` to create your Foundry system
+3. Use `Ctrl+Shift+P` → `ISDL: Generate` to create your Foundry system
 4. Connect to GitHub for easy publishing and sharing
 
 ### 📚 **Learn More**

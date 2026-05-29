@@ -13,7 +13,7 @@ config MyFirstSystem {
 }
 ```
 
-Save this to `myfirstsystem.isdl`, hit `Control + Shift + P` in Visual Studio to bring up the command bar, and search `Intelligent System Design Language - Generate`. 
+Save this to `myfirstsystem.isdl`, hit `Control + Shift + P` in Visual Studio to bring up the command bar, and search `ISDL: Generate`. 
 
 This basic system should now allow you to create a new world based off the System in Foundry. You can't make any Actors nor Items, but it will load!
 
@@ -37,7 +37,7 @@ actor PC {
 }
 ```
 
-Hit `Control + Shift + P` to bring up the command bar again, and this time choose `Intelligent System Design Language - Regenerate` - this will use the last generation options.
+Hit `Control + Shift + P` to bring up the command bar again, and this time choose `ISDL: Regenerate` - this will use the last generation options.
 
 Refresh Foundry and you should now have the option to make new Actors, which will have HP bars. Surely enough to play a game now!
 
