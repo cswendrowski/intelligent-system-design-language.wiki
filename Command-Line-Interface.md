@@ -79,6 +79,57 @@ npm run isdl:generate -- generate my-system.isdl --destination "/path/to/Foundry
 - **Dependencies install automatically.** `npm install -g isdl` pulls everything the generator needs, with the correct platform-specific binaries for your OS.
 - **Same output as the extension.** Whether you generate from the CLI or from [the VS Code extension](Getting-Started), the generated system is identical.
 
-## Editor-agnostic editing
+## Language Server (LSP) — editing outside VS Code
 
-The CLI handles *compiling*. For *editing* `.isdl` files outside VS Code, ISDL's language server speaks the standard [Language Server Protocol](https://microsoft.github.io/language-server-protocol/), so it can provide diagnostics, completion, and validation in any LSP-capable editor (Neovim, etc.). See the repository for the language server entry point (`out/language/main.cjs`), which runs standalone over `--stdio`.
+The CLI handles *compiling*. For *editing* `.isdl` files, ISDL ships a language server that speaks the standard [Language Server Protocol](https://microsoft.github.io/language-server-protocol/), so any LSP-capable editor (Neovim, Emacs, Sublime, Helix, …) gets:
+
+- **Diagnostics** — validation errors and warnings as you type
+- **Completion** — keyword and reference suggestions
+- **Hover** — info on symbols
+- **Go to definition** — jump to referenced documents/fields
+- **Formatting**
+
+Installing the npm package puts an **`isdl-lsp`** command on your PATH:
+
+```bash
+npm install -g isdl
+```
+
+The server communicates over stdio when launched with `--stdio` (the transport editors use):
+
+```bash
+isdl-lsp --stdio
+```
+
+### Neovim
+
+Neovim 0.8+ has a built-in LSP client — no plugin required. Register the `.isdl` filetype and start the server for it:
+
+```lua
+-- Recognize .isdl files
+vim.filetype.add({ extension = { isdl = 'isdl' } })
+
+-- Start the ISDL language server for .isdl buffers
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = 'isdl',
+  callback = function(args)
+    vim.lsp.start({
+      name = 'isdl',
+      cmd = { 'isdl-lsp', '--stdio' },
+      root_dir = vim.fs.root(args.buf, { '.git' }) or vim.fn.getcwd(),
+    })
+  end,
+})
+```
+
+If you cloned the repo instead of installing from npm, point `cmd` at the built server directly:
+
+```lua
+cmd = { 'node', '/path/to/isdl/out/language/main.cjs', '--stdio' },
+```
+
+### Other editors
+
+Any editor with LSP support can use the server — configure it to launch `isdl-lsp --stdio` (or `node /path/to/out/language/main.cjs --stdio`) for the `isdl` language / `*.isdl` files. Consult your editor's LSP client docs for the exact configuration.
+
+> **Syntax highlighting note:** highlighting is delivered to VS Code via a TextMate grammar, which most non-VS-Code editors can't consume directly. The LSP above provides the *semantic* features (diagnostics, completion, etc.) regardless of editor; dedicated highlighting in editors like Neovim would require a tree-sitter grammar, which is not yet provided.
