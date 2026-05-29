@@ -61,6 +61,17 @@ This creates a working character sheet in Foundry VTT!
 4. Choose your `.isdl` file and your Foundry systems folder as the destination
 5. Launch Foundry and activate your new system!
 
+### Prefer the terminal (or a different editor)?
+
+You don't need VS Code to generate a system. Install the CLI from npm and run it from anywhere:
+
+```bash
+npm install -g isdl
+isdl generate my-system.isdl --destination "/path/to/Foundry/Data/systems"
+```
+
+See the [Command Line Interface](Command-Line-Interface) page for full details, including editor-agnostic editing via the language server.
+
 ## Learning Path
 
 **New to ISDL?** Follow this recommended order:
