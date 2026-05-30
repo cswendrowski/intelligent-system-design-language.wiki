@@ -27,6 +27,13 @@ item Spell(svg: "icons/svg/magic.svg", description: "A magical effect", creatabl
 | `description:` | string | Short description shown when creating new instances of this document type. |
 | `creatable:` | boolean | If `false`, users cannot create new instances of this type from the UI (e.g., for abstract base types or NPC-only documents that must be cloned from a template). Default: `true`. |
 | `default:` | boolean | If `true`, this document type is the default selected when creating a new actor or item. Only one type per kind (actor / item) should be marked `default`. |
+| `width:` | integer or `auto` | Default width (in pixels) of the sheet window when first opened. Defaults to 1200 for actors, 1050 for items. Users can still resize. |
+| `height:` | integer or `auto` | Default height (in pixels) of the sheet window when first opened. Defaults to 950 for actors, 875 for items. Use `auto` to size to content. |
+
+```js
+// Open this NPC's sheet at 900x700 instead of the default
+actor NPC(icon: "fa-solid fa-ghost", width: 900, height: 700) { ... }
+```
 
 ## Naming Conventions
 
