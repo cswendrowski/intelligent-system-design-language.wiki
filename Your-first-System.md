@@ -379,7 +379,7 @@ item Weapon {
 
 ++      // This type check is required as it provides safe access to fields on the Monster. If no Monster is targeted, this code won't run.
 ++      if (target is Monster) { 
-++          if (attackRoll < target.AC) {
+++          if (attackRoll < target.ArmorClass) {
 ++              chat miss {
 ++                  flavor "Sorry, you missed!"
 ++                  attackRoll // It's good practice to show them the result even if they miss
