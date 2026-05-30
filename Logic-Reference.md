@@ -151,11 +151,14 @@ self[self.dynamicProperty]     // Dynamic property lookup
 self.property.subProperty      // Nested property access
 ```
 
-### Parent Properties  
+### Parent Properties
+> **Requires a type guard.** `parent.*` only resolves inside an `if (parent is SomeActor) { … }` block, since an Item can be owned by any Actor type. Without it you'll get *"Could not resolve reference to Property"*.
 ```js
-parent.PropertyName                    // Parent document property
-parent[self.dynamicProperty]           // Dynamic parent lookup
-parent.property.subProperty            // Nested parent access
+if (parent is Hero) {
+    parent.PropertyName                    // Parent document property
+    parent[self.dynamicProperty]           // Dynamic parent lookup
+    parent.property.subProperty            // Nested parent access
+}
 ```
 
 ### Target Properties

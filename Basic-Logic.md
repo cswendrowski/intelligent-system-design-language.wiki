@@ -295,22 +295,27 @@ actor PC {
 
 When an action is defined on an Item that is owned by an Actor, `parent` refers to the owning Actor. Use it when an Item action needs to read or change the wearer's stats.
 
+Because an Item can be owned by **any** Actor type, you must tell ISDL which Actor you're working with before touching its properties. Wrap `parent` access in an `if (parent is SomeActor)` type check — exactly like `target`. This both resolves the property names (`parent.Mana` is checked against `SomeActor`'s fields) and safely skips the body when the Item is unowned or owned by a different type:
+
 ```js
 item Spell {
     number Cost
 
     action Cast {
-        parent.Mana -= self.Cost            // Spend caster's Mana
-        parent.XP += 1                      // Caster gets a tick of XP
+        if (parent is Hero) {                   // Required: narrows parent to a Hero
+            parent.Mana -= self.Cost            // Spend caster's Mana
+            parent.XP += 1                      // Caster gets a tick of XP
 
-        chat cast {
-            flavor "Cast " + self.Name + "!"
+            chat cast {
+                flavor "Cast " + self.Name + "!"
+            }
         }
     }
 }
 ```
 
-If the Item isn't owned by an Actor (for example, a Spell sitting in a Compendium with no owner), `parent` is empty and your action should not reach for it.
+> [!IMPORTANT]
+> `parent.Property` only works inside an `if (parent is SomeActor)` block. Without the type check, ISDL can't know which Actor's fields you mean and will report *"Could not resolve reference to Property"*. If the Item isn't owned by an Actor (for example, a Spell sitting in a Compendium with no owner), the `if (parent is …)` check is simply false and the body is skipped.
 
 ### `target` — the Foundry-targeted Token, if any
 
