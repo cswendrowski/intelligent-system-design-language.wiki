@@ -972,17 +972,34 @@ table<Spell> SpellBook(where: item.RequiredLevel <= self.Level)
 <img width="1359" height="322" alt="image" src="https://github.com/user-attachments/assets/0216244c-87d7-469f-bec9-b8011a2019e6" />
 
 **Features:**
-- **Column Management** - Users can show/hide columns and reorder them
+- **Column Management** - Users can show/hide columns and reorder them. The **Image** column is configurable like any other (it can be hidden/reordered via the column dialog), and is shown first by default. The **Name** column is always shown and can be reordered but not hidden.
 - **Advanced Filtering** - Built-in search and filter capabilities
 - **Sorting** - Click column headers to sort data
 - **Drag & Drop** - Items can be dragged to/from the table
 - **Responsive Design** - Automatically adjusts to screen size
 
 **Parameters:**
-- `fields` - Array of field names to display as columns. If not specified, shows all fields
+- `fields` - Array of field names to display as columns *by default*. If not specified, shows all fields. (Users can still toggle any column on/off via the column dialog.)
 - `where` - Filter expression to limit which items appear in the table
 - `icon` - Icon for the table section
 - `label` - Custom label for the table
+- `image` - `true`/`false`. Whether the Image column is visible by default (default `true`). Set `image: false` to hide it out of the box; users can re-enable it from the column dialog.
+
+```js
+// Hide the image column by default
+table<Equipment> EquipmentTable(image: false)
+```
+
+**Visibility:** Tables respect [visibility](#standard-parameters) at two independent levels:
+
+- **The table itself** - A visibility modifier or `visibility:` param on the table hides the whole table tab. `hidden` removes it; `gmOnly`/`secret` show the tab only to the GM / GM & owners.
+  ```js
+  gmOnly table<Spell> GMNotes              // entire tab is GM-only
+  table<Loot> HiddenLoot(visibility: { return Visibility.hidden })
+  ```
+- **Individual columns** - Each column inherits the visibility of the field it displays (defined on the embedded document). A field marked `hidden` is dropped from the table entirely; `gmOnly`/`secret` fields become columns only the GM / GM & owners can see, and they're hidden from the column dialog for other players too.
+
+> **Note:** Per-column `gmOnly`/`secret` gating works for *static* visibility (a modifier or `Visibility.X` value). A column whose visibility is a *method block* can't be resolved per-row, so it is always shown — don't rely on a method-block `gmOnly` to hide a column from players.
 
 ### Macro Field
 `macro <ID>` - Stores a Foundry macro that can be executed. Useful for complex actions or frequently used rolls.
@@ -1134,6 +1151,8 @@ Items are pinned by users from inventory tables or item sheets. The pinned field
 - `icon` - Icon for the field header (default: "fa-solid fa-thumbtack")  
 - `label` - Custom label for the field
 - `color` - Color theme for the pin icons
+
+**Visibility:** Like tables, a visibility modifier or `visibility:` param hides the whole pinned tab — `gmOnly pinned GMFavorites` shows the tab only to the GM, `hidden` removes it entirely.
 
 **Integration with Actions:**
 If you define custom actions on item types, they automatically appear in the pinned field for items of that type:
