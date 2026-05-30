@@ -1,5 +1,8 @@
 # Making your first System
 
+> [!IMPORTANT]
+> **About the `++` and `--` in the examples below:** as this guide builds up your system, code blocks marked ```` ```diff ```` use `++` to show **lines being added** and `--` to show **lines being removed** — this is just a visual highlight of what changed since the previous step. **Do not type the `++` / `--` into your `.isdl` file.** They are not ISDL syntax and will cause errors. Only copy the actual code (e.g. `health resource HP`), not the leading `++`/`--`.
+
 ## The bare minimum
 
 The bare minimal required ISDL file is just the `config`:
