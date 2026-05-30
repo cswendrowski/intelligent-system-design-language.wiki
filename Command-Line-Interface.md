@@ -13,7 +13,7 @@ The CLI uses the exact same generator as the VS Code extension, so the output is
 Install globally from npm (requires **Node.js 18+**):
 
 ```bash
-npm install -g isdl
+npm install -g intelligent-system-design-language
 ```
 
 This adds an `isdl` command to your PATH. (The longer alias `intelligent-system-design-language-cli` is also available if you prefer.)
@@ -76,7 +76,7 @@ npm run isdl:generate -- generate my-system.isdl --destination "/path/to/Foundry
 ## Notes
 
 - **Node.js is required.** Generation runs a bundling step (Vite) under the hood, so the machine needs Node installed — but it does **not** need VS Code or Foundry to generate.
-- **Dependencies install automatically.** `npm install -g isdl` pulls everything the generator needs, with the correct platform-specific binaries for your OS.
+- **Dependencies install automatically.** `npm install -g intelligent-system-design-language` pulls everything the generator needs, with the correct platform-specific binaries for your OS.
 - **Same output as the extension.** Whether you generate from the CLI or from [the VS Code extension](Getting-Started), the generated system is identical.
 
 ## Language Server (LSP) — editing outside VS Code
@@ -92,7 +92,7 @@ The CLI handles *compiling*. For *editing* `.isdl` files, ISDL ships a language 
 Installing the npm package puts an **`isdl-lsp`** command on your PATH:
 
 ```bash
-npm install -g isdl
+npm install -g intelligent-system-design-language
 ```
 
 The server communicates over stdio when launched with `--stdio` (the transport editors use):

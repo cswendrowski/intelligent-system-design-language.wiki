@@ -66,7 +66,7 @@ This creates a working character sheet in Foundry VTT!
 You don't need VS Code to generate a system. Install the CLI from npm and run it from anywhere:
 
 ```bash
-npm install -g isdl
+npm install -g intelligent-system-design-language
 isdl generate my-system.isdl --destination "/path/to/Foundry/Data/systems"
 ```
 
