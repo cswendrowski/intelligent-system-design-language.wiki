@@ -965,7 +965,7 @@ Position values are pixel offsets from the top-left corner of the background ima
 
 Example:
 ```js
-table<Equipment> EquipmentTable(fields: ["Name", "Type", "Weight", "Value"])
+table<Equipment> EquipmentTable(fields: [Name, Type, Weight, Value])
 table<Spell> SpellBook(where: item.RequiredLevel <= self.Level)
 ```
 
@@ -979,7 +979,7 @@ table<Spell> SpellBook(where: item.RequiredLevel <= self.Level)
 - **Responsive Design** - Automatically adjusts to screen size
 
 **Parameters:**
-- `fields` - Array of field names to display as columns *by default*. If not specified, shows all fields. (Users can still toggle any column on/off via the column dialog.)
+- `fields` - List of field names (bare identifiers, **not** quoted strings — e.g. `[Name, Type, Weight]`) to display as columns *by default*. If not specified, shows all fields. (Users can still toggle any column on/off via the column dialog.) `Name` always shows; `Image` shows first by default.
 - `where` - Filter expression to limit which items appear in the table
 - `icon` - Icon for the table section
 - `label` - Custom label for the table
