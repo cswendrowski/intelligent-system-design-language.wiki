@@ -201,7 +201,7 @@ Number also supports several optional parameters. Use as many or as few as you w
 * `icon` - Associates an icon with this property
 * `color` - When paired with `icon`, draws the icon in that color.
 * `min` - Sets the min value this number can be. Computable.
-* `initial` - Sets the initial value this number will have on creation. Static values only, can't be computed.
+* `initial` - Sets the initial value this number will have on creation. A literal number is a true default — applied whenever the value is absent (new docs, resets, imports). It can also be a computed expression (e.g. `initial: { return self.MaxStamina }`), which is applied **once at creation** using the document's computed data, so it can reference `value:` fields and other derived values. An expression `initial` only seeds the field when no value was supplied, so it won't overwrite an explicitly-set value, and it does **not** re-apply on later updates (use `value:` for a field that should always track a formula).
 * `value` - Can be set to either a static or computed value. This will result in the base value of this field always being this output, although Active Effects can still modify the base value. Setting `value` will make the property `readonly` for users. Useful for calculated amounts, such as Defense.
 * `max` - Sets the max value this number can be. Computable.
 * `calculator` - If `true`, shows a calculator icon next to the field that opens an arithmetic dialog (add, subtract, multiply, divide). Automatically shown when `max > 10`. Set to `false` to disable.
@@ -212,6 +212,11 @@ number Level(min: 1, max: 10, initial: 5, icon: "fa-solid fa-chart-line", color:
 number Defense(value: {
   return self.Fight + self.Flight
 })
+
+// Computed initial: ReserveStamina starts equal to MaxStamina at creation,
+// then is freely editable (it won't follow MaxStamina afterwards).
+number MaxStamina(value: { return self.Endurance + 5 })
+number ReserveStamina(initial: { return self.MaxStamina })
 ```
 
 ### String
