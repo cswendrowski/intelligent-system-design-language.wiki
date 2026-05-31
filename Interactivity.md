@@ -138,6 +138,27 @@ Create dynamic prompts that collect user input during gameplay.
 * `height: number | "auto"` - Height of the prompt window
 * `limit: number unit` - Time limit for response
 
+### Supported prompt fields
+
+A prompt is a one-shot input dialog, so it only accepts fields that ask the user for a **single value**. Each field resolves to that value on the result object (e.g. `userInput.ActionType` is the chosen string):
+
+| Field | Result |
+|-------|--------|
+| `string` | the entered text |
+| `number` | the entered number |
+| `boolean` | true / false |
+| `choice<string>` | the chosen value |
+| `choices<string>` | array of chosen values |
+| `choice<damageType>` | the chosen value |
+| `choice<Document>` | the chosen document's UUID |
+| `choices<Document>` | array of UUIDs |
+| `parent<...>` / `self<...>` | reference to the chosen property (e.g. "which attribute to use") |
+| `die` | the chosen die (e.g. `"d8"`) |
+| `dice` | a dice pool object |
+| `date` / `time` / `datetime` | the entered value |
+
+Other field types — `attribute`, `resource`, `tracker`, `money`, `html`, `paperdoll`, tables, inventories, and layout blocks (`row`/`column`/`section`) — are **not** allowed in a prompt (they're persistent or display widgets, not one-shot inputs). Using one is a validation error. To collect a number, use `number`; to pick from options, use a `choice`.
+
 ### Simple Prompts
 
 ```js

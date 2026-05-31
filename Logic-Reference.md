@@ -442,6 +442,9 @@ fleeting result = prompt(<parameters>) {
 - `"gm"` - Game master
 - `"target"` - Targeted player
 
+### Allowed Prompt Fields
+Prompts only accept one-shot **input** fields: `string`, `number`, `boolean`, `choice<string>`, `choices<string>`, `choice<damageType>`, `choice<Document>`, `choices<Document>`, `parent<...>`/`self<...>` references, `die`, `dice`, `date`, `time`, `datetime`. Persistent or display widgets (`attribute`, `resource`, `tracker`, `money`, `html`, `paperdoll`), embedded collections (tables/inventories), and layout blocks are not allowed and produce a validation error. See [Interactivity](Interactivity#supported-prompt-fields).
+
 ### Time Units
 - `ms` - Milliseconds
 - `seconds` - Seconds
