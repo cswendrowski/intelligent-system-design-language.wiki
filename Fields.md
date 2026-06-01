@@ -531,6 +531,23 @@ attribute Wits(min: -1, max: 3, roll: {
 })
 ```
 
+- `function:` — Runs a [function](Advanced-Logic#functions) when the attribute is clicked, for full control over what happens. Use this instead of `roll:` when "roll this stat" isn't enough — multiple rolls, a prompt, conditional chat, or updating fields on the document. Like `roll:`, a clickable overlay is rendered on the attribute; it shows the attribute's own icon rather than a die.
+
+```js
+function PowerStrike {
+    fleeting attack = roll(d20 + self.Might)
+    self.Stamina -= 1
+    chat PowerStrikeCard {
+        flavor "Power Strike! (" + self.Stamina + " stamina left)"
+        attack
+    }
+}
+
+attribute Might(min: 1, max: 30, icon: "fa-solid fa-hand-fist", function: PowerStrike)
+```
+
+The referenced function must take **no required parameters** (the click invokes it with no arguments), and must be defined on the same document. `roll:` and `function:` are mutually exclusive — set one or the other, not both.
+
 ### Tracker
 `tracker <ID>(max: <NUMBER or METHOD>)` - A slimmed-down version of `resource` that supports temporary values and multiple visual styles. Perfect for secondary resources like mana, shields, or special abilities.
 
@@ -777,6 +794,32 @@ table<Spell> CastableSpells(where: item.Level <= self.SpellSlots)
 ```
 
 The same `item.X` alias is used in `where:` clauses on `inventory`, `table`, `choice<DocType>`, and `choices<DocType>` — anywhere a list is being filtered.
+
+**Clicking a row's image to run an action — `imageAction:`**
+
+`imageAction:` makes each row's image clickable, running the named [action](Interactivity#actions) on that item. It's scoped to the image cell only, so it never interferes with the row's other controls (the action buttons, drag-to-reorder, etc.). Hovering the image reveals the action's own icon as an affordance.
+
+The action must be defined on the table's item type:
+
+```js
+actor PC {
+    // Click a weapon's image to attack with it
+    table<Weapon> Weapons(imageAction: Attack)
+}
+
+item Weapon {
+    number Damage
+    action Attack(icon: "fa-solid fa-gavel") {
+        fleeting hit = roll(d20)
+        chat AttackCard {
+            flavor "Attacking with " + self.name
+            hit
+        }
+    }
+}
+```
+
+The other table parameters can be combined freely — e.g. `table<Weapon> Weapons(where: item.Equipped equals true, fields: [Damage], imageAction: Attack)`.
 
 ### Single Item
 `<ITEM NAME> <ID>` - Allows linking to an Item, be it on the same Actor or on another sheet / in the World / in a Compendium. This UX allows dragging an Item to the box to link it.
