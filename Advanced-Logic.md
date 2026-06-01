@@ -62,6 +62,34 @@ action Attack {
 }
 ```
 
+### Functions in Calculated Values
+
+Functions can also be called from calculated fields — `value:`, `min:`, `max:`, `initial:`, and an attribute's `mod:`. This lets you break stat math into small, reusable, named pieces instead of repeating it in every field:
+
+```js
+function GetPowerBonuses() returns number {
+    fleeting total = 0
+    each item in self.Equipment {
+        total += item.PowerBonus
+    }
+    return total
+}
+
+number Power(value: { return self.BasePower + self.GetPowerBonuses() })
+number Damage(value: { return self.Power + self.GetPowerBonuses() })
+```
+
+**Functions used in a calculated value must be pure.** Calculated values are recomputed during data preparation, which runs synchronously, so such a function may only *read* fields and *return* a result. It cannot:
+
+- roll dice — `roll(...)`, `damage(...)`
+- post chat cards — `chat { ... }`
+- modify documents — `self.X = ...`, `self.X++`, `self.X += ...`, `parent.X = ...`, `target.X = ...`
+- prompt the user, play audio, `wait`, or execute macros
+
+If you call an impure function from a calculated value, ISDL reports an error pointing right at it — move that logic into an [action](Interactivity) instead. Purity is transitive: a "pure" function that calls an impure one is itself impure.
+
+> This is also why a function like `roll this stat and post the result` belongs in an `action` (or an attribute's [`roll:`/`function:`](Fields#attribute) click handler), not in a `value:`.
+
 ### Complex Function Example
 
 ```js

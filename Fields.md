@@ -217,7 +217,12 @@ number Defense(value: {
 // then is freely editable (it won't follow MaxStamina afterwards).
 number MaxStamina(value: { return self.Endurance + 5 })
 number ReserveStamina(initial: { return self.MaxStamina })
+
+// Calculated values can call functions to keep the math reusable.
+number Power(value: { return self.BasePower + self.GetPowerBonuses() })
 ```
+
+> A computed `value:`/`min:`/`max:`/`initial:` can call [functions](Advanced-Logic#functions-in-calculated-values), but they must be **pure** — no rolls, chat, document writes (`++`/`+=`/`=`), or prompts. See [Functions in Calculated Values](Advanced-Logic#functions-in-calculated-values).
 
 ### String
 `string <ID>` - A basic string field, default of `""`. Rendered as a text input by default.
