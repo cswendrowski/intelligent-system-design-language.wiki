@@ -1304,7 +1304,22 @@ actor Hero {
 - `color` - Accent color for the chart and average
 - `visibility` - Standard visibility control
 
-> **Prompts:** A `rollVisualizer` can also be placed inside a [prompt](Interactivity). There it renders as a static preview resolved against the rolling document's data. It does not yet update live as you change *other inputs in the same prompt* — that's planned for a future release.
+**Inside a prompt:** A `rollVisualizer` can be placed inside a [prompt](Interactivity) to preview a roll *before* the user commits to it. Use `input.X` to reference the prompt's own input fields — the chart updates **live** as the user edits them. `self.X` still refers to the rolling document, so you can mix both:
+
+```js
+action Strike {
+    fleeting opts = prompt(label: "Strike Roll") {
+        number ExtraDice(min: 0)
+        // Updates live as ExtraDice changes; WeaponBonus comes from the document.
+        rollVisualizer Preview(value: 2d6 + input.ExtraDice + self.WeaponBonus)
+    }
+}
+```
+
+- `input.X` — a sibling prompt input (live/reactive).
+- `self.X` — a field on the rolling document.
+
+> `input.` is only valid inside a prompt, and currently only inside a `rollVisualizer`'s `value:`. Numeric inputs are supported.
 
 ### Damage Track
 `damageTrack <ID>(max: <NUMBER>, types: [<STRING>, ...])` - A World of Darkness–style damage track. The total number of boxes equals `max`. Damage fills boxes from least severe to most severe; healed boxes return to empty. Boxes are ordered on screen from most severe (left) to least severe, then empty.
