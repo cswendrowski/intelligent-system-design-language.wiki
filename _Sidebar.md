@@ -18,6 +18,7 @@
 ## [Basic Logic](Basic-Logic)
 ## [Advanced Logic](Advanced-Logic)
 ## [Interactivity](Interactivity)
+## [Custom Code & Styles](Custom-Code)
 
 ---
 

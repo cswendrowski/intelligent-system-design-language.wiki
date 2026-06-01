@@ -78,6 +78,7 @@ npm run isdl:generate -- generate my-system.isdl --destination "/path/to/Foundry
 - **Node.js is required.** Generation runs a bundling step (Vite) under the hood, so the machine needs Node installed — but it does **not** need VS Code or Foundry to generate.
 - **Dependencies install automatically.** `npm install -g intelligent-system-design-language` pulls everything the generator needs, with the correct platform-specific binaries for your OS.
 - **Same output as the extension.** Whether you generate from the CLI or from [the VS Code extension](Getting-Started), the generated system is identical.
+- **Your custom code survives regeneration.** Hand-written native code in `<id>-custom.mjs` / `<id>-custom.css` is never overwritten — see [Custom Code & Styles](Custom-Code).
 
 ## Language Server (LSP) — editing outside VS Code
 

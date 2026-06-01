@@ -519,7 +519,7 @@ action JSExample {
 ```
 
 > [!WARNING]
-> `@js{...}` is an escape hatch, not a supported feature surface. The block executes inside whatever method ISDL is generating, with access to whatever variables the surrounding code has in scope (typically `this`, `document`, `context`, `update`, `system`, etc. — but the exact set depends on where in the action body you use it). There is no stable contract for what's available; if ISDL's codegen changes, your `@js{...}` blocks may break. Use it for genuine gaps in the language, and prefer ISDL constructs when they exist.
+> `@js{...}` is an escape hatch, not a supported feature surface. The block executes inside whatever method ISDL is generating, with access to whatever variables the surrounding code has in scope (typically `this`, `document`, `context`, `update`, `system`, etc. — but the exact set depends on where in the action body you use it). There is no stable contract for what's available; if ISDL's codegen changes, your `@js{...}` blocks may break. Use it for genuine gaps in the language, and prefer ISDL constructs when they exist. For larger or system-wide native code (settings, extra sheets, UI hooks, module integration), use the stable, regeneration-safe [Custom Code & Styles](Custom-Code) files instead.
 
 ## Expression Precedence
 

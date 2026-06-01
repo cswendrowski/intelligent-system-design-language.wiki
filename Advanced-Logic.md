@@ -523,5 +523,6 @@ Ready for the ultimate ISDL features?
 - **[Interactivity](Interactivity)** - Master prompts, events, and advanced user interaction
 - **[Logic Reference](Logic-Reference)** - Complete syntax and function reference
 - **[Recipes](Recipes)** - Copy-paste solutions for typical RPG mechanics
+- **[Custom Code & Styles](Custom-Code)** - Drop to native Foundry JS/CSS for what the language doesn't cover (settings, extra sheets, UI hooks)
 
 You now have the tools to create sophisticated RPG mechanics! Check out [Recipes](Recipes) for solutions to typical game design challenges.
