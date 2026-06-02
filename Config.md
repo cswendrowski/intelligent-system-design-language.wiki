@@ -18,6 +18,81 @@ Defines basic required info about the System to properly generate.
 ## Author
 `author = "<STRING>"`: A human-friendly string of who wrote the system FSDL
 
+## Settings
+`settings { <SCOPE> { <SETTING>* }* }`: Declares configurable Foundry game
+settings (`game.settings.register`) that appear in the system's settings menu and
+can be read and written from logic.
+
+Settings are grouped by **scope**:
+
+- `world { ... }` — one shared value for the whole world. Only a GM can change it.
+- `client { ... }` — a per-user value, stored on each client.
+
+Inside a scope, declare settings with the field type keywords. Supported types
+are `boolean`, `number`, `string`, and `choice<string>`.
+
+```js
+settings {
+    client {
+        boolean ShowToHit(initial: true, hint: "Show the to-hit number on character sheets")
+    }
+    world {
+        number StartingKarma(initial: 3)
+        choice<string> KarmaInChat(choices: ["Never", "GM Only", "Everyone"], initial: "GM Only")
+    }
+}
+```
+
+**Setting parameters:**
+
+- `initial:` — the default value. Must be a static literal matching the type
+  (`true`/`false`, a number, or a string).
+- `choices:` — for `choice<string>`, the list of allowed string values.
+- `label:` — the display name shown in the settings menu (defaults to a
+  humanized version of the name).
+- `hint:` — optional descriptive text shown under the name.
+
+### Reading and writing settings in logic
+
+Reference a setting from logic with `System.<Name>`. A read can be used in any
+expression position — `if` conditions, comparisons, `return` values, calculated
+`value:` fields, and chat cards.
+
+```js
+// read in an if condition
+if (System.ShowToHit) {
+    log("To-hit is visible")
+}
+
+// read in a calculated value
+number EffectiveKarma(value: { return System.StartingKarma + 1 })
+```
+
+To gate a field on a setting with `visibility:`, use a method block that returns
+a `Visibility` value (`visibility:` expects a `Visibility.X`, not a raw boolean):
+
+```js
+string ToHit(visibility: {
+    if (System.ShowToHit) { return Visibility.default }
+    return Visibility.hidden
+})
+```
+
+You can also assign to a setting to change it. Because a **world**-scoped
+setting can only be changed by a GM, a write to one must be wrapped in an
+`if (User.isGM)` check (the generator enforces this). Client-scoped writes have
+no such restriction.
+
+```js
+// world setting: must be GM-gated
+if (User.isGM) {
+    System.StartingKarma = System.StartingKarma + 1
+}
+
+// client setting: no restriction
+System.ShowToHit = false
+```
+
 # Example
 ```js
 config FabulaUltima {
@@ -25,5 +100,11 @@ config FabulaUltima {
     id = "fabula-ultima"
     description = "Test generation of Fabula Ultima"
     author = "Cody Swendrowski"
+
+    settings {
+        world {
+            choice<string> KarmaInChat(choices: ["Never", "GM Only", "Everyone"], initial: "GM Only")
+        }
+    }
 }
 ```
