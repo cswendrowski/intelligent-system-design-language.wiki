@@ -202,6 +202,7 @@ Combat.end()                  // End combat
 ### Roll Syntax
 ```js
 roll(diceExpression)
+roll(diceExpression, param: value, ...)   // with detection params (below)
 ```
 
 ### Dice Expression Examples
@@ -213,11 +214,69 @@ roll(d20 + self.Modifier)     // d20 plus character modifier
 roll(self.DiceCount + "d6")   // Dynamic dice count
 ```
 
-### Roll Properties
+### Detection Parameters
+
+Optional parameters configure crit/fumble flagging and success counting at roll
+time. They are opt-in — if you don't add the parameter, the matching accessor
+isn't available.
+
 ```js
-fleeting diceRoll = roll(2d6)
-diceRoll.total                // Total result
-diceRoll.dice                 // Individual die results
+roll(d20 + self.STR, crit: 20, fumble: 1)   // natural 20 crits, natural 1 fumbles
+roll(d20 + self.STR, crit: >= 19)           // crit range (19–20)
+roll(5d6, success: >= 5)                     // count dice ≥ 5 as successes
+roll(5d6, success: >= 5, failure: 1)         // 1s subtract from the success count
+```
+
+| Parameter | Meaning |
+|-----------|---------|
+| `crit:` / `fumble:` | Compare the **natural face** of the first die. Bare value (`crit: 20`) means equality; an operator form (`crit: >= 19`) uses that operator. |
+| `success:` / `failure:` | Per-die comparison for success counting. `failure:` subtracts from the success total. |
+
+For total-based crits (compare the modified total, not the die face), branch
+manually: `if (myRoll.total >= 25) { ... }`.
+
+### Roll Properties
+
+```js
+fleeting attack = roll(d20 + self.STR, crit: 20, fumble: 1)
+attack.total                  // Total result (also the value of a bare `attack`)
+attack.crit                   // true if the crit: condition triggered (requires crit:)
+attack.fumble                 // true if the fumble: condition triggered (requires fumble:)
+
+fleeting pool = roll(5d6, success: >= 5, failure: 1)
+pool.successes                // number of successes (requires success:)
+pool.highest                  // highest face rolled
+pool.lowest                   // lowest face rolled
+pool.dice                     // array of face values — iterable with `each`
+pool.count(6)                 // how many dice show a 6
+pool.count(face => face >= 5) // how many dice satisfy a predicate
+pool.contains(1)              // true if any die shows a 1
+pool.contains(face => face >= 5)
+```
+
+`count`/`contains` accept either a face value or a single-parameter predicate
+(`face => ...`). The predicate variable can be any name **except** `die`/`dice`,
+which are reserved field-type keywords — use `face`, `d`, etc.
+
+`pool.dice`, `count`, `contains`, `highest`, and `lowest` see every standing die,
+**including** dice dropped by keep/drop modifiers — so `roll((n)d6 kh1)` plus
+`.contains(1)` still detects a 1 on a discarded die (the EZD6 "spell fizzles"
+pattern).
+
+The chat card automatically highlights a crit (gold) or fumble (red) when a
+`crit:`/`fumble:` parameter is present and triggers.
+
+```js
+// EZD6-style fizzle:
+fleeting cast = roll((self.Dice)d6 kh1)
+if (cast.contains(1)) {
+    chat Spell { "The spell fizzles!" }
+}
+
+// Walk every die:
+each face in cast.dice {
+    log("Rolled a " + face)
+}
 ```
 
 ### Damage Rolls

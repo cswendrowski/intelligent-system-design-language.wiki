@@ -410,24 +410,31 @@ actor Character {
 ```
 
 ### Attack with Critical Hits
+The `crit:` parameter checks the **natural die face**, so a crit is a real natural
+20 — not just a 20+ total after bonuses. The chat card also auto-highlights gold on
+a crit (red on a fumble).
 ```js
 action Attack {
-    fleeting attackRoll = roll(d20 + self.AttackBonus)
-    eternal criticalThreshold = 20
-    
-    if (attackRoll >= self.Target.AC) {
+    fleeting attackRoll = roll(d20 + self.AttackBonus, crit: 20, fumble: 1)
+
+    if (attackRoll.fumble) {
+        chat AttackResult {
+            "Critical miss!"
+            tag attackRoll
+        }
+    }
+    else if (attackRoll >= self.Target.AC) {
         fleeting damage = roll(self.WeaponDamage + self.STR)
-        fleeting isCritical = (attackRoll >= criticalThreshold)
-        
-        if (isCritical) {
+
+        if (attackRoll.crit) {
             damage = damage * 2
             self.CriticalHits += 1
         }
-        
+
         self.Target.HP -= damage
-        
+
         chat AttackResult {
-            isCritical ? "CRITICAL HIT!" : "Attack hits!"
+            attackRoll.crit ? "CRITICAL HIT!" : "Attack hits!"
             "Damage: " + damage
             tag attackRoll
             tag self.Target.HP
@@ -438,6 +445,40 @@ action Attack {
             tag attackRoll
             tag self.Target.AC
         }
+    }
+}
+```
+
+### Dice Pool: Counting Successes
+World of Darkness / Storyteller style — roll a pool, count dice at or above a
+target, with 1s subtracting.
+```js
+action ChannelMagic {
+    fleeting pool = roll((self.Willpower)d10, success: >= 8, failure: 1)
+
+    chat MagicResult {
+        "Rolled " + pool.successes + " success(es)"
+        if (pool.successes <= 0) { "The ritual backfires!" }
+        tag pool
+    }
+}
+```
+
+### Dice Pool: Fail if Any Die Shows a 1 (EZD6)
+Keep-highest pools drop dice, but `contains`/`count` still see the dropped faces —
+so a 1 on a discarded die still fizzles the spell.
+```js
+action CastSpell {
+    fleeting cast = roll((self.SpellDice)d6 kh1)
+
+    if (cast.contains(1)) {
+        chat SpellResult { "The spell fizzles — a 1 was rolled!" }
+    }
+    else if (cast >= self.Difficulty) {
+        chat SpellResult { "Success! (" + cast.total + ")" }
+    }
+    else {
+        chat SpellResult { "The spell fails to take hold." }
     }
 }
 ```
