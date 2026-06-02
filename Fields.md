@@ -1304,22 +1304,24 @@ actor Hero {
 - `color` - Accent color for the chart and average
 - `visibility` - Standard visibility control
 
-**Inside a prompt:** A `rollVisualizer` can be placed inside a [prompt](Interactivity) to preview a roll *before* the user commits to it. Use `input.X` to reference the prompt's own input fields — the chart updates **live** as the user edits them. `self.X` still refers to the rolling document, so you can mix both:
+**Inside a prompt:** A `rollVisualizer` can be placed inside a [prompt](Interactivity) to preview a roll *before* the user commits to it. Use `input.X` to reference the prompt's own input fields — the chart updates **live** as the user edits them. `self.X` still refers to the rolling document, so you can mix both. `input.X` works with `number`, `die`, and `dice` inputs, letting the player build a roll and watch the odds change:
 
 ```js
-action Strike {
-    fleeting opts = prompt(label: "Strike Roll") {
-        number ExtraDice(min: 0)
-        // Updates live as ExtraDice changes; WeaponBonus comes from the document.
-        rollVisualizer Preview(value: 2d6 + input.ExtraDice + self.WeaponBonus)
+action RollBuilder {
+    fleeting build = prompt(label: "Roll Builder") {
+        dice DamageDice          // a pool, e.g. 2d6
+        die BonusDie             // a single die, e.g. d8
+        number FlatBonus
+        // Live "2d6 + d8 + 3" preview; updates as any input changes.
+        rollVisualizer Preview(value: input.DamageDice + input.BonusDie + input.FlatBonus, label: "Expected Result")
     }
 }
 ```
 
-- `input.X` — a sibling prompt input (live/reactive).
+- `input.X` — a sibling prompt input (live/reactive); supports `number`, `die`, and `dice` fields.
 - `self.X` — a field on the rolling document.
 
-> `input.` is only valid inside a prompt, and currently only inside a `rollVisualizer`'s `value:`. Numeric inputs are supported.
+> `input.` is only valid inside a prompt, and currently only inside a `rollVisualizer`'s `value:`.
 
 ### Damage Track
 `damageTrack <ID>(max: <NUMBER>, types: [<STRING>, ...])` - A World of Darkness–style damage track. The total number of boxes equals `max`. Damage fills boxes from least severe to most severe; healed boxes return to empty. Boxes are ordered on screen from most severe (left) to least severe, then empty.
