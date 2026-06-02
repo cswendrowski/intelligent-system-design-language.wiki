@@ -263,7 +263,7 @@ which are reserved field-type keywords — use `face`, `d`, etc.
 `.contains(1)` still detects a 1 on a discarded die (the EZD6 "spell fizzles"
 pattern).
 
-The chat card automatically highlights a crit (gold) or fumble (red) when a
+The chat card automatically highlights a crit (green) or fumble (red) when a
 `crit:`/`fumble:` parameter is present and triggers.
 
 ```js

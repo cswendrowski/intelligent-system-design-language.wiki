@@ -411,7 +411,7 @@ actor Character {
 
 ### Attack with Critical Hits
 The `crit:` parameter checks the **natural die face**, so a crit is a real natural
-20 — not just a 20+ total after bonuses. The chat card also auto-highlights gold on
+20 — not just a 20+ total after bonuses. The chat card also auto-highlights green on
 a crit (red on a fumble).
 ```js
 action Attack {
