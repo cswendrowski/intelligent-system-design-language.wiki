@@ -20,6 +20,8 @@ ISDL provides both a **VS Code extension** and **CLI tool** for development, fea
 ### 🎲 Intelligent Game Mechanics  
 * **Smart Dice Operations** - multiply a d4 by 2 and get a d8, because that makes sense for tabletop games
 * **Enhanced Roll System** showing detailed breakdowns with labeled components
+* **Crit & Fumble Flags** - detect critical hits/fumbles by threshold or mark them yourself, with automatic green/red chat-card highlighting
+* **Dice Pool Inspection** - count successes, detect specific faces, keep highest/lowest, and walk individual dice - perfect for World of Darkness, EZD6, and Shadowrun-style pools
 * **Keywords & Documentation** - define game mechanics that auto-generate player reference journals
 * **Status Effects** - conditional states with automatic application and visual indicators
 * **Conditional Visibility** - show Ki trackers only for Monks, spell slots only for casters, etc.

@@ -240,8 +240,8 @@ manually: `if (myRoll.total >= 25) { ... }`.
 ```js
 fleeting attack = roll(d20 + self.STR, crit: 20, fumble: 1)
 attack.total                  // Total result (also the value of a bare `attack`)
-attack.crit                   // true if the crit: condition triggered (requires crit:)
-attack.fumble                 // true if the fumble: condition triggered (requires fumble:)
+attack.crit                   // true if the crit: condition triggered (read/write — see below)
+attack.fumble                 // true if the fumble: condition triggered (read/write — see below)
 
 fleeting pool = roll(5d6, success: >= 5, failure: 1)
 pool.successes                // number of successes (requires success:)
@@ -262,6 +262,24 @@ which are reserved field-type keywords — use `face`, `d`, etc.
 **including** dice dropped by keep/drop modifiers — so `roll((n)d6 kh1)` plus
 `.contains(1)` still detects a 1 on a discarded die (the EZD6 "spell fizzles"
 pattern).
+
+### Marking Crit/Fumble Manually
+
+When a rule is too complex for a `crit:`/`fumble:` threshold, set the flags
+yourself — `crit`/`fumble` are read/write. A manual value wins over the
+parameter, and you don't need a `crit:`/`fumble:` parameter to set them.
+
+```js
+fleeting wild = roll(2d6)
+if (wild.contains(6)) { wild.crit = true }   // crit on any 6
+if (wild.contains(1)) { wild.fumble = true } // fumble on any 1
+// "nothing" / reset:  wild.crit = false
+```
+
+The chat card auto-highlights from the flags either way. If a roll ends up both
+crit **and** fumble (only really possible via manual marking), it gets a distinct
+rare "crit-fumble" treatment (a green↔red shimmer). `.successes` is the exception
+— it's computed from `success:` and can't be set manually.
 
 The chat card automatically highlights a crit (green) or fumble (red) when a
 `crit:`/`fumble:` parameter is present and triggers.
