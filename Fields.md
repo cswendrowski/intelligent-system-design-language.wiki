@@ -783,7 +783,7 @@ actor PC {
 }
 
 item Equipment {
-    choice<string> Type(choices: ["Armor", "Weapon"])
+    string Type      // e.g. "Armor", "Weapon"
 }
 ```
 
@@ -800,6 +800,10 @@ table<Spell> CastableSpells(where: item.Level <= self.SpellSlots)
 ```
 
 The same `item.X` alias is used in `where:` clauses on `inventory`, `table`, `choice<DocType>`, and `choices<DocType>` — anywhere a list is being filtered.
+
+> ⚠️ **`where:` only filters plain fields.** A `where:` clause compares the *raw stored value*. Choice fields (`choice<string>`, `choice<DocType>`, etc.) store an object like `{ value: "Armor", ... }`, not a bare value, so `where: item.Type equals "Armor"` will **not** match when `Type` is a `choice`. Filter on plain `string`, `number`, or `boolean` fields instead (as in the examples above).
+
+Also note: `fields:` takes **unquoted** field names — `fields: [Name, Type, Weight]`, not `fields: ["Name", "Type", "Weight"]`. Quoted names are a syntax error.
 
 **Clicking a row's image to run an action — `imageAction:`**
 
