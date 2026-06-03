@@ -95,6 +95,7 @@ See the [Command Line Interface](Command-Line-Interface) page for full details, 
 
 ## Get Help
 
+- **[Troubleshooting](Troubleshooting)** - Fixes for common setup, generation, and Linux/editor issues
 - Study the examples in the `examples/` folder
 - Check the Recipes page for common solutions  
 - Join the community discussions on Discord

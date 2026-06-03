@@ -3,6 +3,7 @@
 ## [Getting Started](Getting-Started)
 ## [Your First System](Your-first-System)
 ## [Command Line Interface](Command-Line-Interface)
+## [Troubleshooting](Troubleshooting)
 
 ---
 
