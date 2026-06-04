@@ -11,7 +11,7 @@ Standardized fields support the following parameters:
 * The `icon` parameter, to set an Font Awesome icon
 * The `color` parameter, which is used in replacement of the user's primary color choice
 * The `label` parameter, which overrides the English localization for the label
-* The `theme:` parameter, to override the system theme for just this field (e.g. `attribute Luck(theme: { primary: #8b1e1e })`). See [Theming & Styles](Theming#per-field-overrides).
+* The `theme:` parameter, to override the system theme for just this field (e.g. `attribute Luck(theme: { primary: #8b1e1e })`). See [Theming & Styles](Theming#per-field-overrides). Every field also emits stable CSS classes (`.isdl-field-<name>` and a per-type class) you can target from a sidecar stylesheet — see the [CSS Class Reference](Theming#css-class-reference).
 * Visibility, via either a modifier on the field such as `gmOnly string Thing` or via the `visibility` param, which can return either a visibility or a method that calculates a visibility.
 * Additionally, all number-based fields such as Number, Attribute, Resource, and Tracker support the following:
     * `min` - The minimum value
@@ -123,6 +123,7 @@ These fields map to standard Foundry schema fields, and with enough effort you c
 | [date](#date-time-and-datetime)          	| String         	| Use to store a realworld date, such as "advancement granted" etc.                                                                                                            	                                            | 
 | [time](#date-time-and-datetime)          	| String         	| Use to store a realworld time, such as "last used"  etc.                                                                                                            	                                                     | 
 | [datetime](#date-time-and-datetime)          	| String         	| Use to store a realworld date & time, such as "advancement granted" etc.                                                                                                            	                                     |
+| [image](#image)          	| String         	| A click-to-edit image with a file picker. Stores its own path by default; mark one `primary: true` to bind the document's portrait/token image and place it anywhere in the layout.                                        |
 
 
 ### Common Building Blocks
@@ -420,6 +421,32 @@ datetime SpellCastTime
 ```
 
 <img width="401" height="412" alt="image" src="https://github.com/user-attachments/assets/f1ea601a-f59a-4375-8e1d-22a058f1d876" />
+
+### Image
+`image <ID>` - A click-to-edit image. Clicking it (when the sheet is editable) opens Foundry's file picker; the chosen path is saved automatically. Unlike most fields, the path is set through the picker rather than typed.
+
+By default an `image` field stores its own file path at `system.<id>`, so you can have as many as you like — a faction crest, an item illustration, a region map, etc.
+
+Example:
+```js
+image Crest
+image RegionMap(icon: "fa-solid fa-map")
+```
+
+**The portrait (`primary`)** — mark exactly **one** image field on a document with `primary: true` to bind it to the document's built-in portrait / token image (Foundry's native `img`) instead of a system field:
+
+```js
+image Portrait(primary: true)
+```
+
+This is how you make the portrait **movable**: place that field wherever you want in a `row`, `column`, or `section`, and the portrait renders there. When a document has a `primary` image field, the default portrait in the navigation drawer is automatically hidden so you don't get two. Documents without one keep the drawer portrait exactly as before.
+
+Only one `primary` image is allowed per document (a second is flagged as an error). A `primary` image creates no system field of its own — it reads and writes the document's `img` directly.
+
+Like any field, an image accepts the [standard parameters](#standard-parameters) (`label`, `icon`, `visibility`, `theme`). Because sizing rides the field's `theme`, you can constrain it — e.g. a compact portrait:
+```js
+image Portrait(primary: true, theme: { width: { max: 220px } })
+```
 
 ## Common Building Blocks
 

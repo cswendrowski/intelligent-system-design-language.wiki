@@ -153,15 +153,21 @@ Each container accepts a different slice of the vocabulary — and ISDL validate
 | Tokens | `row` / `column` | `section` |
 |--------|:---:|:---:|
 | `width`, `height` | ✅ | ✅ |
-| `border` | ❌ | ✅ |
+| `border` | ✅ | ✅ |
 | `background`, `text` | ❌ | ✅ |
 | `primary`, `font`, `heading`, `disabledText`, … | ❌ | ❌ |
 
-A **row** and a **column** are pure layout, so they only take **sizing** (`width` / `height`). A **section** is a visible card, so it additionally takes the box chrome that paints that card — `border`, `background`, and `text`. (A section's chrome lands on its inner `<v-card>`; see [Generated class names](#generated-class-names).)
+A **row** and a **column** take **sizing** (`width` / `height`) and a **`border`** — enough to size a band of fields and box it off. A **section** is a visible card, so it additionally takes the **fill** that paints that card — `background` and `text`. (A section's chrome lands on its inner `<v-card>`; see [Generated class names](#generated-class-names).)
+
+> [!NOTE]
+> A `border` on a row or column only renders if you give it a **`width`** — `border { color: #c9a227 }` alone sets the color but no visible line. (A section already has an outlined card border, so color alone recolors it.)
 
 ```isdl
-// ❌ error: a row only accepts sizing tokens
-row(theme: { border: { color: #c9a227 } }) { … }
+// ✅ a bordered, sized row
+row(theme: { width: { max: 800px }, border: { color: #c9a227, width: 2px, radius: 8px } }) { … }
+
+// ❌ error: 'background' is a section fill, not a row/column token
+row(theme: { background: #1a1410 }) { … }
 
 // ❌ error: 'font' is a whole-sheet token, not a section chrome token
 section S(theme: { font: { family: "Roboto" } }) { … }
@@ -264,12 +270,145 @@ Every element ISDL renders carries **stable, predictable classes** so a [sidecar
 .isdl-column { align-content: start; }            // every column
 ```
 
-// Todo: all of the .isdl-number class names and such
-
 > [!NOTE]
 > `<name>` is the ISDL name **lowercased**, with no spaces (names are single identifiers). A field `MaxHealth` → `.isdl-field-maxhealth`; a section `Status Effects` isn't possible (names can't contain spaces), but `StatusEffects` → `.isdl-section-statuseffects`.
 
+### How the two classes combine on one element
+
+The universal `.isdl-field` / `.isdl-field-<name>` marker is **merged onto the same DOM node** that carries the field's own type class (via Vue attribute fall-through onto the single-root component). So a `number XP` renders one element with all of:
+
+```html
+<div class="isdl-number single-wide isdl-field isdl-field-xp"> … </div>
+```
+
+Target `.isdl-field-xp` and `.isdl-number` on the **same** node — not as ancestor/descendant.
+
 These classes are **not** the same thing as the `theme: { }` tokens. The tokens are the high-level, validated, cross-version way to style; the classes are the low-level escape hatch for when a token doesn't exist for what you want. Prefer tokens; reach for the classes from a sidecar when you must.
+
+---
+
+## CSS Class Reference
+
+This is the exhaustive set of stable classes the generator emits. Use it as the lookup when a [sidecar stylesheet](#sidecar-stylesheets) or [`custom.css`](Custom-Code) needs to target something a token can't express. Every class below is emitted by the code generator, not by you — they're safe to target because they survive regeneration.
+
+> [!IMPORTANT]
+> The per-field-type class is **not** a clean `.isdl-<keyword>` for every type. Several types use a legacy or shared class name (an `attribute` is `.isdl-property`, a `string` is `.isdl-string-method`, a `resource` reuses the tracker classes, and the document-choice fields emit *no* type class at all). Always go by the literal class in the tables below, not by the keyword. When in doubt, the universal `.isdl-field-<name>` marker is present on **every** field regardless of type — it's the most reliable hook.
+
+### Per-field-TYPE classes
+
+The class lands on the field component's root element (the same node as the `.isdl-field` marker — see [above](#how-the-two-classes-combine-on-one-element)). The left column is the keyword you write in `.isdl`.
+
+| ISDL field | Type class on the field root | Notes |
+|------------|------------------------------|-------|
+| `number` | `.isdl-number` | Always on the field root. A calculated/derived number additionally puts `.calculated-number` on its inner input. |
+| `string` (with a computed `value`) | `.isdl-string-method` | Read-only computed text. |
+| `string` (plain, editable) | *(none)* | Renders a bare text field; only the universal `.isdl-field` / `.isdl-field-<name>` marker applies. |
+| `attribute` | `.isdl-property` **and** `.attributeExp` | **Not** `.isdl-attribute`. The inner value+mod block also carries `.no-mod` when the attribute has no modifier. |
+| `resource` | `.isdl-tracker` | A resource renders through the tracker component — there is **no** `.isdl-resource`. |
+| `tracker` | `.isdl-tracker` (+ a style class for the chosen tracker style) | |
+| `damageTrack` | `.isdl-damage-track` | Individual pips carry `.damage-box--filled` / `.damage-box--empty`. |
+| `boolean` | `.isdl-boolean` | |
+| `die` | `.isdl-die` | |
+| `dice` | `.isdl-dice-field` | |
+| `measuredTemplate` | `.isdl-tracker` **and** `.isdl-measured-template` | Shares the tracker base. |
+| `paragraph` / `html` | `.isdl-html` | The ProseMirror rich-text editor block. |
+| `string` choice (single) | `.isdl-string-choice` | Also used by damage-type choice fields. |
+| `string` choices (multiple) | `.isdl-string-choices` | |
+| `money` | `.isdl-money` (+ `.isdl-money-denominations` on the denomination breakdown) | |
+| `date` / `time` / `datetime` | `.isdl-datetime` | All three date-like fields share one class. |
+| single-document field | `.isdl-single-document` (+ legacy `.single-document`) | The "drop a linked document here" card. |
+| `paperdoll` | `.isdl-paperdoll` | |
+| `documentChoice` / `documentChoices` | *(no type class)* | Bespoke per-field components; only the universal `.isdl-field-<name>` marker applies. Inner option list uses `.double-wide` / `.flexrow`. |
+| `macro` choice | *(no type class)* | As above — target via `.isdl-field-<name>`. |
+| parent-property reference | `.isdl-parent-property-reference` | A field that mirrors a value from the parent document. |
+| self-property reference | `.isdl-self-property-reference` | |
+| `bonuses` (damage bonuses) | `.isdl-damage-bonuses` | |
+| `resistances` (damage resistances) | `.isdl-damage-resistances` | |
+| `rollVisualizer` | `.isdl-roll-visualizer` | Sub-parts: `.isdl-roll-visualizer__header`, `__label`, `__avg`, `__empty`, `__footer`, `__approx`. |
+
+### Per-field-NAME marker (every field)
+
+| Class | Targets |
+|-------|---------|
+| `.isdl-field` | **Every** field of every type. This is the selector the theme tokens themselves consume. |
+| `.isdl-field-<name>` | One specific field. `<name>` is the ISDL field name **lowercased** (`number MaxHealth` → `.isdl-field-maxhealth`). This is also where a per-field `theme:` override lands. |
+
+### Structural / layout classes
+
+| Class | Targets |
+|-------|---------|
+| `.isdl-section` (+ legacy `.section`) | A `section`'s outer grid cell (`<v-col>`). The visible box is the inner `<v-card>` — target `.isdl-section-<name> .v-card` for box chrome. |
+| `.isdl-section-<name>` | One named section, name lowercased. |
+| `.isdl-row` | A `row` container (`<v-row>`). Rows are unnamed — no per-row class. |
+| `.isdl-column` | A `column` container (`<v-col>`). Columns are unnamed. |
+| `.single-wide` / `.double-wide` | Width hint applied to most field roots — `.double-wide` fields (choices, resistances, etc.) span two grid columns. |
+| `.flexrow` / `.flexcol` | Generic horizontal / vertical flex helpers used inside composite fields. |
+| `.tabs-window` | The tab content window (`<v-tabs-window>`) on a sheet. |
+| `.tabs-container` | A single tab's content pane (`<v-tabs-window-item>`). Carries `data-tab` / `data-type` attributes you can also select on. |
+| `.resource-card` | The outlined card wrapping a resource bar. (`.tracker-card` is styled by the same rule but is a reserved selector — current resource/tracker fields render through `.isdl-tracker`.) |
+| `.prose-mirror-wrapper` | The editing surface inside an `html` / `paragraph` field. |
+
+### Datatable classes
+
+| Class | Targets |
+|-------|---------|
+| `.isdl-datatable` | A generated DataTable (`table`, inventory, effects, pinned lists). |
+| `.datatable` | Legacy alias also present on datatable roots. |
+| `.datatable-drop-zone` | The drop target wrapping a table/inventory field. The universal `.isdl-field-<name>` marker merges onto this `<div>`. |
+| `.isdl-inventory` | An `inventory` field's container. |
+| `.isdl-image-action` | A clickable item-image cell in a table; `.isdl-image-action-overlay` and `.isdl-image-action-btn` are its hover overlay and button. |
+
+### Auto-generated journal / reference classes
+
+The keyword, damage-type, and status-effect journal pages the generator builds use their own family of classes. Style these to theme the auto-documentation a system ships with:
+
+| Class | Targets |
+|-------|---------|
+| `.isdl-journal-section` | A journal section wrapper. |
+| `.isdl-journal-entry` | A single journal entry; sub-parts: `.isdl-journal-header`, `-icon`, `-title`, `-badge`, `-description`, `-condition`, `-condition-label`, `-technical-info`, `-death-note`, `-info-box`, `-info-title`, `-info-list`. |
+| `.isdl-keyword-entry` | A keyword entry (extends `.isdl-journal-entry`). |
+| `.isdl-damage-type-entry` | A damage-type entry (extends `.isdl-journal-entry`). |
+| `.isdl-status-effect-entry` | A status-effect entry (extends `.isdl-journal-entry`); `.isdl-status-effect-image` is its icon. |
+
+### Chat-card classes
+
+Chat cards are **not** part of the sheet, so they can only be styled through `globalStyles` (see [Sidecar stylesheets](#sidecar-stylesheets)). They mostly use standard Foundry classes plus a few generated ones:
+
+| Class | Targets |
+|-------|---------|
+| `.standard-chat-card` / `.chat-card` | The generated chat card root. |
+| `.card-header` / `.chat-header` | The card's header band. |
+| `.dice-roll` / `.dice-result` / `.dice-total` / `.dice-info` | The dice-result block of a roll card. |
+
+### State / modifier classes
+
+ISDL toggles edit-mode, disabled, and locked behaviour through **reactive component props in JavaScript**, not by adding CSS classes — so there is **no** `.edit-mode`, `.disabled`, or `.locked` class to target on a field. The only state-ish classes are the component-internal ones noted above: `.calculated-number` (a number whose value is derived), `.no-mod` (an attribute with no modifier), `.active` (an engaged damage modifier in a chat card), and `.damage-box--filled` / `.damage-box--empty` (damage-track pips). To react to play vs. edit mode, theme via the [`disabledText { }`](#readable-play-mode) token instead.
+
+### Worked example
+
+```scss
+// sheetStyles.scss — theme by stable class, no generated-markup guesswork
+.isdl-field-xp {                       // one specific field, by name
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.isdl-number .v-field {                // every number field's input
+    border-radius: 10px;
+}
+
+.isdl-section-attributes .v-card {     // one section's visible card box
+    box-shadow: 0 0 12px var(--isdl-primary, #0003);
+}
+
+.section .v-card-title {               // every section header
+    border-bottom: 1px solid var(--isdl-primary, #888);
+}
+
+.isdl-datatable {                      // every generated table
+    border-radius: 6px;
+}
+```
 
 ---
 
