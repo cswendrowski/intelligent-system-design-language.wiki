@@ -8,6 +8,7 @@ ISDL provides both a **VS Code extension** and **CLI tool** for development, fea
 
 ### 🎨 Modern User Interface
 * **Vue 3 + Vuetify** powered reactive character sheets for smooth, responsive gameplay
+* **Source-side Theming** - declare colors, fonts, borders, and sizing as `theme { }` tokens (system-wide or per-field), with a sidecar SCSS escape hatch for bespoke atmosphere
 * **Advanced DataTables** with search, filter, sort, and drag-drop functionality - perfect for managing inventories and spell lists
 * **Edit vs Play Mode** toggle for clear distinction between character building and gameplay
 * **Responsive Design** optimized for desktop and tablet use
@@ -58,6 +59,7 @@ Ready to create your first system? Choose your preferred development environment
 **📖 Core Concepts:**
 * **[Documents](Document)** - Actors, items, pages, and sections  
 * **[Fields](Fields)** - All available field types and properties
+* **[Theming & Styles](Theming)** - Colors, fonts, borders, and sizing from source
 * **[Keywords & Journals](Keywords-and-Journals)** - Game mechanics and automatic documentation
 * **[Basic Logic](Basic-Logic)** - Variables, math, conditions, simple actions
 * **[Advanced Logic](Advanced-Logic)** - Functions, loops, complex automation

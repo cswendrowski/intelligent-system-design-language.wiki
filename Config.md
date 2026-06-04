@@ -18,6 +18,36 @@ Defines basic required info about the System to properly generate.
 ## Author
 `author = "<STRING>"`: A human-friendly string of who wrote the system FSDL
 
+## Theme
+`theme { <TOKEN>* }`: Declarative style tokens (colors, fonts, borders, sizing) that
+control the system's look from source. Compiles to CSS custom properties applied across
+every sheet. See **[Theming & Styles](Theming)** for the full vocabulary.
+
+```js
+theme {
+    primary: #c9a227,
+    background: #16130f,
+    text: #d6cfbf,
+    border  { color: #3a3128, radius: 0 },
+    heading { color: #c9a227, transform: "uppercase" }
+}
+```
+
+## Sidecar Stylesheets
+Two optional `.scss` files (paths relative to the `.isdl`) for bespoke styling a theme
+token can't express — web fonts, grain, shadows, chat-card tweaks. Both are compiled and
+auto-scoped to your system. See **[Theming & Styles](Theming#sidecar-stylesheets)**.
+
+- `sheetStyles = "<STRING>"`: scoped to the generated character sheets only.
+- `globalStyles = "<STRING>"`: scoped to the whole system (sheets **and** chat cards,
+  dialogs, and other surfaces).
+
+## User Colors
+`userColors = <BOOLEAN>`: Whether each sheet shows a **Setup Colors** picker letting
+players choose their own primary/secondary/tertiary colors (default `true`). Set
+`false` for an art-directed system whose look should stay fixed. See
+**[Theming & Styles](Theming#per-document-color-pickers)**.
+
 ## Settings
 `settings { <SCOPE> { <SETTING>* }* }`: Declares configurable Foundry game
 settings (`game.settings.register`) that appear in the system's settings menu and

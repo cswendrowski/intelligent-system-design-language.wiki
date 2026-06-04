@@ -11,6 +11,7 @@
 ## [Config](Config)
 ## [Documents](Document)
 ## [Fields](Fields)
+## [Theming & Styles](Theming)
 ## [Keywords & Journals](Keywords-and-Journals)
 
 ---

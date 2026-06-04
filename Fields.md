@@ -11,6 +11,7 @@ Standardized fields support the following parameters:
 * The `icon` parameter, to set an Font Awesome icon
 * The `color` parameter, which is used in replacement of the user's primary color choice
 * The `label` parameter, which overrides the English localization for the label
+* The `theme:` parameter, to override the system theme for just this field (e.g. `attribute Luck(theme: { primary: #8b1e1e })`). See [Theming & Styles](Theming#per-field-overrides).
 * Visibility, via either a modifier on the field such as `gmOnly string Thing` or via the `visibility` param, which can return either a visibility or a method that calculates a visibility.
 * Additionally, all number-based fields such as Number, Attribute, Resource, and Tracker support the following:
     * `min` - The minimum value

@@ -153,6 +153,9 @@ Hooks.once("init", () => {
 > [!NOTE]
 > Generated styles are scoped under your system id (e.g. `.ezd6`). Scope your custom rules the same way to avoid leaking styles into other systems or core Foundry UI.
 
+> [!TIP]
+> For most styling — colors, fonts, borders, sizing — reach for the higher **source-side** layers first: declarative `theme { }` tokens and a sidecar SCSS file. See [Theming & Styles](Theming). `custom.css` is the last resort for tweaks those can't reach.
+
 ## When to reach for what — escape-hatch tiers
 
 ISDL gives you three layers. Prefer the highest one that can do the job:
