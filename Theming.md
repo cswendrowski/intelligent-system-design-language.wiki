@@ -7,7 +7,7 @@ ISDL lets you control a system's look **from the source `.isdl` file** — no ha
 3. **`custom.css`** — the regeneration-safe escape hatch for anything else. See [Custom Code & Styles](Custom-Code).
 
 > [!TIP]
-> Reach for the highest layer that does the job. Most systems only need a `theme { }` block.
+> Reach for the highest layer that does the job. Many systems only need a `theme { }` block.
 
 ---
 
