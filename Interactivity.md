@@ -23,7 +23,7 @@ ISDL uses a comprehensive visibility system to control when actions appear and h
 
 To make visibility depend on document state, use a method block that returns a `Visibility.X` value. Falling through with no `return` keeps the default visibility:
 
-```js
+```kotlin
 action LevelUp(visibility: {
     if (self.Experience < self.Level * 1000) return Visibility.hidden
     // Otherwise: default visibility
@@ -49,7 +49,7 @@ action AdminFunction(visibility: {
 
 ### Advanced Visibility Examples
 
-```js
+```kotlin
 // Complex conditional visibility
 action ConditionalSpell(visibility: {
     if (self.Level < 5) {
@@ -84,7 +84,7 @@ action SecretGMTool(visibility: Visibility.gmOnly) {
 
 Actions support visual customization with icons and colors:
 
-```js
+```kotlin
 action AttackWithFire(icon: "fa-solid fa-fire", color: "#FF4500") {
     fleeting damage = roll(2d6 + self.STR)
     self.Target.HP -= damage
@@ -105,7 +105,7 @@ action StealthMode(icon: "fa-solid fa-mask", color: "#4B0082") {
 
 The `macro action` modifier marks an action as eligible for the Foundry macro hotbar. Players can drag a macro action onto their hotbar to invoke it without opening the sheet.
 
-```js
+```kotlin
 macro action QuickHeal {
     fleeting healing = roll(2d4 + self.WIS)
     self.HP += healing
@@ -161,7 +161,7 @@ Other field types — `attribute`, `resource`, `tracker`, `money`, `html`, `pape
 
 ### Simple Prompts
 
-```js
+```kotlin
 action GetUserChoice {
     fleeting userInput = prompt(
         target: "user",
@@ -184,7 +184,7 @@ action GetUserChoice {
 
 ### GM Decision Prompts
 
-```js
+```kotlin
 action RequestGMDecision {
     fleeting gmDecision = prompt(
         target: "gm", 
@@ -215,7 +215,7 @@ action RequestGMDecision {
 
 ### Complex Interactive Forms
 
-```js
+```kotlin
 action CharacterCreationPrompt {
     fleeting newCharacter = prompt(
         target: "user",
@@ -263,7 +263,7 @@ Respond automatically to game events with hook handlers.
 
 ### Combat Events
 
-```js
+```kotlin
 on combatStart {
     self.Initiative = roll(d20) + self.DEX
     self.ActionsRemaining = 3
@@ -300,7 +300,7 @@ on combatEnd {
 
 ### Health and Damage Events
 
-```js
+```kotlin
 // React to damage with defensive abilities
 on preApplyDamage(number amount, string damageType) {
     if (damageType equals "Fire" and self.FireResistance) {
@@ -357,7 +357,7 @@ on death {
 
 Any identifier you put after `on` becomes a `Hooks.on(<name>, ...)` listener for a Foundry hook of that name. This means you can listen to any hook Foundry itself fires (`createActor`, `updateItem`, `chatMessage`, `renderChatLog`, etc.), as well as hooks fired by modules.
 
-```js
+```kotlin
 // Listen to Foundry's actor-creation hook
 on createActor(actor, options, userId) {
     if (actor.uuid equals self.uuid) {
@@ -377,7 +377,7 @@ on createActor(actor, options, userId) {
 
 Access information about the current user:
 
-```js
+```kotlin
 action ShowWelcome {
     chat Welcome {
         "Welcome, " + User.name + "!"
@@ -399,7 +399,7 @@ action AdminFunction {
 
 ### Combat Integration
 
-```js
+```kotlin
 action EndTurn {
     if (Combat.isMyTurn) {
         self.ActionsUsed = 0
@@ -435,7 +435,7 @@ action CombatAction(visibility: {
 
 Create timed sequences and delays:
 
-```js
+```kotlin
 action DelayedEffect {
     chat Immediate {
         "Spell is charging..."
@@ -466,7 +466,7 @@ action CountdownSequence {
 
 ### Timed Prompts
 
-```js
+```kotlin
 action TimedDecision {
     fleeting quickChoice = prompt(
         target: "user",
@@ -493,7 +493,7 @@ action TimedDecision {
 
 Add sound effects and audio cues to enhance the experience:
 
-```js
+```kotlin
 action PlaySwordStrike {
     play(file: "sounds/sword-hit.wav", volume: 75)
     fleeting damage = roll(1d8) + self.STR
@@ -537,7 +537,7 @@ action EnvironmentalEffect {
 
 ### Logging for Development
 
-```js
+```kotlin
 action DebugCalculation {
     fleeting damage = roll(2d6) + self.STR
     log("Calculated damage:", damage)
@@ -557,7 +557,7 @@ action DebugCalculation {
 
 Inside an action, ISDL queues your assignments (`self.HP -= 5`, etc.) and applies them as a single document update at the end. If you need to *force* the update to apply *before* the action ends — for example, because subsequent code in the same action wants to read the updated value back — call `self.update()`:
 
-```js
+```kotlin
 action ModifyStats {
     self.STR += 2
     self.MaxHP = self.CON * 10
@@ -587,7 +587,7 @@ You generally don't need this — the action's end-of-body flush handles the com
 
 ### Performance Considerations
 
-```js
+```kotlin
 // Good: Cache expensive calculations
 action EfficientInteraction {
     eternal complexCalculation = self.calculateComplexValue()
@@ -607,7 +607,7 @@ action InefficientInteraction(visibility: {
 
 ### Accessibility
 
-```js
+```kotlin
 action AccessibleAction(
     icon: "fa-solid fa-heal",
     color: "#32CD32"

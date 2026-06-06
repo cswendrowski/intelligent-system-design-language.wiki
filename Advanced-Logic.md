@@ -16,7 +16,7 @@ Functions let you create reusable logic that can be called from multiple places,
 - `string` - Returns text
 - `nothing` - Function doesn't return a value
 
-```js
+```kotlin
 // Simple calculation function
 function calculateDamageBonus(string weaponType) returns number {
     if (weaponType equals "Sword") {
@@ -46,7 +46,7 @@ function canCastSpell(number manaCost) returns boolean {
 
 Call functions with `self.functionName()`:
 
-```js
+```kotlin
 action Attack {
     fleeting weaponDamage = roll(2d6)
     fleeting damageBonus = self.calculateDamageBonus(self.WeaponType)
@@ -66,7 +66,7 @@ action Attack {
 
 Functions can also be called from calculated fields — `value:`, `min:`, `max:`, `initial:`, and an attribute's `mod:`. This lets you break stat math into small, reusable, named pieces instead of repeating it in every field:
 
-```js
+```kotlin
 function GetPowerBonuses() returns number {
     fleeting total = 0
     each item in self.Equipment {
@@ -92,7 +92,7 @@ If you call an impure function from a calculated value, ISDL reports an error po
 
 ### Complex Function Example
 
-```js
+```kotlin
 function evaluateSkillCheck(string skillName, number difficulty, boolean hasAdvantage = false) returns boolean {
     fleeting skillBonus = parent[skillName].mod
     fleeting roll1 = roll(d20)
@@ -124,7 +124,7 @@ action AttemptLockpicking {
 
 Iterate over collections and arrays to process multiple items:
 
-```js
+```kotlin
 action CalculateTotalBonus {
     fleeting totalBonus = 0
     
@@ -146,7 +146,7 @@ action CalculateTotalBonus {
 
 Iterate over ranges of numbers:
 
-```js
+```kotlin
 action ProcessMultipleLevels {
     fleeting totalExperience = 0
     
@@ -174,7 +174,7 @@ action CalculateProgression {
 
 ### Complex Iteration Logic
 
-```js
+```kotlin
 action EvaluateAllConditions {
     fleeting activeConditions = 0
     fleeting totalPenalty = 0
@@ -206,7 +206,7 @@ action EvaluateAllConditions {
 
 Beyond basic math, ISDL provides sophisticated mathematical operations:
 
-```js
+```kotlin
 action AdvancedCalculations {
     fleeting rawValue = self.BaseSTR + roll(2d6) - 7
     
@@ -237,7 +237,7 @@ action AdvancedCalculations {
 - `!exists` - Check if value doesn't exist
 - `!equals` - Not equal to
 
-```js
+```kotlin
 action ComplexConditions {
     if (self.Level >= 5 and self.Class equals "Mage" and self.MP >= 10) {
         // Can cast advanced spells
@@ -259,7 +259,7 @@ action ComplexConditions {
 
 ### Complex Nested Conditions
 
-```js
+```kotlin
 action EvaluateCombatOptions {
     if (self.IsInCombat) {
         if (self.HP <= self.MaxHP / 4) {
@@ -290,7 +290,7 @@ action EvaluateCombatOptions {
 
 Access properties of targeted documents:
 
-```js
+```kotlin
 action AttackTarget {
     if (target is Actor) {
         fleeting damage = roll(2d6) + self.STR
@@ -326,7 +326,7 @@ action HealAlly {
 
 Access properties from parent documents (useful for items referencing their owner):
 
-```js
+```kotlin
 // In an item document
 action UseItem {
     fleeting ownerLevel = parent.Level
@@ -347,7 +347,7 @@ action UseItem {
 ## Error Prevention and Validation
 
 ### Safe Array Access
-```js
+```kotlin
 action SafeArrayAccess {
     eternal bonusTable = [1, 2, 4, 6, 8]
     fleeting level = self.Level
@@ -362,7 +362,7 @@ action SafeArrayAccess {
 ```
 
 ### Division by Zero Prevention
-```js
+```kotlin
 action SafeDivision {
     fleeting totalPoints = self.Strength + self.Dexterity + self.Intelligence
     fleeting averageAttribute = 10  // Default value
@@ -376,7 +376,7 @@ action SafeDivision {
 ```
 
 ### Null/Undefined Checks
-```js
+```kotlin
 action ValidateData {
     if (self.Equipment exists and self.Equipment.count > 0) {
         each item in self.Equipment {
@@ -392,7 +392,7 @@ action ValidateData {
 ## Performance Optimization
 
 ### Minimize Complex Calculations in Loops
-```js
+```kotlin
 // Good: Calculate once, use many times
 action EfficientCalculation {
     eternal experienceMultiplier = 1.5
@@ -413,7 +413,7 @@ action InefficientCalculation {
 ```
 
 ### Use Functions for Repeated Logic
-```js
+```kotlin
 function getArmorClass(number baseAC, number dexMod, boolean hasShield) returns number {
     fleeting totalAC = baseAC + dexMod
     if (hasShield) {
@@ -431,7 +431,7 @@ action UpdateDefenses {
 ## Advanced Examples
 
 ### Spell System with Components
-```js
+```kotlin
 function canCastSpell(string spellName, number level, number manaCost) returns boolean {
     if (self.Level < level) {
         return false
@@ -478,7 +478,7 @@ action CastFireball {
 ```
 
 ### Dynamic Difficulty System
-```js
+```kotlin
 function calculateDifficulty() returns number {
     eternal baseDifficulty = 10
     fleeting levelAdjustment = Math.floor(self.Level / 2)

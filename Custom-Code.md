@@ -28,7 +28,7 @@ On the **first** generation, ISDL creates each file with a small placeholder. On
 
 The default `<id>-custom.mjs` looks like this:
 
-```js
+```kotlin
 // Write your custom code and hooks here. This file will not be overwritten by the generator.
 
 Hooks.once("init", () => {});
@@ -41,7 +41,7 @@ Hooks.once("init", () => {});
 
 `<id>-custom.mjs` is registered in `system.json` as a real ES module, loaded right after the generated entry point:
 
-```jsonc
+```kotlinonc
 "esmodules": [
   "system/ezd6-main.mjs",
   "system/ezd6-custom.mjs"
@@ -50,7 +50,7 @@ Hooks.once("init", () => {});
 
 Because it's a normal module loaded at system startup, **every Foundry hook is available at the correct time**. Register `init`-time things inside `Hooks.once("init", …)`, and runtime things in the relevant hook:
 
-```js
+```kotlin
 Hooks.once("init", () => {
     // settings, document/sheet registration, CONFIG tweaks
 });
@@ -77,7 +77,7 @@ Both files are wired into the system's hot-reload configuration (`mjs` and `css`
 
 ### Example — register a setting
 
-```js
+```kotlin
 Hooks.once("init", () => {
     game.settings.register("ezd6", "showToHit", {
         name: "Show To-Hit on Sheet",
@@ -95,7 +95,7 @@ const show = game.settings.get("ezd6", "showToHit");
 
 ### Example — expose a macro helper
 
-```js
+```kotlin
 Hooks.once("ready", () => {
     game.ezd6 = game.ezd6 ?? {};
     // Players can now call game.ezd6.rollHeroDie() from a macro
@@ -107,7 +107,7 @@ Hooks.once("ready", () => {
 
 ### Example — add a button to the Token HUD
 
-```js
+```kotlin
 Hooks.on("renderTokenHUD", (hud, html, data) => {
     const actor = hud.object?.actor;
     if (!actor) return;
@@ -128,7 +128,7 @@ Hooks.on("renderTokenHUD", (hud, html, data) => {
 
 ISDL registers one generated sheet per document type as the default. To offer an *additional* sheet (e.g. a compact "mini" sheet), define a sheet class and register it with `makeDefault: false`:
 
-```js
+```kotlin
 Hooks.once("init", () => {
     // MiniCharacterSheet extends Foundry's actor sheet application —
     // see the Foundry API docs for the base class in your version.

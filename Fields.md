@@ -21,7 +21,7 @@ Standardized fields support the following parameters:
 * String and Boolean also accept a `value` parameter
 
 Visibility, when set via the parameter, can be calculated to allow for complex Visibility rules. For instance, you may want to only display a field if the user is a certain class.
-```js
+```kotlin
 choice<string> HeroType(choices: ["Tank", "Mage", "Rogue"])
 tracker Mana(visibility: {
     if (self.HeroType equals "Mage") return Visibility.default
@@ -30,7 +30,7 @@ tracker Mana(visibility: {
 ```
 `Visiblity.default` will use the standard visibility rules - displayed for all, only editable in EditMode.
 If nothing is returned, `Visibility.default` is the assumed value:
-```js
+```kotlin
 choice<string> HeroType(choices: ["Tank", "Mage", "Rogue"])
 tracker Mana(visibility: {
     if (self.HeroType !equals "Mage") return Visibility.hidden
@@ -39,7 +39,7 @@ tracker Mana(visibility: {
 ```
 
 Another common pattern is disabling an Action when it's not valid to be run:
-```js
+```kotlin
 action Refill(icon: "fa-duotone fa-solid fa-sparkles", visibility: { 
     if (self.Mana equals self.Mana.Max) return Visibility.locked 
     }) 
@@ -52,7 +52,7 @@ action Refill(icon: "fa-duotone fa-solid fa-sparkles", visibility: {
 
 Any field or action can be tagged with a static visibility by writing the visibility name *before* the field's keyword. The same nine names that appear as `Visibility.X` values can be used as prefixes:
 
-```js
+```kotlin
 gmOnly string SecretNote          // Hidden from players
 secret resource Treasure           // GMs/Owners can edit, viewers can't see
 hidden number InternalCounter      // Not rendered on the sheet at all
@@ -89,7 +89,7 @@ Here's a handy chart about visibility & permissions.
 
 Visibility shorthand prefixes (`gmOnly`, `secret`, `hidden`, etc.) are *static* — once written, they always apply. To make visibility *conditional* on a field's state, use the `visibility:` parameter with a method block instead. The block returns a `Visibility.X` value:
 
-```js
+```kotlin
 // Hide the action when there's no healing available
 action Heal(visibility: {
     if (!self.HasHealing) return Visibility.hidden
@@ -169,14 +169,14 @@ It's common to want an Document to own or link to other Documents - usually Item
 `boolean <ID>` - A basic boolean field, renders as a checkbox. Default of `false`.
 
 Example:
-```js
+```kotlin
 boolean Slowed
 boolean Dazed
 ```
 
 A boolean can also be calculated from other fields by providing a `value:` method block. This makes the boolean read-only (the user can't toggle it) and the value automatically reflects the computed result:
 
-```js
+```kotlin
 // True whenever Stress hits the breaking point
 boolean BreakingPoint(value: {
     return self.Stress >= self.Stress.max
@@ -185,7 +185,7 @@ boolean BreakingPoint(value: {
 
 Or with a static value:
 
-```js
+```kotlin
 boolean AlwaysOn(value: true)
 ```
 <img width="412" height="161" alt="image" src="https://github.com/user-attachments/assets/890aa0b8-a223-4c35-8351-a616f82c13bb" />
@@ -194,7 +194,7 @@ boolean AlwaysOn(value: true)
 `number <ID>` - A basic number field, default of `0`.
 
 Example:
-```js
+```kotlin
 number Level
 ```
 <img width="392" height="67" alt="image" src="https://github.com/user-attachments/assets/b9eb5092-2fef-4266-8958-1b5bf9f2e99f" />
@@ -210,7 +210,7 @@ Number also supports several optional parameters. Use as many or as few as you w
 * `calculator` - If `true`, shows a calculator icon next to the field that opens an arithmetic dialog (add, subtract, multiply, divide). Automatically shown when `max > 10`. Set to `false` to disable.
 
 Examples:
-```js
+```kotlin
 number Level(min: 1, max: 10, initial: 5, icon: "fa-solid fa-chart-line", color: #FF7F50)
 number Defense(value: {
   return self.Fight + self.Flight
@@ -231,7 +231,7 @@ number Power(value: { return self.BasePower + self.GetPowerBonuses() })
 `string <ID>` - A basic string field, default of `""`. Rendered as a text input by default.
 
 Example:
-```js
+```kotlin
 string Summary
 ```
 <img width="199" height="72" alt="image" src="https://github.com/user-attachments/assets/a82333a7-e714-4e53-bab1-9d3125583f1e" />
@@ -239,14 +239,14 @@ string Summary
 A string can also be restricted to a list of choices, which instead renders as a dropdown.
 
 Example:
-```js
+```kotlin
 choice<string> Type(choices: ["A", "B", "C"])
 ```
 ![image](https://github.com/user-attachments/assets/1ce8b16d-6045-4631-9123-e9bbc6802859)
 
 
 A string can additionally have a calculated value, which makes it readonly
-```js
+```kotlin
 string TestReadout(value: "Test")
 string ManaReadout(value: {
     return self.Mana + " Mana left"
@@ -257,7 +257,7 @@ string ManaReadout(value: {
 `choice<string> <ID>` - A specialized dropdown field for string choices with enhanced metadata support including icons, colors, custom labels, and arbitrary additional data.
 
 Example:
-```js
+```kotlin
 choice<string> WeaponType(choices: [
     { value: "Sword", label: "Sword", icon: "fa-solid fa-sword", color: "#C0C0C0" },
     { value: "Bow", label: "Bow", icon: "fa-solid fa-bow-arrow", color: "#8B4513" },
@@ -277,7 +277,7 @@ choice<string> Training(choices: [
 This creates a visually rich dropdown where each option displays with its custom icon and color, and can have a different display label than its stored value. Unlike `string` fields with choices, `choice<string>` provides enhanced metadata capabilities.
 
 **Additional metadata** can be attached to each choice and accessed in logic:
-```js
+```kotlin
 action CastSpell {
     fleeting spellRoll = roll(d20 + self.Level + self.Training.bonus)
     fleeting dc = self.Training.checkDC
@@ -295,7 +295,7 @@ action CastSpell {
 `choices<string> <ID>` - The plural form of `choice<string>`. Renders as a multi-select where the user can pick *several* values from the choices list, up to a configurable maximum. Useful for tag systems, "pick 2 of these traits", proficiency lists, etc.
 
 Example:
-```js
+```kotlin
 choices<string> Proficiencies(
     choices: ["Athletics", "Stealth", "Perception", "Persuasion", "Arcana"],
     max: 3
@@ -323,7 +323,7 @@ The selected values are stored as an array — iterate or check membership in yo
 `choice<damageType> <ID>` - A specialized damage type field that automatically generates Active Effects fields for bonuses and resistances, and integrates seamlessly with the `damage()` function for typed damage rolls.
 
 Example:
-```js
+```kotlin
 choice<damageType> WeaponDamage(choices: [
     { value: "Slashing", color: "#C0C0C0", icon: "fa-solid fa-sword", physical: true },
     { value: "Piercing", color: "#8B4513", icon: "fa-solid fa-arrow", physical: true },
@@ -338,7 +338,7 @@ choice<damageType> SpellDamage(choices: [
 ```
 
 **Integration with damage() Function:**
-```js
+```kotlin
 action ElementalAttack {
     fleeting attackDamage = damage(roll: 2d8 + self.STR, type: self.SpellDamage)
     
@@ -381,7 +381,7 @@ When you define `choice<damageType>` fields, the system automatically generates 
 `html <ID>` - A richtext formatting field capable of having content links, inline rolls, and text formatting. Renders twice as wide on a sheet as other Properties. Default of `""`
 
 Example:
-```js
+```kotlin
 html HtmlField
 ```
 <img width="386" height="395" alt="image" src="https://github.com/user-attachments/assets/08aedc3d-dffd-4008-ad05-36c2a7f9f0cb" />
@@ -393,7 +393,7 @@ These fields store real-world temporal information for tracking game events and 
 `date <ID>` - Stores a date value for tracking when events occurred.
 
 Example:
-```js
+```kotlin
 date LastAdvancement
 date CharacterCreated
 ```
@@ -404,7 +404,7 @@ date CharacterCreated
 `time <ID>` - Stores a time value for tracking specific times.
 
 Example:
-```js
+```kotlin
 time SessionStartTime
 time LastUsed
 ```
@@ -415,7 +415,7 @@ time LastUsed
 `datetime <ID>` - Stores both date and time information.
 
 Example:
-```js
+```kotlin
 datetime LastLogin
 datetime SpellCastTime
 ```
@@ -428,14 +428,14 @@ datetime SpellCastTime
 By default an `image` field stores its own file path at `system.<id>`, so you can have as many as you like — a faction crest, an item illustration, a region map, etc.
 
 Example:
-```js
+```kotlin
 image Crest
 image RegionMap(icon: "fa-solid fa-map")
 ```
 
 **The portrait (`primary`)** — mark exactly **one** image field on a document with `primary: true` to bind it to the document's built-in portrait / token image (Foundry's native `img`) instead of a system field:
 
-```js
+```kotlin
 image Portrait(primary: true)
 ```
 
@@ -444,7 +444,7 @@ This is how you make the portrait **movable**: place that field wherever you wan
 Only one `primary` image is allowed per document (a second is flagged as an error). A `primary` image creates no system field of its own — it reads and writes the document's `img` directly.
 
 Like any field, an image accepts the [standard parameters](#standard-parameters) (`label`, `icon`, `visibility`, `theme`). Because sizing rides the field's `theme`, you can constrain it — e.g. a compact portrait:
-```js
+```kotlin
 image Portrait(primary: true, theme: { width: { max: 220px } })
 ```
 
@@ -456,7 +456,7 @@ image Portrait(primary: true, theme: { width: { max: 220px } })
 
 **Automatic clamping.** When the sheet is in Play mode, you don't need to worry about going over `max` or under `min`. ISDL automatically pulls the value back into range right after your action runs and again every time the sheet refreshes. So this is fine:
 
-```js
+```kotlin
 action Heal {
     self.HP += 100        // Even if this would exceed max, ISDL clamps it back down for you
 }
@@ -464,7 +464,7 @@ action Heal {
 
 If you need the post-clamp value *inside the same action* — for example, to calculate "how much overheal got wasted" — you can clamp the value yourself before reading it again:
 
-```js
+```kotlin
 action Heal {
     self.HP += 100
     if (self.HP > self.HP.max) {
@@ -484,7 +484,7 @@ Example:
 <img width="391" height="256" alt="image" src="https://github.com/user-attachments/assets/f442c520-1a36-4b36-8d79-f6c048ce97fa" />
 
 A method can also be provided to calculate the max based on other attributes:
-```js
+```kotlin
 number Warrior
 resource Fate(max: {
     return self.Warrior + 6
@@ -495,7 +495,7 @@ When subtracting from the Resource, temp amounts are automatically removed first
 ![isdl-resource-temp](https://github.com/user-attachments/assets/7ba36660-44f8-4d1c-90ec-29c842bed16e)
 
 `color` Can be set to customize the coloring of the box:
-```js
+```kotlin
 resource Fate(color: #FFF)
 ```
 
@@ -505,7 +505,7 @@ resource Fate(color: #FFF)
 1. Changes to this resource will cause dynamic token rings to flash
 1. The resource is what will be modified by the Damage Applicator
 
-```js
+```kotlin
 health resource Health(max: {
     return self.Warrior + 6 + self.HealthMod
 })
@@ -513,7 +513,7 @@ health resource Health(max: {
 
 The companion tag `wounds` is a visual sibling of `health` for systems where characters accumulate harm rather than lose health (Year Zero "Damage", Forged in the Dark "Stress", etc.). The bar uses a blue/teal gradient where empty is "fine" and full is "in trouble":
 
-```js
+```kotlin
 wounds resource Stress(max: 9)
 ```
 
@@ -525,7 +525,7 @@ wounds resource Stress(max: 9)
 
 `mod:` is **optional**. If you don't provide one, the attribute's `mod` defaults to its own `value` — perfect for systems like PbtA, Forged in the Dark, or Year Zero where the stat *is* the modifier with no separate "score":
 
-```js
+```kotlin
 // PbtA-style: stat range -1..+3, no separate score, no mod calculation needed
 attribute Bold(min: -1, max: 3)
 attribute Cunning(min: -1, max: 3)
@@ -533,7 +533,7 @@ attribute Cunning(min: -1, max: 3)
 
 Provide `mod:` when your system has a score-vs-modifier split (D&D-style):
 
-```js
+```kotlin
 // D&D-style: 1-30 score, derived modifier
 attribute Strength(min: 1, max: 30, mod: {
     return (self.Strength - 10) / 2
@@ -548,14 +548,14 @@ When you reference an attribute in a roll or expression — e.g. `roll(2d6 + sel
 - `style:` — Visual presentation. One of `plain` (the value displayed inline) or `box` (the value displayed in a boxed cell). Default: `box`.
 - `roll:` — Bakes a default roll formula into the attribute. When set, a roll button is rendered alongside the attribute on the sheet that executes this formula. Saves you from defining a separate `action` for the common "roll this stat" case.
 
-```js
+```kotlin
 attribute Brain(min: 1, max: 10, roll: roll(d20 + self.Brain))
 attribute Cunning(min: -1, max: 3, style: plain)
 ```
 
 The `roll:` value can be a single `roll(...)` expression, or a full method block if you need branching:
 
-```js
+```kotlin
 attribute Wits(min: -1, max: 3, roll: {
     fleeting result = roll(2d6 + self.Wits)
     chat witsRoll {
@@ -567,7 +567,7 @@ attribute Wits(min: -1, max: 3, roll: {
 
 - `function:` — Runs a [function](Advanced-Logic#functions) when the attribute is clicked, for full control over what happens. Use this instead of `roll:` when "roll this stat" isn't enough — multiple rolls, a prompt, conditional chat, or updating fields on the document. Like `roll:`, a clickable overlay is rendered on the attribute; it shows the attribute's own icon rather than a die.
 
-```js
+```kotlin
 function PowerStrike {
     fleeting attack = roll(d20 + self.Might)
     self.Stamina -= 1
@@ -586,7 +586,7 @@ The referenced function must take **no required parameters** (the click invokes 
 `tracker <ID>(max: <NUMBER or METHOD>)` - A slimmed-down version of `resource` that supports temporary values and multiple visual styles. Perfect for secondary resources like mana, shields, or special abilities.
 
 Example:
-```js
+```kotlin
 number MagicSkill  
 tracker Mana(max: {
     return self.MagicSkill * 2
@@ -626,14 +626,14 @@ tracker Mana(max: {
 `money <ID>` - A specialized currency field that supports both single currency systems and complex multi-denomination economies with automatic conversion and formatting.
 
 **Single Currency Example:**
-```js
+```kotlin
 money Credits(icon: "fa-solid fa-coins", format: compact, precision: 1)
 ```
 
 Single currency fields work like enhanced number fields with built-in calculator support and automatic formatting for large values. Perfect for simple credit systems, gold-only economies, or any single-unit currency.
 
 **Multi-Denomination Example:**
-```js
+```kotlin
 money Wealth(icon: "fa-solid fa-sack-dollar", display: breakdown) {
     Gold   (value: 10000, icon: "fa-solid fa-coins", color: #FFD700)
     Silver (value: 100,   icon: "fa-solid fa-coins", color: #C0C0C0)
@@ -673,7 +673,7 @@ Multi-denomination fields support three display modes via the `display` paramete
 
 Access and modify money fields in actions and expressions:
 
-```js
+```kotlin
 action AddReward {
     // Single currency
     self.Credits += 500
@@ -715,7 +715,7 @@ Multi-Denomination Parameters:
 
 **Common Use Cases:**
 
-```js
+```kotlin
 // Simple credit system
 money Credits(icon: "fa-solid fa-credit-card", format: auto)
 
@@ -738,7 +738,7 @@ money Reputation(format: compact) {
 `measuredTemplate <ID>` - Stores Foundry VTT measured template configuration (shape, distance, direction, angle, width). Used for spells and abilities that create areas of effect.
 
 Example:
-```js
+```kotlin
 measuredTemplate BlastArea(icon: "fa-solid fa-explosion")
 ```
 
@@ -757,7 +757,7 @@ The user configures the template's shape and dimensions through the field's UI o
 `die <ID>` - Stores a single die value (d4, d6, d8, d10, d12, d20). Supports die step operations and renders with a die icon.
 
 Example:
-```js
+```kotlin
 die DamageDie(initial: "d6", choices: ["d4", "d6", "d8", "d10", "d12"])
 ```
 
@@ -770,7 +770,7 @@ Die fields support intelligent mathematical operations:
 - `self.DamageDie * 2` - Doubles the die size (d4 → d8, d6 → d12)
 - `self.DamageDie / 2` - Halves the die size (d12 → d6, d8 → d4)
 
-```js
+```kotlin
 action PowerUp {
     self.DamageDie += 1  // Upgrade from d6 to d8
     
@@ -789,7 +789,7 @@ action PowerUp {
 `dice <ID>` - Stores a number of dice and a die size such as "2d6".
 
 Example:
-```js
+```kotlin
 dice AttackRoll(choices: ["d4", "d6", "d8", "d10", "d12"])
 ```
 
@@ -805,7 +805,7 @@ dice AttackRoll(choices: ["d4", "d6", "d8", "d10", "d12"])
 `table<ITEM_NAME> <ID>` - A list of 0 or more Items of this Document Type that this Actor owns. Only available on Actor documents. This renders as a table with sort, search, and drag functionality on the sheet.
 
 Example:
-```js
+```kotlin
 actor PC {
     table<Equipment> OwnedEquipment
 }
@@ -819,7 +819,7 @@ item Equipment {
 
 The list of Items can be filtered on properties using the `where` parameter. Inside a `where:` filter, the special name `item` refers to *each item being tested* — it's the iteration alias. So `item.Type` reads the `Type` field on the current item under consideration. `self` inside `where:` still refers to the actor that owns the list, so you can write filters that depend on actor state too:
 
-```js
+```kotlin
 table<Equipment> Armors(where: item.Type equals "Armor")
 table<Equipment> Weapons(where: item.Type equals "Weapon")
 
@@ -839,7 +839,7 @@ Note that `fields:` takes **unquoted** field names — `fields: [Name, Type, Wei
 
 The action must be defined on the table's item type:
 
-```js
+```kotlin
 actor PC {
     // Click a weapon's image to attack with it
     table<Weapon> Weapons(imageAction: Attack)
@@ -863,7 +863,7 @@ The other table parameters can be combined freely — e.g. `table<Weapon> Weapon
 `<ITEM NAME> <ID>` - Allows linking to an Item, be it on the same Actor or on another sheet / in the World / in a Compendium. This UX allows dragging an Item to the box to link it.
 
 Example:
-```js
+```kotlin
 Equipment Armor
 ```
 <img width="184" height="327" alt="image" src="https://github.com/user-attachments/assets/9b8578c8-d06f-4870-93ea-1b01debf6263" />
@@ -902,7 +902,7 @@ To reach the underlying *field object* (e.g., the chosen attribute's `max`, or a
 - `attribute`, `resource`, `tracker`, `number`, `boolean`, `string`, `date`, `time`, `datetime`, `die`, `dice`, `choice`, `paperdoll`, `html`
 
 Example:
-```js
+```kotlin
 // In an Item document
 parent<attribute> AttackAttribute(choices: ["Strength", "Dexterity", "Intelligence"])
 parent<resource> Consumes              // e.g. for a spell that drains Mana, Stamina, etc.
@@ -920,7 +920,7 @@ This creates a dropdown of the parent Actor's matching fields that can be select
 - `attribute`, `resource`, `number`, `boolean`, `string`, `date`, `time`, `datetime`, `die`, `dice`, `tracker`, `choice`, `paperdoll`, `html`
 
 Example:
-```js
+```kotlin
 actor Character {
     // Basic stats
     number Strength(label: "Strength")
@@ -953,7 +953,7 @@ item Weapon {
 **Usage in Expressions:**
 Self property references can be used in roll formulas and actions, and ISDL substitutes the *currently chosen* field's value automatically:
 
-```js
+```kotlin
 actor Character {
     number Strength
     number Dexterity
@@ -982,7 +982,7 @@ When `PrimaryStat` is set to `Strength`, the roll becomes `d20 + Strength`. When
 `choice<DOCUMENT_TYPE> <ID>` - Allows selecting a single document from a searchable dropdown instead of drag-and-drop. Better UX for large collections.
 
 Example:
-```js
+```kotlin
 choice<Spell> ChosenSpell(global: true)  // Can select from world/compendiums
 choice<Equipment> CurrentWeapon         // Limited to owned items
 ```
@@ -995,7 +995,7 @@ choice<Equipment> CurrentWeapon         // Limited to owned items
 `choices<DOCUMENT_TYPE> <ID>` - Allows selecting multiple documents from a searchable dropdown with a configurable maximum limit. Perfect for party members, equipped items, or feature selections.
 
 Example:
-```js
+```kotlin
 choices<Hero> PartyMembers(max: 4)                    // Up to 4 heroes
 choices<Equipment> EquippedArmor(max: 3, global: true) // Up to 3 from world
 choices<Spell> KnownSpells(max: 8, where: item.Level <= self.Level)
@@ -1011,7 +1011,7 @@ choices<Spell> KnownSpells(max: 8, where: item.Level <= self.Level)
 `paperdoll <ID>` - Creates an equipment interface overlaid on a character image. Define slots at specific pixel positions and assign item types to them. Players equip items by clicking slots.
 
 Example:
-```js
+```kotlin
 item Equipment {
     choice<string> Slot(choices: ["Head", "Body", "Hands", "Feet"])
     number Weight
@@ -1050,7 +1050,7 @@ Position values are pixel offsets from the top-left corner of the background ima
 `table<DOCUMENT_TYPE> <ID>` - Creates a customizable data table for displaying structured information. Uses Vuetify DataTables with advanced features like sorting, filtering, and column management.
 
 Example:
-```js
+```kotlin
 table<Equipment> EquipmentTable(fields: [Name, Type, Weight, Value])
 table<Spell> SpellBook(where: item.RequiredLevel <= self.Level)
 ```
@@ -1071,7 +1071,7 @@ table<Spell> SpellBook(where: item.RequiredLevel <= self.Level)
 - `label` - Custom label for the table
 - `image` - `true`/`false`. Whether the Image column is visible by default (default `true`). Set `image: false` to hide it out of the box; users can re-enable it from the column dialog.
 
-```js
+```kotlin
 // Hide the image column by default
 table<Equipment> EquipmentTable(image: false)
 ```
@@ -1079,7 +1079,7 @@ table<Equipment> EquipmentTable(image: false)
 **Visibility:** Tables respect [visibility](#standard-parameters) at two independent levels:
 
 - **The table itself** - A visibility modifier or `visibility:` param on the table hides the whole table tab. `hidden` removes it; `gmOnly`/`secret` show the tab only to the GM / GM & owners.
-  ```js
+  ```kotlin
   gmOnly table<Spell> GMNotes              // entire tab is GM-only
   table<Loot> HiddenLoot(visibility: { return Visibility.hidden })
   ```
@@ -1091,7 +1091,7 @@ table<Equipment> EquipmentTable(image: false)
 `macro <ID>` - Stores a Foundry macro that can be executed. Useful for complex actions or frequently used rolls.
 
 Example:
-```js
+```kotlin
 macro QuickHeal(label: "Quick Heal Spell")
 ```
 <img width="629" height="195" alt="image" src="https://github.com/user-attachments/assets/a7639560-3547-4c84-91df-1893a6f4bc03" />
@@ -1102,14 +1102,14 @@ Use with `self.MacroName.execute()` in actions to run the stored macro.
 `inventory<DocumentType> <ID>` - Creates a visual grid-based inventory system with drag-and-drop support, perfect for managing equipment, items, and resources in a compact, game-like interface.
 
 **Basic Usage:**
-```js
+```kotlin
 actor Character {
     inventory<Item> Backpack
 }
 ```
 
 **Advanced Configuration:**
-```js
+```kotlin
 actor Character {
     inventory<Equipment> MainInventory(
         rows: 4,
@@ -1165,7 +1165,7 @@ The inventory displays items in a customizable grid layout:
 **Common Use Cases:**
 
 **Equipment Bag:**
-```js
+```kotlin
 inventory<Equipment> Backpack(
     rows: 3,
     columns: 5,
@@ -1177,7 +1177,7 @@ inventory<Equipment> Backpack(
 ```
 
 **Hot Bar:**
-```js
+```kotlin
 inventory<Consumable> QuickBar(
     rows: 1,
     columns: 10,
@@ -1187,7 +1187,7 @@ inventory<Consumable> QuickBar(
 ```
 
 **Filtered Storage:**
-```js
+```kotlin
 inventory<Item> EquippedGear(
     where: item.Equipped equals true,
     rows: 2,
@@ -1210,7 +1210,7 @@ Items in inventory maintain their custom actions. Click an item to open its shee
 **How items get pinned.** Each item table on the actor sheet (the table that an `Item[]` field generates, the `inventory<...>` field, etc.) renders a Pin toggle next to each row. Users click the pin icon to toggle pinning on or off for that item. This is a built-in UX, not something you wire up. The `pinned` field on the actor doesn't *cause* items to become pinned — it controls *where* the pinned-items list renders on the sheet.
 
 Example:
-```js
+```kotlin
 actor Character {
     pinned FavoriteItems(icon: "fa-solid fa-thumbtack", label: "Favorite Items")
 }
@@ -1243,7 +1243,7 @@ Items are pinned by users from inventory tables or item sheets. The pinned field
 **Integration with Actions:**
 If you define custom actions on item types, they automatically appear in the pinned field for items of that type:
 
-```js
+```kotlin
 item Weapon {
     action QuickAttack(icon: "fa-solid fa-sword", color: "red") {
         // Custom attack logic
@@ -1267,7 +1267,7 @@ When a weapon is pinned, it shows the QuickAttack button. When a spell is pinned
 `bonuses <ID>` - Displays a read-only summary table showing all damage type bonuses on this document. Works with `choice<damageType>` fields — when you define damage types, the system auto-generates Active Effects fields for each type. The bonuses field collects and displays those values.
 
 Example:
-```js
+```kotlin
 actor Character {
     choice<damageType> DamageTypes(choices: [
         { value: "Slashing", color: "#C0C0C0", icon: "fa-solid fa-sword" },
@@ -1291,7 +1291,7 @@ The table shows each damage type with its icon and color, alongside the current 
 `resistances <ID>` - Displays a read-only summary table showing all damage type resistances on this document. Shows both flat damage reduction and percentage-based resistance for each type. Works with `choice<damageType>` fields.
 
 Example:
-```js
+```kotlin
 actor Character {
     choice<damageType> DamageTypes(choices: [
         { value: "Slashing", color: "#C0C0C0", icon: "fa-solid fa-sword" },
@@ -1316,7 +1316,7 @@ The table shows three columns per damage type: the type name (with icon and colo
 The `value:` parameter uses the same roll-expression syntax as an attribute's `roll:`, so it can reference other fields. On a document sheet the chart **recomputes live** whenever a referenced field changes.
 
 Example:
-```js
+```kotlin
 actor Hero {
     attribute Strength(min: 0, max: 20)
     number WeaponBonus
@@ -1338,7 +1338,7 @@ actor Hero {
 
 **Inside a prompt:** A `rollVisualizer` can be placed inside a [prompt](Interactivity) to preview a roll *before* the user commits to it. Use `input.X` to reference the prompt's own input fields — the chart updates **live** as the user edits them. `self.X` still refers to the rolling document, so you can mix both. `input.X` works with `number`, `die`, and `dice` inputs, letting the player build a roll and watch the odds change:
 
-```js
+```kotlin
 action RollBuilder {
     fleeting build = prompt(label: "Roll Builder") {
         dice DamageDice          // a pool, e.g. 2d6
@@ -1364,14 +1364,14 @@ action RollBuilder {
 - **Right-click** any filled box → heals it back to empty
 
 **Example — classic WoD health track:**
-```js
+```kotlin
 actor Character {
     damageTrack Health(max: 7, types: ["bashing", "lethal", "aggravated"])
 }
 ```
 
 **Example — two-tier track:**
-```js
+```kotlin
 actor Soldier {
     damageTrack Wounds(max: 10, types: ["scratch", "wound"])
 }
@@ -1388,7 +1388,7 @@ system.health.aggravated // most severe
 
 You can read and write these in actions:
 
-```js
+```kotlin
 action HealBashing {
     if (self.Health.bashing > 0) {
         self.Health.bashing--

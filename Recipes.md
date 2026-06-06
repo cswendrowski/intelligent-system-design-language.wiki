@@ -8,7 +8,7 @@ Many D20 systems follow the form of d20 + Attribute mod for their attack. We can
 
 This example takes advantage of the powerful HTML editor to display rolls and other effects that occur on a hit, but more data modeling could be done to replace that with properties instead.
 
-```js
+```kotlin
 actor PC {
   attribute Strength(min: 1, max: 30, mod: {
     return (self.Strength - 10) / 2
@@ -36,7 +36,7 @@ item Equipment {
 
 Often players get granted boons / banes which modify the roll. We can prompt either the current User (no `target`) 
 
-```js
+```kotlin
 item Equipment {
   parent<Attribute> Attribute
   html OnHit
@@ -62,7 +62,7 @@ item Equipment {
 
 or the GM (`target: GM`)
 
-```js
+```kotlin
 item Equipment {
   parent<Attribute> Attribute
   html OnHit
@@ -90,7 +90,7 @@ item Equipment {
 
 Reading target data is available to non-GM's, and allows you to calculate if an attack should hit. `target` will resolve to the first target a user has, and if none are selected the code inside the target check won't run. Checking the document type of the target is a required step, as it helps to ensure safe access to the data - a `Monster` and a `Structure` might have very different data, for instance.
 
-```js
+```kotlin
 actor NPC {
   number ArmorClass
 }
@@ -117,7 +117,7 @@ item Equipment {
 
 Many spells and talents can only be used so often, making it helpful to keep track of uses left automatically and block usage if no uses are left. `tracker` is a good element for this as it allows the max to be controlled by the user, or optionally a `max` can be set in the syntax. Trackers also have built-in UI to refill / empty them. `number` can also be used, although it doesn't allow a user editable max.
 
-```js
+```kotlin
 item Skill {
   tracker UsesLeft(style: slashes)
   
@@ -136,7 +136,7 @@ item Skill {
 
 Many systems track Action Points (AP), and when you're out, your turn is up. Like skill uses, a `tracker` is a good element to use for this. This example takes advantage of `Combat.isMyTurn` to lock the Action to only be available when it's that character's turn
 
-```js
+```kotlin
 actor PC {
   tracker AP(style: slashes, max: 3)
   
@@ -182,7 +182,7 @@ For more advanced setups, you can use the `on preApplyDamage` to adjust the amou
 
 ### Shields prevent all damage
 
-```js
+```kotlin
 actor PC {
     tracker Shields(style: icons, icon: "fa-shield-halved")
     on preApplyDamage (damage) {
@@ -200,7 +200,7 @@ actor PC {
 ```
 
 ### Armor is removed first
-```js
+```kotlin
 actor PC {
     tracker Armor(style: slashes)
     on preApplyDamage (damage) {
@@ -218,7 +218,7 @@ actor PC {
 
 ISDL doesn't currently support attaching damage types to damage, but for now you can do basic flat damage resistances
 
-```js
+```kotlin
 actor PC {
     number DamageResistance(min: 0, max: 100) // 0 would resist no damage, 100 would resist all damage
     on preApplyDamage (damage) {
@@ -231,7 +231,7 @@ actor PC {
 
 This example takes advantage of ISDL's custom Active Effect mode "Add Once". Hidden numbers aren't rendered on the sheet, but can be impacted by Active Effects. Setting up an effect with 3 current Burn AddOnce would add to the Burn when the Effect is added to the sheet.
 
-```js
+```kotlin
 actor PC {
   hidden tracker BurnAmount
   on combatStart {
@@ -256,7 +256,7 @@ actor PC {
 
 If your system cares about things like "how much can I carry", you can use a calculated value to help show that.
 
-```js
+```kotlin
 actor PC {
 
   tracker WeightLimit(style: bar, min: 0, max: 100, value: {
@@ -279,7 +279,7 @@ item Loot {
 
 A common pattern in class-based RPGs: picking a class (Barbarian, Mage, Rogue) should *change* the character — adding stats, resources, or actions that other classes don't have. ISDL doesn't have a class-as-mixin construct, but you can get the same effect with the visibility system: define every possible field on the actor, and use `visibility:` to hide the ones that don't apply.
 
-```js
+```kotlin
 actor Hero {
     choice<string> Class(choices: ["Barbarian", "Mage", "Rogue"])
 
@@ -309,7 +309,7 @@ When the player picks "Barbarian", they see HP and Rage. Picking "Mage" hides Ra
 
 The same pattern works for actions:
 
-```js
+```kotlin
 action Rage(visibility: {
     if (self.Class equals "Barbarian" and self.Rage > 0) return Visibility.default
     return Visibility.hidden
@@ -324,7 +324,7 @@ For larger systems, consider modeling each class as a Class **item** with a `cho
 ## Character Creation and Progression
 
 ### Level-Up System with Experience Points
-```js
+```kotlin
 actor Hero {
     number Level(min: 1, max: 20, value: 1)
     number Experience
@@ -350,7 +350,7 @@ actor Hero {
 ```
 
 ### Point-Buy Attribute System
-```js
+```kotlin
 actor Character {
     number AttributePoints(value: 27)
     
@@ -385,7 +385,7 @@ actor Character {
 ## Advanced Combat Mechanics
 
 ### Armor Class Calculation
-```js
+```kotlin
 actor Character {
     number BaseAC(value: 10)
     attribute Dexterity(mod: { return Math.floor((self.Dexterity - 10) / 2) })
@@ -413,7 +413,7 @@ actor Character {
 The `crit:` parameter checks the **natural die face**, so a crit is a real natural
 20 — not just a 20+ total after bonuses. The chat card also auto-highlights green on
 a crit (red on a fumble).
-```js
+```kotlin
 action Attack {
     fleeting attackRoll = roll(d20 + self.AttackBonus, crit: 20, fumble: 1)
 
@@ -452,7 +452,7 @@ action Attack {
 ### Dice Pool: Counting Successes
 World of Darkness / Storyteller style — roll a pool, count dice at or above a
 target, with 1s subtracting.
-```js
+```kotlin
 action ChannelMagic {
     fleeting pool = roll((self.Willpower)d10, success: >= 8, failure: 1)
 
@@ -467,7 +467,7 @@ action ChannelMagic {
 ### Dice Pool: Fail if Any Die Shows a 1 (EZD6)
 Keep-highest pools drop dice, but `contains`/`count` still see the dropped faces —
 so a 1 on a discarded die still fizzles the spell.
-```js
+```kotlin
 action CastSpell {
     fleeting cast = roll((self.SpellDice)d6 kh1)
 
@@ -484,7 +484,7 @@ action CastSpell {
 ```
 
 ### Damage Type Resistance System
-```js
+```kotlin
 on preApplyDamage(number amount, string damageType) {
     fleeting finalDamage = amount
     
@@ -518,7 +518,7 @@ on preApplyDamage(number amount, string damageType) {
 ## Skill Systems
 
 ### Skill Checks with Degrees of Success
-```js
+```kotlin
 function makeSkillCheck(string skillName, number difficulty) returns boolean {
     fleeting skillBonus = parent[skillName].mod
     fleeting roll = roll(d20) + skillBonus + self.Level
@@ -571,7 +571,7 @@ action PerformSkill {
 ```
 
 ### Advantage/Disadvantage System
-```js
+```kotlin
 function rollWithAdvantage(string diceExpression, boolean hasAdvantage, boolean hasDisadvantage) returns number {
     if (hasAdvantage and !hasDisadvantage) {
         fleeting roll1 = roll(diceExpression)
@@ -608,7 +608,7 @@ function rollWithAdvantage(string diceExpression, boolean hasAdvantage, boolean 
 ## Resource Management
 
 ### Spell Slots System
-```js
+```kotlin
 actor Spellcaster {
     section SpellSlots {
         tracker Level1Slots(max: { return Math.max(1, Math.floor(self.Level / 2)) })
@@ -654,7 +654,7 @@ actor Spellcaster {
 ```
 
 ### Advanced Inventory Weight System
-```js
+```kotlin
 actor Character {
     number CarryingCapacity(value: { return self.STR * 15 })
     
@@ -696,7 +696,7 @@ actor Character {
 ## Status Effects and Conditions
 
 ### Temporary Conditions with Duration
-```js
+```kotlin
 actor Character {
     section StatusEffects {
         boolean IsStunned
@@ -749,7 +749,7 @@ actor Character {
 ```
 
 ### Buff/Debuff System with Timed Effects
-```js
+```kotlin
 actor Character {
     section TemporaryEffects {
         number StrengthBonus
@@ -803,7 +803,7 @@ actor Character {
 ## Economy and Trading
 
 ### Multi-Currency System
-```js
+```kotlin
 actor Character {
     section Currency {
         number Copper
@@ -861,7 +861,7 @@ actor Character {
 ## User Interface Patterns
 
 ### Progress Tracking
-```js
+```kotlin
 actor Character {
     number QuestsCompleted
     number TotalQuests(value: 20)
@@ -905,7 +905,7 @@ actor Character {
 ## Dice and Random Generation
 
 ### Exploding Dice
-```js
+```kotlin
 function explodingRoll(string baseDice, number explodeOn) returns number {
     fleeting total = 0
     fleeting keepRolling = true
@@ -938,7 +938,7 @@ action ExplodingAttack {
 ```
 
 ### Random Tables
-```js
+```kotlin
 action RandomEncounter {
     eternal encounters = [
         "Bandits attack!",

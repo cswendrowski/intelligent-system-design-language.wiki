@@ -242,7 +242,7 @@ The extension automatically creates a GitHub Actions workflow that:
 
 Access advanced settings through VS Code preferences (`Ctrl+,` → search "ISDL GitHub"):
 
-```json
+```kotlinon
 {
   "fsdl.github.defaultBranch": "main",
   "fsdl.github.includeDocumentation": true,

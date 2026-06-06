@@ -101,7 +101,7 @@ When a system loads in Foundry VTT, journals are automatically created to docume
 
 All journal text supports full localization through the `JOURNAL` section in language files:
 
-```json
+```kotlinon
 "JOURNAL": {
     "System": "System",
     "Keywords": "Keywords", 

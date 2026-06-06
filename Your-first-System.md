@@ -13,7 +13,7 @@
 >
 > what you actually type into your `.isdl` file is:
 >
-> ```js
+> ```kotlin
 > actor PC {
 >     health resource HP
 > }
@@ -23,7 +23,7 @@
 
 The bare minimal required ISDL file is just the `config`:
 
-```js
+```kotlin
 config MyFirstSystem {
     label = "My First System"
     id = "my-first-system"
@@ -40,7 +40,7 @@ This basic system should now allow you to create a new world based off the Syste
 
 We'll want at least one Actor to have character sheets. Let's make one:
 
-```js
+```kotlin
 actor PC {
     
 }
@@ -108,7 +108,7 @@ actor PC {
 
 Many F20 based systems use a derived `mod` value from the attribute value. If your system follows a model like that, you can configure the mod calculation like in this example:
 
-```js
+```kotlin
 attribute Strength(min: 1, max: 30, mod: {
     return (self.Strength - 10) / 2
 }
@@ -144,7 +144,7 @@ actor PC {
 > [!TIP]
 > As of a recent update, you can also embed the roll directly into the Attribute
 
-```js
+```kotlin
     attribute Brain(min: 1, max: 10, roll: roll(d20 + self.Brain))
 ```
 
@@ -154,7 +154,7 @@ Let's break down what we just did:
 
 1) Variables are how we store values temporarily. `fleeting` variables can have their values change, but `eternal` ones won't accept new values:
 
-```js
+```kotlin
 fleeting myCoolValue = 0
 myCoolValue = 2 // Now 2
 
@@ -166,7 +166,7 @@ myOtherCoolValue = 2 // Will error and still be 0
 
 3) `roll` is how we build a Roll. You can do arbritary rolls:
 
-```js
+```kotlin
 fleeting rollResult = roll(d20 + 6)
 log(rollResult.total) // Logs the result
 ```
@@ -216,7 +216,7 @@ Most F20 systems also allow you to have Skills one is trained in that get added 
 
 If your system only has a handful of Skills that never change, you could manually create fields and actions for each Skill, like we did with our Attributes. It's more flexible, however, to instead represent Skills as Items, allowing arbritary Skills to be created and configured. This will also be cleaner for us to setup.
 
-```js
+```kotlin
 item Skill {
     parent<attribute> UsesAttribute
     number Bonus
@@ -311,7 +311,7 @@ We can now dodge traps, but hitting things is a great and valid form of therapy,
 
 Let's first make something to hit - a `Monster`! Monsters only ever fight, so we'll give them a `Fight` attribute, and an Armor Class to represent how hard it is to land damage.
 
-```js
+```kotlin
 actor Monster {
     health resource HP
     number ArmorClass(min: 0, max: 20)
@@ -344,7 +344,7 @@ item Skill {
 
 Our weapons are going to look a lot like a Skill, but with damage. The `die` field is useful for this, and while damage types are not fully supported yet, we can visually represent them in the chat card.
 
-```js
+```kotlin
 item Weapon {
     parent<attribute> UsesAttribute
     number AttackBonus

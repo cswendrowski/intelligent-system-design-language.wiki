@@ -5,14 +5,14 @@ Complete syntax reference for ISDL logic constructs, functions, and expressions.
 ## Variables
 
 ### Variable Declaration
-```js
+```kotlin
 fleeting <name> = <value>  // Mutable variable
 eternal <name> = <value>   // Immutable constant
 ```
 
 ### Variable Types
 Variables can hold any value type:
-```js
+```kotlin
 fleeting number = 42
 fleeting text = "Hello"
 fleeting boolean = true
@@ -21,7 +21,7 @@ fleeting roll = roll(2d6)
 ```
 
 ### Array Access
-```js
+```kotlin
 fleeting value = array[index]      // Get element at index
 fleeting dynamic = array[variable] // Use variable as index
 ```
@@ -98,7 +98,7 @@ ISDL provides word-style operators (preferred — they read like English) and sy
 ## Conditional Statements
 
 ### If Statement Syntax
-```js
+```kotlin
 if (condition) {
     // statements
 }
@@ -113,7 +113,7 @@ else {
 ### Ternary Operator
 A compact inline conditional — returns one of two values based on a condition. Works anywhere an expression is valid: `value:` blocks, actions, function bodies.
 
-```js
+```kotlin
 fleeting result = condition ? valueIfTrue : valueIfFalse
 
 // Inside a value: block
@@ -128,7 +128,7 @@ The full condition is evaluated first, so `a + b > c ? x : y` parses as `(a + b 
 ## Functions
 
 ### Function Definition
-```js
+```kotlin
 function <name>(<parameters>) returns <returnType> {
     // function body
     return <value>
@@ -136,7 +136,7 @@ function <name>(<parameters>) returns <returnType> {
 ```
 
 ### Parameter Syntax
-```js
+```kotlin
 function name(type paramName) returns returnType { }           // Required parameter
 function name(type paramName = defaultValue) returns type { }  // Default parameter
 ```
@@ -148,14 +148,14 @@ function name(type paramName = defaultValue) returns type { }  // Default parame
 - `nothing` - No return value (void)
 
 ### Function Call
-```js
+```kotlin
 self.functionName(parameters)
 ```
 
 ## Property Access
 
 ### Self Properties
-```js
+```kotlin
 self.PropertyName              // Direct property access
 self[self.dynamicProperty]     // Dynamic property lookup
 self.property.subProperty      // Nested property access
@@ -163,7 +163,7 @@ self.property.subProperty      // Nested property access
 
 ### Parent Properties
 > **Requires a type guard.** `parent.*` only resolves inside an `if (parent is SomeActor) { … }` block, since an Item can be owned by any Actor type. Without it you'll get *"Could not resolve reference to Property"*.
-```js
+```kotlin
 if (parent is Hero) {
     parent.PropertyName                    // Parent document property
     parent[self.dynamicProperty]           // Dynamic parent lookup
@@ -172,13 +172,13 @@ if (parent is Hero) {
 ```
 
 ### Target Properties
-```js
+```kotlin
 target.PropertyName            // Target document property
 target.property.subProperty    // Nested target access
 ```
 
 ### Special Self Properties
-```js
+```kotlin
 self.Name                      // Document name
 self.Description               // Document description
 self.Image                     // Document image
@@ -190,19 +190,19 @@ self.Effects                  // Active effects
 ## System Properties
 
 ### User Properties
-```js
+```kotlin
 User.isGM                     // Boolean: Is user a GM?
 User.name                     // String: User's name
 ```
 
 ### Combat Properties
-```js
+```kotlin
 Combat.isMyTurn               // Boolean: Is it this character's turn?
 Combat.isNotMyTurn           // Boolean: Is it NOT this character's turn?
 ```
 
 ### Combat Methods
-```js
+```kotlin
 Combat.nextTurn()             // Advance to next turn
 Combat.end()                  // End combat
 ```
@@ -210,13 +210,13 @@ Combat.end()                  // End combat
 ## Dice Rolling
 
 ### Roll Syntax
-```js
+```kotlin
 roll(diceExpression)
 roll(diceExpression, param: value, ...)   // with detection params (below)
 ```
 
 ### Dice Expression Examples
-```js
+```kotlin
 roll(d20)                     // Single d20
 roll(2d6)                     // Two d6 dice
 roll(3d8 + 5)                 // Three d8 plus 5
@@ -230,7 +230,7 @@ Optional parameters configure crit/fumble flagging and success counting at roll
 time. They are opt-in — if you don't add the parameter, the matching accessor
 isn't available.
 
-```js
+```kotlin
 roll(d20 + self.STR, crit: 20, fumble: 1)   // natural 20 crits, natural 1 fumbles
 roll(d20 + self.STR, crit: >= 19)           // crit range (19–20)
 roll(5d6, success: >= 5)                     // count dice ≥ 5 as successes
@@ -247,7 +247,7 @@ manually: `if (myRoll.total >= 25) { ... }`.
 
 ### Roll Properties
 
-```js
+```kotlin
 fleeting attack = roll(d20 + self.STR, crit: 20, fumble: 1)
 attack.total                  // Total result (also the value of a bare `attack`)
 attack.crit                   // true if the crit: condition triggered (read/write — see below)
@@ -279,7 +279,7 @@ When a rule is too complex for a `crit:`/`fumble:` threshold, set the flags
 yourself — `crit`/`fumble` are read/write. A manual value wins over the
 parameter, and you don't need a `crit:`/`fumble:` parameter to set them.
 
-```js
+```kotlin
 fleeting wild = roll(2d6)
 if (wild.contains(6)) { wild.crit = true }   // crit on any 6
 if (wild.contains(1)) { wild.fumble = true } // fumble on any 1
@@ -294,7 +294,7 @@ rare "crit-fumble" treatment (a green↔red shimmer). `.successes` is the except
 The chat card automatically highlights a crit (green) or fumble (red) when a
 `crit:`/`fumble:` parameter is present and triggers.
 
-```js
+```kotlin
 // EZD6-style fizzle:
 fleeting cast = roll((self.Dice)d6 kh1)
 if (cast.contains(1)) {
@@ -310,7 +310,7 @@ each face in cast.dice {
 ### Damage Rolls
 `damage(roll: <expression>, type: <damage type>)` produces a typed damage roll. The result is a roll-like object that carries both the rolled total and the damage type metadata (color, icon, custom flags from `choice<damageType>`). Use this when you want a single value that knows what kind of damage it represents — useful for chat-card display, resistance lookups, and Active Effect bonuses keyed to damage types.
 
-```js
+```kotlin
 fleeting hit = damage(roll: 2d8 + self.STR, type: self.SpellDamage)
 
 if (target.hasResistance(hit.type)) {
@@ -332,7 +332,7 @@ chat AttackResult {
 ## Chat Cards
 
 ### Chat Card Syntax
-```js
+```kotlin
 chat <name> {
     <line>
     <line>
@@ -352,7 +352,7 @@ A chat block is zero or more lines. Lines render in source order; ISDL does not 
 
 The optional `template:` parameter overrides the default chat-card HTML with a Handlebars template path of your choosing. Use this when you need card layouts that the line-based grammar can't express (multi-column tables, custom buttons, etc.). The path is resolved relative to your system's root.
 
-```js
+```kotlin
 chat AttackResult(template: "templates/chat/attack-card.hbs") {
     flavor "You strike!"
     attackRoll
@@ -374,7 +374,7 @@ When you provide a custom template, the chat-block lines are still evaluated and
 `flavor`, `tag`, and `wide` accept any expression — not just string literals. `flavor "You hit " + target.Name + "!"` is valid.
 
 ### Chat Card Content Types
-```js
+```kotlin
 chat Example {
     "Literal text"             // Plain text
     variableName               // Variable value
@@ -386,7 +386,7 @@ chat Example {
 ```
 
 ### Advanced Chat Card
-```js
+```kotlin
 chat AttackResult {
     flavor success ? "Hit!" : "Miss!"   // Conditional flavor text
     "Damage: " + damage                 // String concatenation
@@ -400,14 +400,14 @@ chat AttackResult {
 ## Loops and Iteration
 
 ### Each Loop Syntax
-```js
+```kotlin
 each <variable> in <collection> {
     // loop body
 }
 ```
 
 ### Collection Types
-```js
+```kotlin
 each item in self.Equipment { }        // Property collection
 each skill in self.Skills { }         // Document array
 each bonus in bonusArray { }          // Variable array
@@ -415,7 +415,7 @@ each level in [1 to self.Level] { }   // Number range
 ```
 
 ### Number Range Syntax
-```js
+```kotlin
 [startNumber to endNumber]            // Inclusive range
 [1 to 10]                            // Numbers 1 through 10
 [self.MinLevel to self.MaxLevel]     // Dynamic range
@@ -424,7 +424,7 @@ each level in [1 to self.Level] { }   // Number range
 ## Actions
 
 ### Action Syntax
-```js
+```kotlin
 [modifiers] action <name>(<parameters>) {
     // action body
 }
@@ -434,7 +434,7 @@ each level in [1 to self.Level] { }   // Number range
 
 Prefix an action with a modifier to control where it appears and who can see it:
 
-```js
+```kotlin
 macro action Name { }      // Eligible for the Foundry macro hotbar
 gmOnly action Name { }     // Only shown to GMs; hidden from players in item table buttons
 secret action Name { }     // Shown to GMs and the document's owner; hidden from others
@@ -469,7 +469,7 @@ hidden action Name { }     // Never shown in the UI (useful for macro-only actio
 ## Event Handlers
 
 ### Hook Handler Syntax
-```js
+```kotlin
 on <eventName>(<parameters>) {
     // event handling code
 }
@@ -503,7 +503,7 @@ ISDL fires these hooks on its own when the damage applicator runs. The pre-apply
 
 Any identifier you put after `on` becomes a `Hooks.on(<name>, ...)` listener for a Foundry hook of that name. This means you can listen to any hook Foundry itself fires (e.g. `createActor`, `updateItem`, `chatMessage`, `renderChatLog`) or hooks fired by modules.
 
-```js
+```kotlin
 on createActor(actor, options, userId) {
     // runs whenever a new actor is created
 }
@@ -514,7 +514,7 @@ ISDL does not currently provide a way to *fire* custom hooks from your own code.
 ## Interactive Prompts
 
 ### Prompt Syntax
-```js
+```kotlin
 fleeting result = prompt(<parameters>) {
     <field definitions>
 }
@@ -547,12 +547,12 @@ Prompts only accept one-shot **input** fields: `string`, `number`, `boolean`, `c
 ## Timing and Audio
 
 ### Wait Syntax
-```js
+```kotlin
 wait <duration> <unit>
 ```
 
 ### Audio Playback
-```js
+```kotlin
 play(file: "path/to/audio.wav", volume: 75)
 ```
 
@@ -565,7 +565,7 @@ play(file: "path/to/audio.wav", volume: 75)
 ## Type Checking
 
 ### Document Type Checks
-```js
+```kotlin
 target is Actor               // Check if target is actor
 target is Item               // Check if target is item
 parent is Actor              // Check parent document type
@@ -574,7 +574,7 @@ parent is Actor              // Check parent document type
 ## Update Methods
 
 ### Document Updates
-```js
+```kotlin
 self.update()                // Commit pending changes to the document now
 self.delete()                // Delete the current document
 ```
@@ -584,12 +584,12 @@ self.delete()                // Delete the current document
 ## Debug and Logging
 
 ### Log Function
-```js
+```kotlin
 log(message1, message2, ...)  // Output to console
 ```
 
 ### Log Examples
-```js
+```kotlin
 log("Debug message")
 log("Value:", variable)
 log("Multiple", "values", 123, true)
@@ -598,12 +598,12 @@ log("Multiple", "values", 123, true)
 ## JavaScript Escape Hatch
 
 ### JavaScript Block Syntax
-```js
+```kotlin
 @js{ JavaScript code here }
 ```
 
 ### JavaScript Examples
-```js
+```kotlin
 action JSExample {
     @js{ const value = Math.sqrt(25); }
     fleeting result = self.BaseValue + @js{ value }
@@ -628,7 +628,7 @@ Operations are evaluated in this order (highest to lowest precedence):
 7. **Logical OR** - `or`
 
 ### Precedence Examples
-```js
+```kotlin
 fleeting result = 5 + 3 * 2        // = 11 (not 16)
 fleeting result = (5 + 3) * 2      // = 16
 fleeting result = x > 5 and y < 10  // Comparison before AND
@@ -637,26 +637,26 @@ fleeting result = x > 5 and y < 10  // Comparison before AND
 ## Common Patterns
 
 ### Null-Safe Operations
-```js
+```kotlin
 if (self.OptionalProperty exists and self.OptionalProperty > 0) {
     // Safe to use property
 }
 ```
 
 ### Array Bounds Checking
-```js
+```kotlin
 if (index >= 0 and index < array.length) {
     fleeting value = array[index]
 }
 ```
 
 ### Safe Division
-```js
+```kotlin
 fleeting result = divisor != 0 ? dividend / divisor : 0
 ```
 
 ### Complex Conditionals
-```js
+```kotlin
 if ((self.Level >= 5 and self.Class equals "Mage") or 
     (self.Level >= 8 and self.HasSpecialTraining)) {
     // Complex condition logic

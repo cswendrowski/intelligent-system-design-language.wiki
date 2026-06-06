@@ -13,7 +13,7 @@ Available Types: `actor`, `item`
 
 Both `actor` and `item` declarations accept optional parameters in `(...)` after the document ID:
 
-```js
+```kotlin
 actor Hero(icon: "fa-solid fa-shield", background: bricks, default: true) { ... }
 
 item Spell(svg: "icons/svg/magic.svg", description: "A magical effect", creatable: true) { ... }
@@ -31,7 +31,7 @@ item Spell(svg: "icons/svg/magic.svg", description: "A magical effect", creatabl
 | `height:` | integer or `auto` | Default height (in pixels) of the sheet window when first opened. Defaults to 950 for actors, 875 for items. Use `auto` to size to content. |
 | `zoom:` | integer (percentage) | Scale the sheet's contents. `zoom: 125` renders the sheet at 125% size. Useful for compact sheets or high-density layouts. Default: 100 (no scaling). |
 
-```js
+```kotlin
 // Open this NPC's sheet at 900x700, scaled up 25%
 actor NPC(icon: "fa-solid fa-ghost", width: 900, height: 700, zoom: 125) { ... }
 ```
@@ -46,7 +46,7 @@ ISDL is forgiving about identifiers, but the wiki uses a single convention every
 
 If you want to display a field's name to the player differently than its ID (e.g. ID `HP` displayed as "Hit Points"), use the `label:` parameter. The ID stays PascalCase; the label can be anything.
 
-```js
+```kotlin
 resource HP(label: "Hit Points")
 ```
 
@@ -58,7 +58,7 @@ resource HP(label: "Hit Points")
 Allows you to nest related sections, properties, and actions together on their own page. Nests visually on a sheet, but not in the datamodel. The pagename is rendered on the sheet as a tab. A default page of the name of the document type will always be created and house `description` and `effects`. Any top-level sections & properties will end up on this page as well.
 
 Example:
-```js
+```kotlin
 actor Superhero {
     page Alias {
         string SuperheroName
@@ -136,7 +136,7 @@ As shown in the examples above, pages support both `icon` and `background` as op
  Allows you to nest related properties and actions together. Nests visually on a sheet, but not in the datamodel. The section name is rendered on the sheet.
 
 Example:
-```js
+```kotlin
 section Level {
     number Experience
     number Level
@@ -157,7 +157,7 @@ section Level {
 Places its children side-by-side in a horizontal layout. Use rows to group fields that belong together visually — like putting attribute scores across the sheet instead of stacked vertically.
 
 Example:
-```js
+```kotlin
 actor Character {
     row {
         attribute Strength(mod: { return (self.Strength - 10) / 2 })
@@ -180,7 +180,7 @@ Rows can be nested inside pages, sections, and columns.
 Places its children in a vertical stack. On its own this is the default behavior, but columns become useful inside a `row` to create multi-column layouts.
 
 Example — two-column layout:
-```js
+```kotlin
 actor Character {
     row {
         column {
@@ -219,7 +219,7 @@ Add calculations, actions, and automation:
 
 
 # Full Example
-```js
+```kotlin
 actor Hero {
     section Level {
         number Experience
@@ -265,7 +265,7 @@ actor Hero {
 Sets the formula used to determine turn order in Foundry VTT's combat tracker. The expression can reference any property on the actor and include dice rolls.
 
 Example:
-```js
+```kotlin
 actor Character {
     attribute Dexterity(mod: { return (self.Dexterity - 10) / 2 })
     
@@ -276,7 +276,7 @@ actor Character {
 The initiative formula is evaluated when combat begins. The result determines the actor's position in the turn order.
 
 **Common patterns:**
-```js
+```kotlin
 // Simple attribute-based
 initiative(value: self.Speed)
 

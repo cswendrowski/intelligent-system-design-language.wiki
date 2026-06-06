@@ -23,7 +23,7 @@ Defines basic required info about the System to properly generate.
 control the system's look from source. Compiles to CSS custom properties applied across
 every sheet. See **[Theming & Styles](Theming)** for the full vocabulary.
 
-```js
+```kotlin
 theme {
     primary: #c9a227,
     background: #16130f,
@@ -61,7 +61,7 @@ Settings are grouped by **scope**:
 Inside a scope, declare settings with the field type keywords. Supported types
 are `boolean`, `number`, `string`, and `choice<string>`.
 
-```js
+```kotlin
 settings {
     client {
         boolean ShowToHit(initial: true, hint: "Show the to-hit number on character sheets")
@@ -88,7 +88,7 @@ Reference a setting from logic with `System.<Name>`. A read can be used in any
 expression position — `if` conditions, comparisons, `return` values, calculated
 `value:` fields, and chat cards.
 
-```js
+```kotlin
 // read in an if condition
 if (System.ShowToHit) {
     log("To-hit is visible")
@@ -101,7 +101,7 @@ number EffectiveKarma(value: { return System.StartingKarma + 1 })
 To gate a field on a setting with `visibility:`, use a method block that returns
 a `Visibility` value (`visibility:` expects a `Visibility.X`, not a raw boolean):
 
-```js
+```kotlin
 string ToHit(visibility: {
     if (System.ShowToHit) { return Visibility.default }
     return Visibility.hidden
@@ -113,7 +113,7 @@ setting can only be changed by a GM, a write to one must be wrapped in an
 `if (User.isGM)` check (the generator enforces this). Client-scoped writes have
 no such restriction.
 
-```js
+```kotlin
 // world setting: must be GM-gated
 if (User.isGM) {
     System.StartingKarma = System.StartingKarma + 1
@@ -124,7 +124,7 @@ System.ShowToHit = false
 ```
 
 # Example
-```js
+```kotlin
 config FabulaUltima {
     label = "Fabula Ultima"
     id = "fabula-ultima"

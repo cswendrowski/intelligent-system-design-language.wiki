@@ -10,7 +10,7 @@ Variables store temporary values during calculations and actions.
 
 Fleeting variables can change their values - perfect for calculations and temporary storage:
 
-```js
+```kotlin
 action CalculateBonus {
     fleeting baseAmount = 5
     fleeting levelBonus = self.Level * 2
@@ -24,7 +24,7 @@ action CalculateBonus {
 
 Eternal variables never change - great for constants and configuration:
 
-```js
+```kotlin
 action CheckDifficulty {
     eternal easyDC = 10
     eternal hardDC = 20
@@ -44,7 +44,7 @@ action CheckDifficulty {
 
 Store lists of values for lookups and iteration:
 
-```js
+```kotlin
 action GetLevelBonus {
     eternal bonusTable = [ 0, 1, 2, 3, 5, 8, 13 ]
     fleeting myBonus = bonusTable[self.Level]  // Zero-indexed
@@ -80,7 +80,7 @@ Tip: `self.Level += 1` is the readable way to add one. ISDL also accepts `self.L
 - `Math.round(value)` - Round to the nearest whole number (5 rounds up).
 - `Math.abs(value)` - Absolute value (drops the negative sign).
 
-```js
+```kotlin
 action CalculateDamage {
     fleeting baseDamage = roll(2d6)
     fleeting strengthBonus = self.STR
@@ -118,7 +118,7 @@ ISDL provides word-style operators (preferred — they read like English) and sy
 
 ### Simple Conditions
 
-```js
+```kotlin
 action LevelUpCheck {
     if (self.Experience >= 1000) {
         self.Level += 1
@@ -135,7 +135,7 @@ action LevelUpCheck {
 
 ### Multiple Conditions
 
-```js
+```kotlin
 action UsePotion {
     if (self.HP < self.HP.max and self.Potions > 0) {
         self.HP += roll(2d4 + 2)        // Resource auto-clamps to max on next derive
@@ -168,7 +168,7 @@ condition ? valueIfTrue : valueIfFalse
 
 It works anywhere an expression is valid — `value:` blocks, actions, and function bodies:
 
-```js
+```kotlin
 action Evaluate {
     fleeting tier = self.Level >= 10 ? "Expert" : "Novice"
     chat Result {
@@ -183,7 +183,7 @@ For more complex branching with multiple cases, use a full `if / else if / else`
 
 Roll dice and use the results in your calculations:
 
-```js
+```kotlin
 action Attack {
     fleeting attackRoll = roll(d20 + self.AttackBonus)
     fleeting damage = roll(1d8 + self.STR)
@@ -209,7 +209,7 @@ action Attack {
 
 When you roll dice, the result is a roll *object*. In a numeric context (comparisons, math, assignments, string concatenation), ISDL automatically uses the roll's total — you can write the variable bare:
 
-```js
+```kotlin
 action DetailedAttack {
     fleeting attackRoll = roll(d20 + 5)
 
@@ -243,7 +243,7 @@ For the full list of supported dice modifiers, see Foundry's documentation: [Fou
 
 Actions create buttons on character sheets that run your logic:
 
-```js
+```kotlin
 action Rest {
     self.HP = self.MaxHP
     self.MP = self.MaxMP
@@ -275,7 +275,7 @@ action UseSkill {
 
 Chat cards display information and results in the game chat. They render in the order you write them, top to bottom — the only structural rule is that each line must be one of the forms below.
 
-```js
+```kotlin
 chat AttackResult {
     flavor "Rolling for attack!"
     "Hit for " + damage + " damage!"
@@ -311,7 +311,7 @@ Inside any action, three special words tell ISDL *which* document you mean. Pick
 
 `self` is the document the action is attached to. If the action is on an Actor, `self` is that Actor. If the action is on an Item, `self` is that Item.
 
-```js
+```kotlin
 actor PC {
     health resource HP
 
@@ -327,7 +327,7 @@ When an action is defined on an Item that is owned by an Actor, `parent` refers 
 
 Because an Item can be owned by **any** Actor type, you must tell ISDL which Actor you're working with before touching its properties. Wrap `parent` access in an `if (parent is SomeActor)` type check — exactly like `target`. This both resolves the property names (`parent.Mana` is checked against `SomeActor`'s fields) and safely skips the body when the Item is unowned or owned by a different type:
 
-```js
+```kotlin
 item Spell {
     number Cost
 
@@ -353,7 +353,7 @@ item Spell {
 
 Always guard `target` access with a type check so the code only runs when something useful is targeted:
 
-```js
+```kotlin
 action Strike {
     fleeting damage = roll(1d8 + self.STR)
 
@@ -382,7 +382,7 @@ action Strike {
 
 Use `User.isGM` to gate logic that should only happen when a GM clicks (revealing a secret, applying damage automatically, advancing initiative):
 
-```js
+```kotlin
 action RevealSecret {
     if (User.isGM) {
         chat secret {
@@ -400,7 +400,7 @@ action RevealSecret {
 ### Self Properties
 Access the current character's data with `self.`:
 
-```js
+```kotlin
 action ShowInfo {
     chat CharacterInfo {
         "Character: " + self.Name
@@ -421,7 +421,7 @@ action ShowInfo {
 ## Practical Examples
 
 ### Health Potion
-```js
+```kotlin
 action DrinkPotion {
     if (self.HP < self.HP.max and self.Potions > 0) {
         fleeting healing = roll(2d4 + 2)
@@ -437,7 +437,7 @@ action DrinkPotion {
 ```
 
 ### Skill Check with Degrees of Success
-```js
+```kotlin
 action PerformSkill {
     fleeting roll = roll(d20 + self.SkillMod)
     eternal easy = 10
@@ -475,7 +475,7 @@ action PerformSkill {
 ```
 
 ### Level Up System
-```js
+```kotlin
 action CheckLevelUp {
     eternal baseXP = 1000
     fleeting requiredXP = baseXP * self.Level

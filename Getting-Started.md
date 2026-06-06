@@ -14,7 +14,7 @@ ISDL automatically generates:
 
 Here's a simple character with health and a healing action:
 
-```js
+```kotlin
 config MyRPG {
     id = "my-rpg"
     label = "My First RPG"
