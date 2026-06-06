@@ -149,6 +149,36 @@ action UsePotion {
 }
 ```
 
+### Shorthand Conditions (Ternary Operator)
+
+The ternary operator is a compact way to choose between two values based on a condition. It's most useful inside `value:` blocks to derive a field from another:
+
+```isdl
+readonly number Rating(value: {
+    return self.Score >= 10 ? 1 : 0
+})
+```
+
+Read it as: *"if Score is 10 or higher, return 1; otherwise return 0."*
+
+The syntax is:
+```
+condition ? valueIfTrue : valueIfFalse
+```
+
+It works anywhere an expression is valid — `value:` blocks, actions, and function bodies:
+
+```js
+action Evaluate {
+    fleeting tier = self.Level >= 10 ? "Expert" : "Novice"
+    chat Result {
+        "Status: " + tier
+    }
+}
+```
+
+For more complex branching with multiple cases, use a full `if / else if / else` block instead.
+
 ## Dice Rolling
 
 Roll dice and use the results in your calculations:

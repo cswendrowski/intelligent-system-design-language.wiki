@@ -111,9 +111,19 @@ else {
 ```
 
 ### Ternary Operator
+A compact inline conditional — returns one of two values based on a condition. Works anywhere an expression is valid: `value:` blocks, actions, function bodies.
+
 ```js
 fleeting result = condition ? valueIfTrue : valueIfFalse
+
+// Inside a value: block
+readonly number Tier(value: { return self.Level >= 10 ? 2 : 1 })
+
+// Inside an action
+fleeting label = self.HP > 0 ? "Alive" : "Defeated"
 ```
+
+The full condition is evaluated first, so `a + b > c ? x : y` parses as `(a + b > c) ? x : y`.
 
 ## Functions
 
@@ -421,11 +431,18 @@ each level in [1 to self.Level] { }   // Number range
 ```
 
 ### Action Modifiers
+
+Prefix an action with a modifier to control where it appears and who can see it:
+
 ```js
-macro action Name { }                // Eligible for the Foundry macro hotbar
+macro action Name { }      // Eligible for the Foundry macro hotbar
+gmOnly action Name { }     // Only shown to GMs; hidden from players in item table buttons
+secret action Name { }     // Shown to GMs and the document's owner; hidden from others
+hidden action Name { }     // Never shown in the UI (useful for macro-only actions)
 ```
 
-The grammar also accepts `quick action` and `secondary action` modifiers, but those are not yet wired into the generated UI. Use plain `action` until they are.
+> [!NOTE]
+> `gmOnly`, `secret`, and `hidden` apply to action buttons rendered in item table columns. They work alongside the `visibility:` parameter — `visibility:` controls when a button is *enabled or locked* on actor sheets; prefix modifiers control who can *see* the button at all.
 
 ### Action Parameters
 | Parameter | Description | Example |
