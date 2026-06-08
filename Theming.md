@@ -15,7 +15,7 @@ ISDL lets you control a system's look **from the source `.isdl` file** — no ha
 
 Declared inside [`config`](Config). Every token compiles to a `--isdl-*` CSS custom property and is applied with a sensible fallback, so **an unthemed system looks exactly as it did before** — tokens only change what you set.
 
-```isdl
+```kotlin
 config Noir {
     id = "blackwater-files"
     label = "Blackwater Files"
