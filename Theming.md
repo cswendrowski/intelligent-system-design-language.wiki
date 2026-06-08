@@ -249,11 +249,11 @@ Your sidecar can reference the theme tokens via their CSS variables:
 
 ## Generated class names
 
-Every element ISDL renders carries **stable, predictable classes** so a [sidecar stylesheet](#sidecar-stylesheets) or [`custom.css`](Custom-Code) can target it without inspecting the generated HTML. The pattern is always `.isdl-<type>` (every element of that type) plus, where the element is named, `.isdl-<type>-<name>` (that one element, name lowercased).
+Every element ISDL renders carries **stable, predictable classes** so a [sidecar stylesheet](#sidecar-stylesheets) or [`custom.css`](Custom-Code) can target it without inspecting the generated HTML.
 
-| Element | Always-on class | Named class | Notes |
+| Element | Always-on classes | Named class | Notes |
 |---------|-----------------|-------------|-------|
-| **Field** (any type) | `.isdl-field` | `.isdl-field-<name>` | On the field's component root. `.isdl-field` is what the theme tokens themselves consume; `.isdl-field-<name>` is where a per-field `theme:` override lands. |
+| **Field** (any type) | `.isdl-field` `.isdl-<type>` `.isdl-visibility-<value>` | `.isdl-field-<name>` | All four land on the same root node. `.isdl-field` is what the theme tokens consume; `.isdl-<type>` is the field kind; `.isdl-field-<name>` is the per-field hook; `.isdl-visibility-<value>` reflects declared visibility. |
 | **Section** | `.isdl-section` | `.isdl-section-<name>` | On the outer grid cell (`<v-col>`). The visible box is the inner `<v-card>` — a section's `theme:` and borders paint **the card**, so target `.isdl-section-<name> .v-card` for box chrome. Also still carries the legacy `.section` class. |
 | **Row** | `.isdl-row` | — | Rows are unnamed, so there's no per-row class. On the `<v-row>`. |
 | **Column** | `.isdl-column` | — | Columns are unnamed. On the `<v-col>`. |
@@ -273,15 +273,15 @@ Every element ISDL renders carries **stable, predictable classes** so a [sidecar
 > [!NOTE]
 > `<name>` is the ISDL name **lowercased**, with no spaces (names are single identifiers). A field `MaxHealth` → `.isdl-field-maxhealth`; a section `Status Effects` isn't possible (names can't contain spaces), but `StatusEffects` → `.isdl-section-statuseffects`.
 
-### How the two classes combine on one element
+### How all four classes land on one element
 
-The universal `.isdl-field` / `.isdl-field-<name>` marker is **merged onto the same DOM node** that carries the field's own type class (via Vue attribute fall-through onto the single-root component). So a `number XP` renders one element with all of:
+All four classes are **merged onto the same DOM node** via Vue attribute fall-through onto the single-root component. So a `gmOnly number XP` renders one element with all of:
 
 ```html
-<div class="isdl-number single-wide isdl-field isdl-field-xp"> … </div>
+<div class="isdl-field isdl-number isdl-field-xp isdl-visibility-gmOnly single-wide"> … </div>
 ```
 
-Target `.isdl-field-xp` and `.isdl-number` on the **same** node — not as ancestor/descendant.
+Target `.isdl-field-xp`, `.isdl-number`, and `.isdl-visibility-gmOnly` on the **same** node — not as ancestor/descendant.
 
 These classes are **not** the same thing as the `theme: { }` tokens. The tokens are the high-level, validated, cross-version way to style; the classes are the low-level escape hatch for when a token doesn't exist for what you want. Prefer tokens; reach for the classes from a sidecar when you must.
 
@@ -291,40 +291,44 @@ These classes are **not** the same thing as the `theme: { }` tokens. The tokens 
 
 This is the exhaustive set of stable classes the generator emits. Use it as the lookup when a [sidecar stylesheet](#sidecar-stylesheets) or [`custom.css`](Custom-Code) needs to target something a token can't express. Every class below is emitted by the code generator, not by you — they're safe to target because they survive regeneration.
 
-> [!IMPORTANT]
-> The per-field-type class is **not** a clean `.isdl-<keyword>` for every type. Several types use a legacy or shared class name (an `attribute` is `.isdl-property`, a `string` is `.isdl-string-method`, a `resource` reuses the tracker classes, and the document-choice fields emit *no* type class at all). Always go by the literal class in the tables below, not by the keyword. When in doubt, the universal `.isdl-field-<name>` marker is present on **every** field regardless of type — it's the most reliable hook.
+### Field type classes
 
-### Per-field-TYPE classes
+Every field's root element carries an `isdl-<type>` class corresponding to its ISDL keyword. The left column is the keyword you write in `.isdl`.
 
-The class lands on the field component's root element (the same node as the `.isdl-field` marker — see [above](#how-the-two-classes-combine-on-one-element)). The left column is the keyword you write in `.isdl`.
-
-| ISDL field | Type class on the field root | Notes |
-|------------|------------------------------|-------|
-| `number` | `.isdl-number` | Always on the field root. A calculated/derived number additionally puts `.calculated-number` on its inner input. |
-| `string` (with a computed `value`) | `.isdl-string-method` | Read-only computed text. |
-| `string` (plain, editable) | *(none)* | Renders a bare text field; only the universal `.isdl-field` / `.isdl-field-<name>` marker applies. |
-| `attribute` | `.isdl-property` **and** `.attributeExp` | **Not** `.isdl-attribute`. The inner value+mod block also carries `.no-mod` when the attribute has no modifier. |
-| `resource` | `.isdl-tracker` | A resource renders through the tracker component — there is **no** `.isdl-resource`. |
-| `tracker` | `.isdl-tracker` (+ a style class for the chosen tracker style) | |
-| `damageTrack` | `.isdl-damage-track` | Individual pips carry `.damage-box--filled` / `.damage-box--empty`. |
+| ISDL keyword | Type class | Notes |
+|---|---|---|
+| `number` | `.isdl-number` | A calculated/derived number additionally puts `.calculated-number` on its inner input. |
+| `string` | `.isdl-string` | |
+| `html` | `.isdl-html` | The ProseMirror rich-text editor block. |
 | `boolean` | `.isdl-boolean` | |
-| `die` | `.isdl-die` | |
-| `dice` | `.isdl-dice-field` | |
-| `measuredTemplate` | `.isdl-tracker` **and** `.isdl-measured-template` | Shares the tracker base. |
-| `paragraph` / `html` | `.isdl-html` | The ProseMirror rich-text editor block. |
-| `string` choice (single) | `.isdl-string-choice` | Also used by damage-type choice fields. |
-| `string` choices (multiple) | `.isdl-string-choices` | |
-| `money` | `.isdl-money` (+ `.isdl-money-denominations` on the denomination breakdown) | |
-| `date` / `time` / `datetime` | `.isdl-datetime` | All three date-like fields share one class. |
-| single-document field | `.isdl-single-document` (+ legacy `.single-document`) | The "drop a linked document here" card. |
-| `paperdoll` | `.isdl-paperdoll` | |
-| `documentChoice` / `documentChoices` | *(no type class)* | Bespoke per-field components; only the universal `.isdl-field-<name>` marker applies. Inner option list uses `.double-wide` / `.flexrow`. |
-| `macro` choice | *(no type class)* | As above — target via `.isdl-field-<name>`. |
-| parent-property reference | `.isdl-parent-property-reference` | A field that mirrors a value from the parent document. |
-| self-property reference | `.isdl-self-property-reference` | |
-| `bonuses` (damage bonuses) | `.isdl-damage-bonuses` | |
-| `resistances` (damage resistances) | `.isdl-damage-resistances` | |
+| `attribute` | `.isdl-attribute` | The inner box (box-style only) carries `.isdl-attribute-box`. Also carries `.no-mod` when the attribute has no modifier. |
+| `tracker` | `.isdl-tracker` | |
+| `resource` | `.isdl-resource` | |
+| `image` | `.isdl-image` | |
+| `money` | `.isdl-money` | Denomination breakdown also carries `.isdl-money-denominations`. |
+| `choice<string>` | `.isdl-string-choice` | |
+| `choices<string>` | `.isdl-string-choices` | |
+| `choice<DamageType>` | `.isdl-damage-type-choice` | |
+| `damageTrack` | `.isdl-damage-track` | Individual pips carry `.damage-box--filled` / `.damage-box--empty`. |
+| `bonuses` | `.isdl-bonuses` | |
+| `resistances` | `.isdl-resistances` | |
 | `rollVisualizer` | `.isdl-roll-visualizer` | Sub-parts: `.isdl-roll-visualizer__header`, `__label`, `__avg`, `__empty`, `__footer`, `__approx`. |
+| `measuredTemplate` | `.isdl-measured-template` | |
+| `macro` | `.isdl-macro` | |
+| `pips` | `.isdl-paperdoll` | |
+| `die` | `.isdl-die` | |
+| `dice` | `.isdl-dice` | |
+| `date` | `.isdl-date` | |
+| `time` | `.isdl-time` | |
+| `datetime` | `.isdl-datetime` | |
+| `document<X>` (single link) | `.isdl-document-link` | |
+| `choice<X>` (document) | `.isdl-document-choice` | |
+| `choices<X>` (document) | `.isdl-document-choices` | |
+| `table<X>` | `.isdl-table` | |
+| `inventory<X>` | `.isdl-inventory` | |
+| `pinned<X>` | `.isdl-pinned` | |
+| parent-property reference | `.isdl-parent-property-reference` | |
+| self-property reference | `.isdl-self-property-reference` | |
 
 ### Per-field-NAME marker (every field)
 
@@ -332,6 +336,36 @@ The class lands on the field component's root element (the same node as the `.is
 |-------|---------|
 | `.isdl-field` | **Every** field of every type. This is the selector the theme tokens themselves consume. |
 | `.isdl-field-<name>` | One specific field. `<name>` is the ISDL field name **lowercased** (`number MaxHealth` → `.isdl-field-maxhealth`). This is also where a per-field `theme:` override lands. |
+
+### Visibility classes
+
+Every field's root also carries an `isdl-visibility-*` class reflecting its **declared** visibility in the ISDL source. This is a static label — runtime show/hide is still handled by `v-if`/`:disabled`. Use it to give visual cues (e.g. a purple border on GM-only fields) without conditional logic in your stylesheet.
+
+| ISDL visibility | CSS class |
+|---|---|
+| *(none declared)* | `.isdl-visibility-default` |
+| `edit` modifier or `visibility: edit` | `.isdl-visibility-edit` |
+| `readonly` modifier or `visibility: readonly` | `.isdl-visibility-readonly` |
+| `gmOnly` modifier or `visibility: gmOnly` | `.isdl-visibility-gmOnly` |
+| `gmEdit` modifier or `visibility: gmEdit` | `.isdl-visibility-gmEdit` |
+| `play` modifier or `visibility: play` | `.isdl-visibility-play` |
+| `hidden` modifier | `.isdl-visibility-hidden` |
+| `locked` modifier or `visibility: locked` | `.isdl-visibility-locked` |
+| `unlocked` modifier or `visibility: unlocked` | `.isdl-visibility-unlocked` |
+| `secret` modifier or `visibility: secret` | `.isdl-visibility-secret` |
+| `visibility: { … }` (method block) | `.isdl-visibility-dynamic` |
+
+```scss
+// Mark GM-only fields with a subtle purple left border
+.isdl-visibility-gmOnly {
+    border-left: 3px solid #9b59b6;
+}
+
+// Dim fields that only appear in edit mode when the sheet is in play mode
+.isdl-visibility-edit {
+    opacity: 0.5;
+}
+```
 
 ### Structural / layout classes
 
@@ -382,7 +416,9 @@ Chat cards are **not** part of the sheet, so they can only be styled through `gl
 
 ### State / modifier classes
 
-ISDL toggles edit-mode, disabled, and locked behaviour through **reactive component props in JavaScript**, not by adding CSS classes — so there is **no** `.edit-mode`, `.disabled`, or `.locked` class to target on a field. The only state-ish classes are the component-internal ones noted above: `.calculated-number` (a number whose value is derived), `.no-mod` (an attribute with no modifier), `.active` (an engaged damage modifier in a chat card), and `.damage-box--filled` / `.damage-box--empty` (damage-track pips). To react to play vs. edit mode, theme via the [`disabledText { }`](#readable-play-mode) token instead.
+ISDL toggles edit-mode, disabled, and locked behaviour through **reactive component props in JavaScript**, not by adding CSS classes — so there is **no** `.edit-mode`, `.disabled`, or `.locked` class to target on a field's live state. The only state-ish classes are the component-internal ones noted above: `.calculated-number` (a number whose value is derived), `.no-mod` (an attribute with no modifier), `.active` (an engaged damage modifier in a chat card), and `.damage-box--filled` / `.damage-box--empty` (damage-track pips). To react to play vs. edit mode, theme via the [`disabledText { }`](#readable-play-mode) token instead.
+
+For **declared** visibility, use the `isdl-visibility-*` classes [above](#visibility-classes) — these are the stable CSS hooks for "this field is designed to be GM-only" etc.
 
 ### Worked example
 
