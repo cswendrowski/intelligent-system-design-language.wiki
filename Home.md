@@ -4,6 +4,8 @@ Intelligent System Design Language (ISDL) is a custom programming language that 
 
 ISDL provides both a **VS Code extension** and **CLI tool** for development, featuring syntax highlighting, intelligent validation, autocomplete, and seamless GitHub integration for publishing and sharing your systems.
 
+> 📖 **Prefer search?** This documentation is also published as a fast, searchable site → **[cswendrowski.github.io/intelligent-system-design-language](https://cswendrowski.github.io/intelligent-system-design-language/)**
+
 ## ✨ Key Features
 
 ### 🎨 Modern User Interface
