@@ -2,7 +2,11 @@
 
 A collection of helpful snippets and copy-paste solutions for frequently used RPG mechanics. These patterns work out-of-the-box and can be customized for your system.
 
+New to ISDL? The concept pages explain the building blocks these recipes use: [Fields](Fields) covers every field type, [Basic Logic](Basic-Logic) covers actions and dice, [Advanced Logic](Advanced-Logic) covers functions and loops, and [Interactivity](Interactivity) covers prompts and events. If you're looking for something specific, the [How Do I…?](How-Do-I) page routes you directly to the right answer.
+
 # Rolling a standard D20 attack roll
+
+> → Related: [attribute](Fields#attribute), [parent&lt;type&gt;](Fields#parent-property-reference), [roll()](Basic-Logic#dice-rolling), [chat](Basic-Logic#chat-cards)
 
 Many D20 systems follow the form of d20 + Attribute mod for their attack. We can calculate the roll by storing per-equipment what Attribute it uses. Referencing this value will automatically get the parent's value and grab the mod by default for Attributes.
 
@@ -33,6 +37,8 @@ item Equipment {
 ```
 
 ## Rolling with Advantage / Bonuses
+
+> → Related: [prompt()](Interactivity#interactive-prompts), [roll()](Basic-Logic#dice-rolling)
 
 Often players get granted boons / banes which modify the roll. We can prompt either the current User (no `target`) 
 
@@ -88,6 +94,8 @@ item Equipment {
 
 ## Detecting if an attack hits
 
+> → Related: [target](Basic-Logic#accessing-character-data), [roll()](Basic-Logic#dice-rolling), [chat](Basic-Logic#chat-cards)
+
 Reading target data is available to non-GM's, and allows you to calculate if an attack should hit. `target` will resolve to the first target a user has, and if none are selected the code inside the target check won't run. Checking the document type of the target is a required step, as it helps to ensure safe access to the data - a `Monster` and a `Structure` might have very different data, for instance.
 
 ```kotlin
@@ -115,6 +123,8 @@ item Equipment {
 
 ## Tracking Uses Left
 
+> → Related: [tracker](Fields#tracker), [visibility:](Fields#standard-parameters), [Visibility.locked](Fields#visibility-tags)
+
 Many spells and talents can only be used so often, making it helpful to keep track of uses left automatically and block usage if no uses are left. `tracker` is a good element for this as it allows the max to be controlled by the user, or optionally a `max` can be set in the syntax. Trackers also have built-in UI to refill / empty them. `number` can also be used, although it doesn't allow a user editable max.
 
 ```kotlin
@@ -133,6 +143,8 @@ item Skill {
 ```
 
 ## Tracking actions and ending turn automatically
+
+> → Related: [tracker](Fields#tracker), [on turnStart](Interactivity#event-handling-hook-handlers), [Combat.nextTurn()](Interactivity#system-integration)
 
 Many systems track Action Points (AP), and when you're out, your turn is up. Like skill uses, a `tracker` is a good element to use for this. This example takes advantage of `Combat.isMyTurn` to lock the Action to only be available when it's that character's turn
 
@@ -175,6 +187,8 @@ item Skill {
 ```
 
 ## Handling shields / armor / resistances / etc
+
+> → Related: [resource](Fields#resource), [on preApplyDamage](Interactivity#event-handling-hook-handlers), [tracker](Fields#tracker)
 
 A `health resource` already comes out of the box with support for temporary values, useful for things like basic shields or overflow health. Damage is applied to a sheet via a chat card driven UX.
 
@@ -229,6 +243,8 @@ actor PC {
 
 ## Poison / Burn / etc
 
+> → Related: [tracker](Fields#tracker), [on turnStart](Interactivity#event-handling-hook-handlers), [hidden](Fields#visibility-shorthand-prefixes)
+
 This example takes advantage of ISDL's custom Active Effect mode "Add Once". Hidden numbers aren't rendered on the sheet, but can be impacted by Active Effects. Setting up an effect with 3 current Burn AddOnce would add to the Burn when the Effect is added to the sheet.
 
 ```kotlin
@@ -254,6 +270,8 @@ actor PC {
 
 ### Item Weight
 
+> → Related: [each loops](Advanced-Logic#each-loops), [value: (calculated)](Fields#standard-parameters), [tracker](Fields#tracker)
+
 If your system cares about things like "how much can I carry", you can use a calculated value to help show that.
 
 ```kotlin
@@ -276,6 +294,8 @@ item Loot {
 ```
 
 ## Class adds fields (Rage, Bloodlust, etc.)
+
+> → Related: [choice&lt;string&gt;](Fields#choice-string), [visibility:](Fields#standard-parameters), [Visibility.hidden](Fields#visibility-tags)
 
 A common pattern in class-based RPGs: picking a class (Barbarian, Mage, Rogue) should *change* the character — adding stats, resources, or actions that other classes don't have. ISDL doesn't have a class-as-mixin construct, but you can get the same effect with the visibility system: define every possible field on the actor, and use `visibility:` to hide the ones that don't apply.
 
@@ -322,6 +342,8 @@ action Rage(visibility: {
 For larger systems, consider modeling each class as a Class **item** with a `choice<Class> Class(global: true)` field on the actor. Class items can carry their own data (description, level table, etc.), and your visibility checks become `if (self.Class.Name equals "Barbarian")`. See the tutorial's "What's next?" for the Class-as-item pattern.
 
 ## Character Creation and Progression
+
+> → Related: [number](Fields#number), [resource](Fields#resource), [action](Basic-Logic#simple-actions), [visibility:](Fields#standard-parameters)
 
 ### Level-Up System with Experience Points
 ```kotlin
@@ -383,6 +405,8 @@ actor Character {
 ```
 
 ## Advanced Combat Mechanics
+
+> → Related: [roll()](Basic-Logic#dice-rolling), [value: (calculated)](Fields#standard-parameters), [on preApplyDamage](Interactivity#event-handling-hook-handlers)
 
 ### Armor Class Calculation
 ```kotlin
@@ -517,6 +541,8 @@ on preApplyDamage(number amount, string damageType) {
 
 ## Skill Systems
 
+> → Related: [function](Advanced-Logic#functions), [roll()](Basic-Logic#dice-rolling), [prompt()](Interactivity#interactive-prompts)
+
 ### Skill Checks with Degrees of Success
 ```kotlin
 function makeSkillCheck(string skillName, number difficulty) returns boolean {
@@ -607,6 +633,8 @@ function rollWithAdvantage(string diceExpression, boolean hasAdvantage, boolean 
 
 ## Resource Management
 
+> → Related: [tracker](Fields#tracker), [function](Advanced-Logic#functions), [each loops](Advanced-Logic#each-loops)
+
 ### Spell Slots System
 ```kotlin
 actor Spellcaster {
@@ -694,6 +722,8 @@ actor Character {
 ```
 
 ## Status Effects and Conditions
+
+> → Related: [boolean](Fields#boolean), [on turnStart](Interactivity#event-handling-hook-handlers), [status](Keywords-and-Journals#status-effects)
 
 ### Temporary Conditions with Duration
 ```kotlin
@@ -802,6 +832,8 @@ actor Character {
 
 ## Economy and Trading
 
+> → Related: [money](Fields#money), [function](Advanced-Logic#functions), [number](Fields#number)
+
 ### Multi-Currency System
 ```kotlin
 actor Character {
@@ -860,6 +892,8 @@ actor Character {
 
 ## User Interface Patterns
 
+> → Related: [value: (calculated)](Fields#standard-parameters), [string](Fields#string), [boolean](Fields#boolean)
+
 ### Progress Tracking
 ```kotlin
 actor Character {
@@ -903,6 +937,8 @@ actor Character {
 ```
 
 ## Dice and Random Generation
+
+> → Related: [roll()](Basic-Logic#dice-rolling), [function](Advanced-Logic#functions), [each loops](Advanced-Logic#each-loops)
 
 ### Exploding Dice
 ```kotlin

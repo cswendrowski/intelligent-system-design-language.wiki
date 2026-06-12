@@ -1,5 +1,6 @@
 # 🚀 Getting Started
 ## [Home](Home)
+## [How Do I…?](How-Do-I)
 ## [Getting Started](Getting-Started)
 ## [Your First System](Your-first-System)
 ## [Command Line Interface](Command-Line-Interface)
@@ -25,6 +26,8 @@
 ---
 
 # 🔍 Quick Reference
+## [How Do I…?](How-Do-I)
+## [Glossary](Glossary)
 ## [Recipes](Recipes)
 ## [Keywords Quick Reference](Keywords-Quick-Reference)
 ## [Logic Reference](Logic-Reference)

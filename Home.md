@@ -40,6 +40,12 @@ ISDL provides both a **VS Code extension** and **CLI tool** for development, fea
 * **Real-time Validation** catching errors as you type
 * **Minimal Setup Needed** so you can get started easily
 
+## 🔎 Looking for something?
+
+**[How Do I…?](How-Do-I)** — The fastest way to find an answer. A task-oriented index that maps plain-English goals ("hide a field unless in Edit Mode", "roll with advantage", "compute a value from other fields") directly to the right doc section. Start here if you're not sure where to look.
+
+---
+
 ## 🚀 Quick Start
 
 Ready to create your first system? Choose your preferred development environment:
@@ -66,6 +72,8 @@ Ready to create your first system? Choose your preferred development environment
 * **[Interactivity](Interactivity)** - User prompts, events, system integration
 
 **🔍 Quick Reference:**
+* **[How Do I…?](How-Do-I)** - Task-oriented index: find the right page fast
+* **[Glossary](Glossary)** - A–Z index of every keyword, field type, and param
 * **[Recipes](Recipes)** - Copy-paste solutions for typical RPG mechanics
 * **[Logic Reference](Logic-Reference)** - Complete syntax and function reference
 
